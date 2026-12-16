@@ -15,6 +15,15 @@
 #define createPluginFilter createPluginFilter_HDS
 #include "../Plugins/HustlersDistorsion/Processor.cpp"
 #undef createPluginFilter
+#define createPluginFilter createPluginFilter_HQZ
+#include "../Plugins/HustleQualizer/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_STQ
+#include "../Plugins/Satunique/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_MMD
+#include "../Plugins/MultipleModule/Processor.cpp"
+#undef createPluginFilter
 #include <cstdio>
 
 // "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
@@ -145,6 +154,10 @@ int main()
     ok &= runPlugin<CleanVocalEqProcessor>       ("ZF - CLEANVOCALEQ",      "shot_cleanvocaleq.png");
     ok &= runPlugin<SouthsideCompProcessor>      ("ZF - SOUTHSIDECOMP",     "shot_southsidecomp.png");
     ok &= runPlugin<HustlersDistorsionProcessor> ("ZF - HUSTLERSDISTORSION","shot_hustlersdistorsion.png");
+    zfc::setTheme (zfc::blueTheme);
+    ok &= runPlugin<HustleQualizerProcessor>     ("ZF - HUSTLEQUALIZER",    "shot_hustlequalizer.png");
+    ok &= runPlugin<SatuniqueProcessor>          ("ZF - SATUNIQUE",         "shot_satunique.png");
+    ok &= runPlugin<MultipleModuleProcessor>     ("ZF - MULTIPLEMODULE",    "shot_multiplemodule.png");
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }

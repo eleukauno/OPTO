@@ -114,7 +114,7 @@ namespace zf
             const int n = buttons.size();
             if (n == 0) return;
             // tantas filas como hagan falta para que cada boton tenga ~64 px
-            int perRow = juce::jlimit (1, n, r.getWidth() / 64);
+            int perRow = juce::jlimit (1, n, r.getWidth() / (n > 4 ? 40 : 64));
             int rows = (n + perRow - 1) / perRow;
             while (rows > 1 && rows * 26 > r.getHeight()) { ++perRow; rows = (n + perRow - 1) / perRow; }
             perRow = (n + rows - 1) / rows;   // reparte parejo
@@ -222,6 +222,7 @@ namespace zf
         juce::StringArray ids;
         float weight = 1.0f;
         juce::StringArray bipolar {};     // ids que se dibujan desde el centro
+        juce::String knobStyle {};        // "", "white" o "black"
     };
     using Row = std::vector<Section>;
 
@@ -417,7 +418,11 @@ namespace zf
                         else if (dynamic_cast<juce::AudioParameterBool*> (param) != nullptr)
                             c = new Toggle (p.apvts, *param);
                         else
-                            c = new Knob (p.apvts, *param, sec.bipolar.contains (pid));
+                        {
+                            auto* k = new Knob (p.apvts, *param, sec.bipolar.contains (pid));
+                            if (sec.knobStyle.isNotEmpty()) k->slider.getProperties().set ("knob", sec.knobStyle);
+                            c = k;
+                        }
                         controls.add (c);
                         controlIds.add (pid);
                         content.addAndMakeVisible (c);
@@ -551,12 +556,15 @@ namespace zf
             if (! small.isEmpty())
             {
                 const bool onlySmall = knobs.isEmpty();
-                int stripH = onlySmall ? r.getHeight() : juce::jmin (54, r.getHeight() / 3);
+                bool hasSeg = false;
+                for (auto* c : small) if (auto* sg = dynamic_cast<Segmented*> (c)) hasSeg |= sg->buttons.size() > 4;
+                int stripH = onlySmall ? r.getHeight()
+                           : (hasSeg ? juce::jmin (84, (int) (r.getHeight() * 0.42f)) : juce::jmin (54, r.getHeight() / 3));
                 auto strip = r.removeFromBottom (stripH);
                 if (! onlySmall) r.removeFromBottom (4);
                 // toggles juntos en una fila; selectores ocupan mas
                 float total = 0;
-                for (auto* c : small) total += dynamic_cast<Toggle*> (c) ? 1.0f : 2.2f;
+                for (auto* c : small) total += dynamic_cast<Toggle*> (c) ? 1.0f : 2.8f;
                 if (onlySmall && (small.size() > 2 || strip.getWidth() < 220))
                 {
                     // columna: uno debajo del otro
@@ -568,7 +576,7 @@ namespace zf
                     const int w0 = strip.getWidth();
                     for (auto* c : small)
                     {
-                        const float wt = dynamic_cast<Toggle*> (c) ? 1.0f : 2.2f;
+                        const float wt = dynamic_cast<Toggle*> (c) ? 1.0f : 2.8f;
                         auto cell = strip.removeFromLeft (juce::roundToInt (w0 * wt / total)).reduced (3, 0);
                         if (dynamic_cast<Toggle*> (c) != nullptr) cell = cell.withTrimmedTop (juce::jmax (0, cell.getHeight() - 30));
                         c->setBounds (cell);

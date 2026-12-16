@@ -1,6 +1,6 @@
-# ZEROFIVE — suite de plugins de voz (zerofive)
+# ZEROFIVE — suite de plugins (zerofive)
 
-Cinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana escalable (75 % a 150 %).
+Ocho plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana escalable (75 % a 150 %).
 
 | Plugin | Qué es |
 |---|---|
@@ -9,14 +9,17 @@ Cinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética b
 | **ZF - CLEANVOCALEQ** | Channel strip de consola: filtros, EQ de 4 bandas, compresor y gate |
 | **ZF - SOUTHSIDECOMP** | Compresor completo de 8 estilos con sidechain y oversampling |
 | **ZF - HUSTLERSDISTORSION** | Saturación analógica de 5 estilos |
+| **ZF - HUSTLEQUALIZER** | EQ de color de 4 bandas con frecuencias por pasos (azul) |
+| **ZF - SATUNIQUE** | Saturador multibanda con FOCUS para elegir qué frecuencias se ensucian (rojo y negro) |
+| **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
 
 ## Descargar
 
-**Pack completo (los 5):**
-- **Windows:** https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZEROFIVE-Bundle-Windows.zip
-- **Mac:** https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZEROFIVE-Bundle-macOS.zip
+**Pack completo (Windows):** https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZEROFIVE-Bundle-Windows.zip
 
-**Por separado:** `descargas/ZF-<Plugin>-Windows.zip` o `-macOS.zip` (por ejemplo `ZF-SouthsideComp-Windows.zip`).
+**Por separado:** `https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZF-<Plugin>-Windows.zip` (por ejemplo `ZF-Satunique-Windows.zip`).
+
+Por ahora solo se compila Windows.
 
 Se actualizan solos cada vez que se compila una versión nueva.
 
@@ -131,6 +134,55 @@ Saturación con carácter: desde calidez de cinta hasta destrucción total.
 | **AUTO** | Iguala el volumen de salida con el de entrada. |
 | **MIX** | Saturación paralela. |
 | **OVERSAMPLE** | OFF, 2X, 4X, 8X (menos aliasing con drive alto). |
+
+## ZF - HUSTLEQUALIZER
+
+![](capturas/hustlequalizer.png)
+
+EQ de 4 bandas pensado para colorear: las frecuencias van por pasos y el Q se angosta cuanto más subís.
+
+| Control | Qué hace |
+|---|---|
+| **LF / LMF / HMF / HF** | Ganancia ±12 dB por banda. |
+| **FREQ** | 7 frecuencias fijas por banda (LF 30–400 Hz, LMF 75 Hz–1 kHz, HMF 800 Hz–12.5 kHz, HF 2.5–20 kHz). |
+| **LF PEAK / HF PEAK** | Campana en lugar de shelf. |
+| **FILTER** | Pasa-banda 50 Hz – 15 kHz. |
+| **STEPS 2DB** | La ganancia salta de a 2 dB, como un selector. |
+| **DRIVE + OP-AMP** | Empuje del amplificador de entrada: DISCRETE, CLEAN o HOT. |
+| **BOOST COLOR** | Satura solo lo que el EQ realza: cuanto más subís una banda, más armónicos suma. |
+| **IRON** | Transformador: graves más gordos y saturados. |
+| **MIX / OUTPUT / AUTO GAIN / OVERSAMPLE** | Paralelo, salida, compensación de volumen y oversampling. |
+
+## ZF - SATUNIQUE
+
+![](capturas/satunique.png)
+
+Saturador de 4 modelos con selección de frecuencias.
+
+| Control | Qué hace |
+|---|---|
+| **DRIVE / MODEL / CHARACTER** | Cuánto satura, modelo (CONSOLE, VALVE, TAPE, IRON) y carácter (− impares, + pares). |
+| **LOW / MID, MID / HIGH** | Dónde se dividen las 3 bandas. |
+| **LOW / MID / HIGH DRIVE** | Saturación extra (o menos) en cada banda. |
+| **LOW / MID / HIGH LEVEL** | Volumen de cada banda después de saturar. |
+| **FOCUS FREQ / WIDTH / DRIVE** | Elegí una zona exacta del espectro y ensuciala más. |
+| **LOWS / HIGHS** | Tono final. |
+| **MIX / OUTPUT / AUTO GAIN / OVERSAMPLE** | Hasta 8x. |
+
+## ZF - MULTIPLEMODULE
+
+![](capturas/multiplemodule.png)
+
+Channel strip completo. PRE va siempre primero y OUT siempre último; los 4 del medio van en el orden que elijas en los selectores de la pantalla.
+
+| Módulo | Controles |
+|---|---|
+| **PRE** | Pre Gain, Pre HPF, Iron (transformador), Phase. |
+| **GATE** | Threshold, Range, Release, On. |
+| **COMP** | Threshold, Ratio, Attack, Release, Makeup, Mix (paralelo), Style (VCA, OPTO, FET), On. |
+| **EQ** | Low y High shelf, Low Mid y High Mid campana, con su frecuencia. On. |
+| **SAT** | Drive, Mix, Type (TAPE, TUBE, DIODE), On. |
+| **OUT** | Width (0–200 %), Output, Oversample. |
 
 ---
 

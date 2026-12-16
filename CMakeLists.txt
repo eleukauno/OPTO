@@ -63,6 +63,9 @@ zf_add_plugin(RealVocalComp     Plugins/RealVocalComp     "ZF - REALVOCALCOMP"  
 zf_add_plugin(CleanVocalEq      Plugins/CleanVocalEq      "ZF - CLEANVOCALEQ"      Cve1 EQ)
 zf_add_plugin(SouthsideComp     Plugins/SouthsideComp     "ZF - SOUTHSIDECOMP"     Ssc1 Dynamics)
 zf_add_plugin(HustlersDistorsion Plugins/HustlersDistorsion "ZF - HUSTLERSDISTORSION" Hds1 Distortion)
+zf_add_plugin(HustleQualizer    Plugins/HustleQualizer    "ZF - HUSTLEQUALIZER"    Hqz1 EQ)
+zf_add_plugin(Satunique         Plugins/Satunique         "ZF - SATUNIQUE"         Stq1 Distortion)
+zf_add_plugin(MultipleModule    Plugins/MultipleModule    "ZF - MULTIPLEMODULE"    Mmd1 Dynamics)
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
 if(ZF_BUILD_TESTS)

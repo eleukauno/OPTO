@@ -14,8 +14,9 @@ jobs:
         include:
           - os: windows-latest
             name: Windows
-          - os: macos-latest
-            name: macOS
+          # para sumar Mac de nuevo, descomentar:
+          # - os: macos-latest
+          #   name: macOS
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -29,14 +30,14 @@ jobs:
         if: runner.os == 'macOS'
         run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
 
-      - name: Compilar los 5 plugins
+      - name: Compilar los plugins
         run: cmake --build build --config Release --parallel 4
 
       - name: Empaquetar
         shell: bash
         run: |
           set -e
-          for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion; do
+          for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule; do
             mkdir -p "out/$t"
             cp -R build/${t}_artefacts/Release/VST3/*.vst3 "out/$t/"
             if [ "$RUNNER_OS" == "macOS" ]; then
@@ -70,11 +71,11 @@ jobs:
           set -e
           mkdir -p descargas
           rm -f descargas/*.zip
-          for os in Windows macOS; do
+          for os in Windows; do
             # pack completo
             (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip .)
             # cada plugin por separado
-            for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion; do
+            for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule; do
               (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
             done
           done

@@ -6,15 +6,45 @@
 // ============================================================
 namespace zfc
 {
-    const juce::Colour bg      { 0xff0a0a0a };
-    const juce::Colour bg2     { 0xff111111 };
-    const juce::Colour panel   { 0xff141414 };
-    const juce::Colour panelHi { 0xff1c1c1c };
-    const juce::Colour line    { 0xff262626 };
-    const juce::Colour lineHi  { 0xff3a3a3a };
-    const juce::Colour text    { 0xfff4f4f4 };
-    const juce::Colour dim     { 0xff7a7a7a };
-    const juce::Colour faint   { 0xff4a4a4a };
+    // Paleta activa. Cada plugin es un binario aparte, asi que cada uno fija la suya
+    // con setTheme() antes de crear su interfaz.
+    inline juce::Colour bg      { 0xff0a0a0a };
+    inline juce::Colour bg2     { 0xff111111 };
+    inline juce::Colour panel   { 0xff141414 };
+    inline juce::Colour panelHi { 0xff1c1c1c };
+    inline juce::Colour line    { 0xff262626 };
+    inline juce::Colour lineHi  { 0xff3a3a3a };
+    inline juce::Colour text    { 0xfff4f4f4 };
+    inline juce::Colour dim     { 0xff7a7a7a };
+    inline juce::Colour faint   { 0xff4a4a4a };
+    inline juce::Colour accent  { 0xfff4f4f4 };   // arco de las perillas, curvas
+    inline juce::Colour onFill  { 0xfff4f4f4 };   // botones encendidos
+    inline juce::Colour onText  { 0xff0a0a0a };
+    inline juce::Colour knobTop { 0xff222222 };   // cuerpo de la perilla
+    inline juce::Colour knobBot { 0xff0d0d0d };
+    inline juce::Colour knobPtr { 0xfff4f4f4 };   // indicador
+
+    struct Theme
+    {
+        juce::uint32 bg, bg2, panel, panelHi, line, lineHi, text, dim, faint, accent, onFill, onText, knobTop, knobBot, knobPtr;
+    };
+
+    inline void setTheme (const Theme& t)
+    {
+        bg = juce::Colour (t.bg); bg2 = juce::Colour (t.bg2); panel = juce::Colour (t.panel); panelHi = juce::Colour (t.panelHi);
+        line = juce::Colour (t.line); lineHi = juce::Colour (t.lineHi); text = juce::Colour (t.text); dim = juce::Colour (t.dim);
+        faint = juce::Colour (t.faint); accent = juce::Colour (t.accent); onFill = juce::Colour (t.onFill); onText = juce::Colour (t.onText);
+        knobTop = juce::Colour (t.knobTop); knobBot = juce::Colour (t.knobBot); knobPtr = juce::Colour (t.knobPtr);
+    }
+
+    // Azul profundo con perillas blancas y negras
+    inline const Theme blueTheme { 0xff10265e, 0xff16317a, 0xff0d2052, 0xff15306f, 0xff2a4a92, 0xff4466b0,
+                                   0xfff3f5fb, 0xff9fb2dc, 0xff5f78b4, 0xfff3f5fb, 0xfff3f5fb, 0xff10265e,
+                                   0xfff7f7f7, 0xffcfcfcf, 0xff111111 };
+    // Rojo y negro vintage
+    inline const Theme redTheme  { 0xff0c0707, 0xff160b0a, 0xff140b0a, 0xff1f100e, 0xff3a1d19, 0xff5a2a24,
+                                   0xfff1e4d0, 0xffa88b74, 0xff6a4a3e, 0xffd3322a, 0xffd3322a, 0xfff1e4d0,
+                                   0xff2a1a17, 0xff0b0605, 0xfff1e4d0 };
 
     inline juce::Font font (float h, bool bold = false, float kerning = 0.0f)
     {
@@ -29,7 +59,9 @@ namespace zfc
 class ZFLook : public juce::LookAndFeel_V4
 {
 public:
-    ZFLook()
+    ZFLook() { refresh(); }
+
+    void refresh()
     {
         using namespace zfc;
         setColour (juce::ComboBox::backgroundColourId, bg);
@@ -38,8 +70,8 @@ public:
         setColour (juce::ComboBox::arrowColourId, dim);
         setColour (juce::PopupMenu::backgroundColourId, panel);
         setColour (juce::PopupMenu::textColourId, text);
-        setColour (juce::PopupMenu::highlightedBackgroundColourId, text);
-        setColour (juce::PopupMenu::highlightedTextColourId, bg);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, onFill);
+        setColour (juce::PopupMenu::highlightedTextColourId, onText);
         setColour (juce::PopupMenu::headerTextColourId, dim);
         setColour (juce::TextButton::buttonColourId, bg);
         setColour (juce::TextButton::buttonOnColourId, text);
@@ -94,26 +126,32 @@ public:
         const float from = bipolar ? (startA + endA) * 0.5f : startA;
         juce::Path arc;
         arc.addCentredArc (c.x, c.y, ringR, ringR, 0, juce::jmin (from, ang), juce::jmax (from, ang), true);
-        g.setColour (s.isEnabled() ? text : dim);
+        g.setColour (s.isEnabled() ? accent : dim);
         g.strokePath (arc, juce::PathStrokeType (stroke, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        // cuerpo
+        // cuerpo (estilo de la perilla: tema, "white" o "black")
+        const juce::String style = s.getProperties().getWithDefault ("knob", "").toString();
+        juce::Colour top = knobTop, bot = knobBot, ptr = knobPtr;
+        if (style == "white") { top = juce::Colour (0xfffafafa); bot = juce::Colour (0xffc9c9c9); ptr = juce::Colour (0xff111111); }
+        if (style == "black") { top = juce::Colour (0xff2a2a2a); bot = juce::Colour (0xff050505); ptr = juce::Colour (0xfff7f7f7); }
         const float kr = ringR - stroke * 2.6f - 2.0f;
-        g.setGradientFill (juce::ColourGradient (juce::Colour (0xff222222), c.x, c.y - kr,
-                                                 juce::Colour (0xff0d0d0d), c.x, c.y + kr, false));
+        // sombra
+        g.setColour (juce::Colours::black.withAlpha (0.35f));
+        g.fillEllipse (c.x - kr + 1.5f, c.y - kr + 3.0f, kr * 2, kr * 2);
+        g.setGradientFill (juce::ColourGradient (top, c.x, c.y - kr, bot, c.x, c.y + kr, false));
         g.fillEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2);
-        g.setColour (juce::Colour (0xff2e2e2e));
+        g.setColour (top.brighter (0.15f).withAlpha (0.6f));
         g.drawEllipse (c.x - kr + 0.5f, c.y - kr + 0.5f, kr * 2 - 1, kr * 2 - 1, 1.0f);
 
         // indicador
         const float pi1 = kr * 0.30f, pi2 = kr * 0.86f;
-        g.setColour (s.isEnabled() ? text : dim);
+        g.setColour (s.isEnabled() ? ptr : dim);
         g.drawLine (c.x + std::sin (ang) * pi1, c.y - std::cos (ang) * pi1,
                     c.x + std::sin (ang) * pi2, c.y - std::cos (ang) * pi2, juce::jmax (1.6f, kr * 0.07f));
 
         if (s.isMouseOverOrDragging())
         {
-            g.setColour (text.withAlpha (0.06f));
+            g.setColour (ptr.withAlpha (0.08f));
             g.fillEllipse (c.x - kr, c.y - kr, kr * 2, kr * 2);
         }
     }
@@ -124,10 +162,10 @@ public:
         auto r = b.getLocalBounds().toFloat().reduced (0.5f);
         const float rad = juce::jmin (r.getHeight() * 0.5f, 6.0f);
         const bool onState = b.getToggleState();
-        g.setColour (onState ? text : (over ? panelHi : bg));
-        if (down) g.setColour (onState ? text.darker (0.2f) : panel);
+        g.setColour (onState ? onFill : (over ? panelHi : bg));
+        if (down) g.setColour (onState ? onFill.darker (0.2f) : panel);
         g.fillRoundedRectangle (r, rad);
-        g.setColour (onState ? text : (over ? lineHi : line));
+        g.setColour (onState ? onFill : (over ? lineHi : line));
         g.drawRoundedRectangle (r, rad, 1.0f);
     }
 
@@ -135,7 +173,7 @@ public:
     {
         using namespace zfc;
         g.setFont (zfc::font (juce::jmin (11.5f, b.getHeight() * 0.48f), true, 0.08f));
-        g.setColour (b.getToggleState() ? bg : (b.isEnabled() ? text : dim));
+        g.setColour (b.getToggleState() ? onText : (b.isEnabled() ? text : dim));
         g.drawFittedText (b.getButtonText(), b.getLocalBounds().reduced (4, 0), juce::Justification::centred, 1);
     }
 

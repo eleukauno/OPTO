@@ -158,6 +158,57 @@ namespace zf
         return over > 0 ? slope * over : 0.0f;
     }
 
+    // Oversampling seleccionable (OFF / 2X / 4X / 8X). Todo el proceso corre a la frecuencia alta.
+    struct OS
+    {
+        std::unique_ptr<juce::dsp::Oversampling<float>> os[4];
+        int current = -1, maxBlock = 0;
+
+        void prepare (int block, int maxIndex = 3)
+        {
+            maxBlock = juce::jmax (16, block);
+            for (int i = 1; i <= maxIndex; ++i)
+            {
+                os[i] = std::make_unique<juce::dsp::Oversampling<float>> (2, (size_t) i,
+                            juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, true);
+                os[i]->initProcessing ((size_t) maxBlock);
+            }
+            current = -1;
+        }
+
+        static int factor (int index) { return 1 << juce::jlimit (0, 3, index); }
+
+        // devuelve true si cambio el indice (hay que recalcular filtros y latencia)
+        bool select (int index)
+        {
+            if (index == current) return false;
+            current = index;
+            if (index > 0 && os[index] != nullptr) os[index]->reset();
+            return true;
+        }
+
+        int latency() const { return current > 0 && os[current] != nullptr ? juce::roundToInt (os[current]->getLatencyInSamples()) : 0; }
+
+        // fn (float** canales, int numCanales, int numMuestras)
+        template <typename Fn>
+        void process (juce::AudioBuffer<float>& buf, int nch, int n, Fn&& fn)
+        {
+            juce::dsp::AudioBlock<float> block (buf.getArrayOfWritePointers(), (size_t) nch, (size_t) n);
+            if (current > 0 && os[current] != nullptr)
+            {
+                auto up = os[current]->processSamplesUp (block);
+                float* ch[2] = { up.getChannelPointer (0), up.getChannelPointer ((size_t) juce::jmin (1, nch - 1)) };
+                fn (ch, nch, (int) up.getNumSamples());
+                os[current]->processSamplesDown (block);
+            }
+            else
+            {
+                float* ch[2] = { buf.getWritePointer (0), buf.getWritePointer (juce::jmin (1, nch - 1)) };
+                fn (ch, nch, n);
+            }
+        }
+    };
+
     // Medidor atomico de nivel para la UI
     struct MeterValue
     {
