@@ -1,6 +1,6 @@
 # ZEROFIVE — suite de plugins (zerofive)
 
-Once plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana de tamaño libre: arrastrá la esquina de abajo a la derecha (60 % a 200 %), o elegí un tamaño en el menú **...**.
+Doce plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana de tamaño libre: arrastrá la esquina de abajo a la derecha (60 % a 200 %), o elegí un tamaño en el menú **...**.
 
 | Plugin | Qué es |
 |---|---|
@@ -14,6 +14,7 @@ Once plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética bl
 | **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
 | **ZF - JADECHOIR** | Multi-efecto para coros: dobles, armonías, chorus, filtro, delay, reverb y duck, con 40 presets (jade y negro) |
 | **ZF - NEBULA** | Multi-efecto creativo: glitch sincronizado, nube granular y color retro, con 40 presets (violeta y azul) |
+| **ZF - TURNTABLIST** | Scratch con técnicas reales (baby, chirp, transform, flares, crab, tear, scribble, stab...) sincronizado al tempo o a mano con plato y crossfader (bordó y negro) |
 | **ZF - DUSTMACHINE** | Sistema de degradación de doble sampler: dos motores digitales, polvo analógico, performance FX, granular, resampleo interno, motion y morph (rack negro y naranja) |
 
 ## Descargar
@@ -251,6 +252,26 @@ Procesador creativo para samples, drums, melodías y voces: desde una degradaci�
 - **Intelligent Randomizer:** el botón **RANDOMIZE** de la pantalla genera un ajuste al azar pero musical, con intensidad SUBTLE, MEDIUM o EXTREME (solo el extremo puede destruir el sonido).
 
 40 presets, entre ellos DIRTY BOOMBAP, SOUL DEGRADATION, MEMPHIS TAPE, WESTSIDE DUST, DARK R&B, TRAP GLITCH, VINTAGE KEYS, DUSTY DRUMS, OLD SAMPLER, BROKEN CASSETTE, DARK TEXTURES y VHS MEMORY.
+
+## ZF - TURNTABLIST
+
+![](capturas/turntablist.png)
+
+Graba el audio que le entra en un vinilo virtual y lo scratchea con las curvas de mano y de crossfader de cada técnica.
+
+| Sección | Controles |
+|---|---|
+| **TECNICA** | BABY, FORWARD, BACKWARD, CHIRP, TRANSFORM, FLARE 1-CLICK, FLARE 2-CLICK, ORBIT, CRAB, TEAR, SCRIBBLE, STAB, DRAG, RELEASE, COMBO RANDOM (cambia de técnica en cada golpe) y MANUAL. |
+| **RITMO** | Stroke (cuánto recorre el disco en cada golpe), Rate (1/2 a 1/16T, sigue el tempo del DAW), Scratch On. |
+| **VINILO** | Cue Offset (dónde empieza el sonido que se scratchea, hacia atrás desde el momento de captura), Capture (HOLD = queda fijo, o recaptura cada 1, 2 o 4 compases), CAPTURE NOW. |
+| **MANOS** | Humanize (golpes y tiempos imperfectos), Platter Mass (inercia del plato), Fader Cut-In (qué tan seco corta el crossfader), Hamster (fader invertido). |
+| **CUANDO** | ALWAYS, BEAT 4 (último tiempo de cada compás), BAR 2 (compás por medio), BAR 4 (último compás de cada 4). Duck Dry baja la pista mientras suena el scratch. |
+| **SONIDO** | Needle Tone (la púa se opaca cuando el disco va lento), Vinyl Noise, Crackle, Mixer Drive, Tone. |
+| **SALIDA** | Scratch Level, Dry Level, Output. |
+
+**Modo MANUAL:** arrastrá el disco con el mouse (una vuelta = 1,8 segundos, como a 33 rpm) y mové el crossfader de la pantalla. El crossfader también se puede automatizar desde el DAW.
+
+**Consejo:** poné el plugin en el canal de la voz o del sample que querés rayar, con Dry Level al 100 % y "When" en BEAT 4 o BAR 4 para que los scratches aparezcan como fills.
 
 ---
 

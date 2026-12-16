@@ -114,7 +114,7 @@ namespace zf
             const int n = buttons.size();
             if (n == 0) return;
             // tantas filas como hagan falta para que cada boton tenga ~64 px
-            int perRow = juce::jlimit (1, n, r.getWidth() / (n > 4 ? 40 : 64));
+            int perRow = juce::jlimit (1, n, r.getWidth() / (n > 8 ? 120 : (n > 4 ? 40 : 64)));
             int rows = (n + perRow - 1) / perRow;
             while (rows > 1 && rows * 26 > r.getHeight()) { ++perRow; rows = (n + perRow - 1) / perRow; }
             perRow = (n + rows - 1) / rows;   // reparte parejo
@@ -488,8 +488,8 @@ namespace zf
                         if (param == nullptr) continue;
                         juce::Component* c = nullptr;
                         if (auto* ch = dynamic_cast<juce::AudioParameterChoice*> (param))
-                            c = ch->choices.size() <= 8 ? (juce::Component*) new Segmented (p.apvts, *ch)
-                                                         : (juce::Component*) new Choice (p.apvts, *ch);
+                            c = (ch->choices.size() <= 8 || sec.knobStyle == "grid") ? (juce::Component*) new Segmented (p.apvts, *ch)
+                                                                                    : (juce::Component*) new Choice (p.apvts, *ch);
                         else if (dynamic_cast<juce::AudioParameterBool*> (param) != nullptr)
                             c = new Toggle (p.apvts, *param);
                         else
@@ -555,6 +555,7 @@ namespace zf
             using namespace zfc;
             g.setGradientFill (juce::ColourGradient (bg2, 0, 0, bg, 0, (float) baseH, false));
             g.fillRect (0, 0, baseW, baseH);
+            if (grime) paintGrime (g);
             for (auto& [r, title] : sectionRects)
             {
                 auto rf = r.toFloat();
@@ -562,6 +563,14 @@ namespace zf
                 g.fillRoundedRectangle (rf, 10.0f);
                 g.setColour (line);
                 g.drawRoundedRectangle (rf.reduced (0.5f), 10.0f, 1.0f);
+                if (grime && grimeImg.isValid())
+                {
+                    g.saveState();
+                    g.reduceClipRegion (r);
+                    g.setOpacity (0.6f);
+                    g.drawImageAt (grimeImg, 0, 0);
+                    g.restoreState();
+                }
                 if (title.isNotEmpty())
                 {
                     g.setFont (font (10.0f, true, 0.30f));
@@ -589,6 +598,35 @@ namespace zf
             g.setFont (font (9.5f, false, 0.25f));
             g.drawText ("ZEROFIVE AUDIO", juce::Rectangle<int> (18, baseH - 22, 200, 16), juce::Justification::centredLeft);
             g.drawText ("v" JucePlugin_VersionString, juce::Rectangle<int> (baseW - 218, baseH - 22, 200, 16), juce::Justification::centredRight);
+        }
+
+        // textura sucia (se genera una vez): polvo, pelusas, rayas finas y vineta
+        juce::Image grimeImg;
+        void paintGrime (juce::Graphics& g)
+        {
+            using namespace zfc;
+            if (grimeImg.isNull())
+            {
+                grimeImg = juce::Image (juce::Image::ARGB, baseW, baseH, true);
+                juce::Graphics gi (grimeImg);
+                juce::Random r (5);
+                for (int i = 0; i < baseW * baseH / 90; ++i)
+                {
+                    gi.setColour ((r.nextBool() ? text : juce::Colours::black).withAlpha (0.03f + 0.05f * r.nextFloat()));
+                    const float x = r.nextFloat() * baseW, y = r.nextFloat() * baseH, s = 0.6f + r.nextFloat() * 1.6f;
+                    gi.fillEllipse (x, y, s, s);
+                }
+                for (int i = 0; i < 40; ++i)
+                {
+                    gi.setColour (text.withAlpha (0.025f + 0.03f * r.nextFloat()));
+                    const float x = r.nextFloat() * baseW, y = r.nextFloat() * baseH;
+                    gi.drawLine (x, y, x + (r.nextFloat() - 0.5f) * 220.0f, y + (r.nextFloat() - 0.5f) * 40.0f, 0.6f);
+                }
+                gi.setGradientFill (juce::ColourGradient (juce::Colours::transparentBlack, baseW * 0.5f, baseH * 0.45f,
+                                                          juce::Colours::black.withAlpha (0.55f), 0.0f, 0.0f, true));
+                gi.fillAll();
+            }
+            g.drawImageAt (grimeImg, 0, 0);
         }
 
         virtual void layoutContent()

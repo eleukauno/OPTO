@@ -24,6 +24,7 @@ namespace zfc
     inline juce::Colour knobBot { 0xff0d0d0d };
     inline juce::Colour knobPtr { 0xfff4f4f4 };   // indicador
     inline bool tagTitles = false;                  // titulos de seccion sobre etiqueta de color (accent)
+    inline bool grime = false;                      // textura sucia: polvo, rayas y vineta
 
     struct Theme
     {
@@ -42,6 +43,10 @@ namespace zfc
     inline const Theme blueTheme { 0xff10265e, 0xff16317a, 0xff0d2052, 0xff15306f, 0xff2a4a92, 0xff4466b0,
                                    0xfff3f5fb, 0xff9fb2dc, 0xff5f78b4, 0xfff3f5fb, 0xfff3f5fb, 0xff10265e,
                                    0xfff7f7f7, 0xffcfcfcf, 0xff111111 };
+    // Bordo y negro sucio vintage
+    inline const Theme bordoTheme { 0xff0b0707, 0xff160c0c, 0xff1a0f0f, 0xff241414, 0xff3a1c1e, 0xff5a2a2d,
+                                    0xffe8dccb, 0xffa08a7a, 0xff6a5048, 0xffa3203a, 0xff8e1b2a, 0xffefe3d2,
+                                    0xff2a1c1a, 0xff090505, 0xffe8dccb };
     // Rack de los 90: negro azulado, paneles gris acero, etiquetas naranja
     inline const Theme rackTheme { 0xff0a0d12, 0xff121821, 0xff1b222c, 0xff252e3a, 0xff334051, 0xff4a5a70,
                                    0xffeef1f4, 0xff98a4b3, 0xff5d6b7d, 0xffe8572a, 0xffe8572a, 0xfff6f1ea,

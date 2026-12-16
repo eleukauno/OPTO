@@ -69,6 +69,7 @@ zf_add_plugin(MultipleModule    Plugins/MultipleModule    "ZF - MULTIPLEMODULE" 
 zf_add_plugin(JadeChoir         Plugins/JadeChoir         "ZF - JADECHOIR"         Jch1 Modulation)
 zf_add_plugin(Nebula            Plugins/Nebula            "ZF - NEBULA"            Nbl1 Distortion)
 zf_add_plugin(DustMachine       Plugins/DustMachine       "ZF - DUSTMACHINE"       Dsm1 Distortion)
+zf_add_plugin(Turntablist       Plugins/Turntablist       "ZF - TURNTABLIST"       Ttb1 "Pitch Shift")
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
 if(ZF_BUILD_TESTS)

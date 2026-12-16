@@ -33,6 +33,9 @@
 #define createPluginFilter createPluginFilter_DSM
 #include "../Plugins/DustMachine/Processor.cpp"
 #undef createPluginFilter
+#define createPluginFilter createPluginFilter_TTB
+#include "../Plugins/Turntablist/Processor.cpp"
+#undef createPluginFilter
 #include <cstdio>
 
 // "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
@@ -53,7 +56,8 @@ static void makeVoice (juce::AudioBuffer<float>& b, double fs)
         for (int h = 1; h <= 8; ++h) v += (float) (std::sin (ph * h) / h);
         v *= 0.45f;
         if (syl % 3 == 2 && ts > 0.15) v += (rnd.nextFloat() * 2 - 1) * 0.5f;   // "eses"
-        const float x = v * env * juce::Decibels::decibelsToGain (lvlDb);
+        float x = v * env * juce::Decibels::decibelsToGain (lvlDb);
+        if (std::getenv ("ZF_TONE") != nullptr) x = v * 0.5f;   // tono continuo (para probar el scratch)
         b.setSample (0, s, x);
         b.setSample (1, s, x * 0.97f);
     }
@@ -180,6 +184,7 @@ int main()
     ok &= runPlugin<JadeChoirProcessor>          ("ZF - JADECHOIR",         "shot_jadechoir.png");
     ok &= runPlugin<NebulaProcessor>             ("ZF - NEBULA",            "shot_nebula.png");
     ok &= runPlugin<DustMachineProcessor>        ("ZF - DUSTMACHINE",       "shot_dustmachine.png");
+    ok &= runPlugin<TurntablistProcessor>        ("ZF - TURNTABLIST",       "shot_turntablist.png");
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }
