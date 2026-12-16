@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule; do
+          for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir; do
             mkdir -p "out/$t"
             cp -R build/${t}_artefacts/Release/VST3/*.vst3 "out/$t/"
             if [ "$RUNNER_OS" == "macOS" ]; then
@@ -75,7 +75,7 @@ jobs:
             # pack completo
             (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip .)
             # cada plugin por separado
-            for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule; do
+            for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir; do
               (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
             done
           done

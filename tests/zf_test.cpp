@@ -24,6 +24,9 @@
 #define createPluginFilter createPluginFilter_MMD
 #include "../Plugins/MultipleModule/Processor.cpp"
 #undef createPluginFilter
+#define createPluginFilter createPluginFilter_JCH
+#include "../Plugins/JadeChoir/Processor.cpp"
+#undef createPluginFilter
 #include <cstdio>
 
 // "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
@@ -158,6 +161,7 @@ int main()
     ok &= runPlugin<HustleQualizerProcessor>     ("ZF - HUSTLEQUALIZER",    "shot_hustlequalizer.png");
     ok &= runPlugin<SatuniqueProcessor>          ("ZF - SATUNIQUE",         "shot_satunique.png");
     ok &= runPlugin<MultipleModuleProcessor>     ("ZF - MULTIPLEMODULE",    "shot_multiplemodule.png");
+    ok &= runPlugin<JadeChoirProcessor>          ("ZF - JADECHOIR",         "shot_jadechoir.png");
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }

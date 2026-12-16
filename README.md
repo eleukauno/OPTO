@@ -1,6 +1,6 @@
 # ZEROFIVE — suite de plugins (zerofive)
 
-Ocho plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana escalable (75 % a 150 %).
+Nueve plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana escalable (75 % a 150 %).
 
 | Plugin | Qué es |
 |---|---|
@@ -12,6 +12,7 @@ Ocho plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética bl
 | **ZF - HUSTLEQUALIZER** | EQ de color de 4 bandas con frecuencias por pasos (azul) |
 | **ZF - SATUNIQUE** | Saturador multibanda con FOCUS para elegir qué frecuencias se ensucian (rojo y negro) |
 | **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
+| **ZF - JADECHOIR** | Multi-efecto para coros: dobles, armonías, chorus, filtro, delay, reverb y duck, con 40 presets (jade y negro) |
 
 ## Descargar
 
@@ -183,6 +184,24 @@ Channel strip completo. PRE va siempre primero y OUT siempre último; los 4 del 
 | **EQ** | Low y High shelf, Low Mid y High Mid campana, con su frecuencia. On. |
 | **SAT** | Drive, Mix, Type (TAPE, TUBE, DIODE), On. |
 | **OUT** | Width (0–200 %), Output, Oversample. |
+
+## ZF - JADECHOIR
+
+![](capturas/jadechoir.png)
+
+Todo lo que un coro necesita en un solo plugin. La pantalla muestra dónde queda cada voz: los dobles a los costados, las armonías arriba o abajo según la nota, y el halo de la reverb y el delay.
+
+| Sección | Controles |
+|---|---|
+| **DOBLES** | Voices (1–6), Detune (cents), Spread (retardo entre voces), Width, Level. |
+| **ARMONIAS** | Voice A y Voice B en semitonos (−24 a +24), Level, Width. |
+| **CHORUS** | Rate, Depth, Mix. |
+| **FILTRO** | Low Cut, High Cut, Drive. |
+| **DELAY** | Time, Feedback, Tone, Mix, Ping-Pong. |
+| **REVERB** | Size, Damping, Pre-Delay, Mix. |
+| **SALIDA** | Duck (baja los efectos mientras canta y los deja crecer entre frases), Width, Dry, Wet, Output. |
+
+40 presets en 6 categorías: Dobles, Armonías, Modulación, Espacios, Texturas y Mezcla. Las armonías suben la voz completa un intervalo fijo (no siguen la tonalidad).
 
 ---
 

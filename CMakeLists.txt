@@ -66,6 +66,7 @@ zf_add_plugin(HustlersDistorsion Plugins/HustlersDistorsion "ZF - HUSTLERSDISTOR
 zf_add_plugin(HustleQualizer    Plugins/HustleQualizer    "ZF - HUSTLEQUALIZER"    Hqz1 EQ)
 zf_add_plugin(Satunique         Plugins/Satunique         "ZF - SATUNIQUE"         Stq1 Distortion)
 zf_add_plugin(MultipleModule    Plugins/MultipleModule    "ZF - MULTIPLEMODULE"    Mmd1 Dynamics)
+zf_add_plugin(JadeChoir         Plugins/JadeChoir         "ZF - JADECHOIR"         Jch1 Modulation)
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
 if(ZF_BUILD_TESTS)
