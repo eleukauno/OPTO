@@ -20,7 +20,7 @@ namespace zf
         ProcessorBase (const BusesProperties& buses, juce::AudioProcessorValueTreeState::ParameterLayout layout,
                        const juce::String& pluginId)
             : juce::AudioProcessor (buses),
-              apvts (*this, nullptr, "STATE", std::move (layout)),
+              apvts (*this, &undo, "STATE", std::move (layout)),
               id (pluginId)
         {
             for (auto* p : getParameters())
@@ -28,6 +28,7 @@ namespace zf
                     defaults[rp->getParameterID()] = rp->getDefaultValue();
         }
 
+        juce::UndoManager undo { 30000, 30 };
         juce::AudioProcessorValueTreeState apvts;
         std::vector<FactoryPreset> factory;
         std::atomic<float> uiScale { 1.0f };

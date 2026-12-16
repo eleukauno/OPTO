@@ -23,6 +23,7 @@ namespace zfc
     inline juce::Colour knobTop { 0xff222222 };   // cuerpo de la perilla
     inline juce::Colour knobBot { 0xff0d0d0d };
     inline juce::Colour knobPtr { 0xfff4f4f4 };   // indicador
+    inline bool tagTitles = false;                  // titulos de seccion sobre etiqueta de color (accent)
 
     struct Theme
     {
@@ -41,6 +42,10 @@ namespace zfc
     inline const Theme blueTheme { 0xff10265e, 0xff16317a, 0xff0d2052, 0xff15306f, 0xff2a4a92, 0xff4466b0,
                                    0xfff3f5fb, 0xff9fb2dc, 0xff5f78b4, 0xfff3f5fb, 0xfff3f5fb, 0xff10265e,
                                    0xfff7f7f7, 0xffcfcfcf, 0xff111111 };
+    // Rack de los 90: negro azulado, paneles gris acero, etiquetas naranja
+    inline const Theme rackTheme { 0xff0a0d12, 0xff121821, 0xff1b222c, 0xff252e3a, 0xff334051, 0xff4a5a70,
+                                   0xffeef1f4, 0xff98a4b3, 0xff5d6b7d, 0xffe8572a, 0xffe8572a, 0xfff6f1ea,
+                                   0xff2a2f37, 0xff07080a, 0xfff6f1ea };
     // Violeta espacial con azul
     inline const Theme spaceTheme { 0xff07051a, 0xff0e0a2e, 0xff0d0a26, 0xff16113a, 0xff2a2160, 0xff3f3388,
                                     0xffeeeaff, 0xff9a90d6, 0xff5a4fa0, 0xff8f6bff, 0xff6f8dff, 0xff07051a,

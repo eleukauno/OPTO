@@ -1,6 +1,6 @@
 # ZEROFIVE — suite de plugins (zerofive)
 
-Diez plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana de tamaño libre: arrastrá la esquina de abajo a la derecha (60 % a 200 %), o elegí un tamaño en el menú **...**.
+Once plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana de tamaño libre: arrastrá la esquina de abajo a la derecha (60 % a 200 %), o elegí un tamaño en el menú **...**.
 
 | Plugin | Qué es |
 |---|---|
@@ -14,6 +14,7 @@ Diez plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética bl
 | **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
 | **ZF - JADECHOIR** | Multi-efecto para coros: dobles, armonías, chorus, filtro, delay, reverb y duck, con 40 presets (jade y negro) |
 | **ZF - NEBULA** | Multi-efecto creativo: glitch sincronizado, nube granular y color retro, con 40 presets (violeta y azul) |
+| **ZF - DUSTMACHINE** | Sistema de degradación de doble sampler: dos motores digitales, polvo analógico, performance FX, granular, resampleo interno, motion y morph (rack negro y naranja) |
 
 ## Descargar
 
@@ -35,6 +36,7 @@ Después reescaneá los plugins en el DAW. Aparecen bajo el fabricante **zerofiv
 ## En todos los plugins
 
 - **Presets:** menú desplegable con categorías, flechas `<` `>`, **SAVE** para guardar los tuyos (quedan en la sección USUARIO).
+- **Deshacer / rehacer:** las flechas ↶ ↷ del encabezado.
 - **A / B:** compará dos ajustes; **A>B** copia el actual al otro slot.
 - **Tamaño:** arrastrá la esquina de abajo a la derecha; la proporción se mantiene y el tamaño queda guardado en el proyecto.
 - **...**: tamaños fijos (75 % a 200 %), borrar presets de usuario, abrir la carpeta de presets, volver todo a default.
@@ -220,6 +222,35 @@ Glitch, granular y color retro en un solo plugin. Orden: GLITCH → GRAIN → CO
 | **SALIDA** | Space (reverb) y Space Size, **Chaos** (escala toda la aleatoriedad junta), Width, Mix y Output. |
 
 40 presets en 7 categorías: Glitch, Granular, Retro, Distorsión, Movimiento, Espacio y Caos. La pantalla muestra cada grano como una estrella (posición = paneo, altura = pitch) y el nombre de cada glitch cuando sucede.
+
+## ZF - DUSTMACHINE
+
+![](capturas/dustmachine.png)
+
+Procesador creativo para samples, drums, melodías y voces: desde una degradación tibia y sutil hasta destrucción total. Cuatro pestañas:
+
+**DEGRADATION**
+| Sección | Controles |
+|---|---|
+| **ENGINE A / ENGINE B** | Bits (1–24), Sample Rate (500 Hz – 48 kHz), Aliasing (cuánto se deja pasar sin filtro antialias), Jitter (reloj inestable), Quantize (cuantización no lineal, más grano en lo suave), Noise, DAC (perfiles ficticios: CLEAN, MK-12, S-26, CRUNCH-8, TOY-4, VHS, cada uno con su filtro de reconstrucción, color e inestabilidad). |
+| **DUAL ENGINE** | Routing SERIAL, PARALLEL o MID/SIDE (A al centro, B a los costados), Balance, A Mix, B Mix, **Generations** (pasa la señal 1 a 4 veces por los motores, como samplear un sample), Input Drive, Output Drive. |
+| **ANALOG DUST** | Drive, Saturation, Wow, Flutter, Noise (hiss), Crackle, Tape Comp, Low Freq, High Freq, Stereo Degradation. |
+
+**EXPERIMENTAL** (activo en MODE 02)
+| Sección | Controles |
+|---|---|
+| **PERFORMANCE FX** | LOOPER, STUTTER, SCATTER (al azar), REVERSE, TAPE STOP, PITCH DROP, GATE, FREEZE. Division (1/1 a 1/32, sigue el tempo del DAW), Scatter (probabilidad), Repeat Len, Gate Len, Pitch, Randomness, Feedback, Mix. |
+| **SAMPLE MANIPULATION** | Granular: Size, Density, Position, Pitch, Random, Reverse, **Speed** (time stretch: 100 % sigue la entrada, menos la estira, 0 la congela), Mix. |
+| **RESAMPLING ENGINE** | **RESAMPLE** graba la salida procesada (1, 2 o 4 compases). **PLAY BUFFER** la vuelve a meter en la entrada para degradarla otra vez (nueva generación). REVERSE, LAYER (graba encima) y Buffer Mix. **EXPORT WAV** guarda el buffer en `Documentos/zerofive/DustMachine`. |
+
+**SPACE / MASTER**: eco oscuro, reverb oscura, chorus lo-fi, resonador, ancho; filtros PRE y POST (LP, HP, BP, NOTCH); transitorios (Attack, Sustain); estéreo (a mono, offset entre canales, balance L/R); Input, Output, Global Mix, Analog Drift, Oversample (hasta 8x), Limiter y Bypass.
+
+**MOTION / MORPH**
+- **Motion Recording:** activá RECORD MOTION, mové el filtro POST, el sample rate del motor A y el drive, y apagalo. Con PLAY MOTION se repiten esos movimientos en loop (1, 2 o 4 compases, sincronizado al DAW).
+- **Preset Morph:** elegí dos presets y pasá de uno al otro con la perilla MORPH.
+- **Intelligent Randomizer:** el botón **RANDOMIZE** de la pantalla genera un ajuste al azar pero musical, con intensidad SUBTLE, MEDIUM o EXTREME (solo el extremo puede destruir el sonido).
+
+40 presets, entre ellos DIRTY BOOMBAP, SOUL DEGRADATION, MEMPHIS TAPE, WESTSIDE DUST, DARK R&B, TRAP GLITCH, VINTAGE KEYS, DUSTY DRUMS, OLD SAMPLER, BROKEN CASSETTE, DARK TEXTURES y VHS MEMORY.
 
 ---
 

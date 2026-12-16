@@ -236,8 +236,12 @@ namespace zf
             addAndMakeVisible (presetBox);
             presetBox.setTextWhenNothingSelected (proc.currentName);
             presetBox.onChange = [this] { onPresetChosen(); };
-            for (auto* b : { &prevB, &nextB, &saveB, &abB, &copyB, &menuB })
+            for (auto* b : { &prevB, &nextB, &saveB, &abB, &copyB, &menuB, &undoB, &redoB })
                 addAndMakeVisible (*b);
+            undoB.setButtonText (juce::CharPointer_UTF8 ("\xe2\x86\xb6")); redoB.setButtonText (juce::CharPointer_UTF8 ("\xe2\x86\xb7"));
+            undoB.setTooltip ("Deshacer"); redoB.setTooltip ("Rehacer");
+            undoB.onClick = [this] { proc.undo.undo(); };
+            redoB.onClick = [this] { proc.undo.redo(); };
             prevB.setButtonText ("<"); nextB.setButtonText (">");
             saveB.setButtonText ("SAVE"); abB.setButtonText ("A"); copyB.setButtonText ("A>B");
             menuB.setButtonText ("...");
@@ -298,6 +302,8 @@ namespace zf
         {
             auto r = getLocalBounds().reduced (14, 13);
             menuB.setBounds (r.removeFromRight (34)); r.removeFromRight (6);
+            redoB.setBounds (r.removeFromRight (30)); r.removeFromRight (4);
+            undoB.setBounds (r.removeFromRight (30)); r.removeFromRight (10);
             copyB.setBounds (r.removeFromRight (44)); r.removeFromRight (4);
             abB.setBounds (r.removeFromRight (30)); r.removeFromRight (10);
             saveB.setBounds (r.removeFromRight (50)); r.removeFromRight (4);
@@ -311,7 +317,7 @@ namespace zf
         ProcessorBase& proc;
         juce::String product, tag;
         juce::ComboBox presetBox;
-        juce::TextButton prevB, nextB, saveB, abB, copyB, menuB;
+        juce::TextButton prevB, nextB, saveB, abB, copyB, menuB, undoB, redoB;
         std::vector<Entry> entries;
         std::unique_ptr<juce::AlertWindow> saveWin;
 
@@ -397,36 +403,15 @@ namespace zf
         EditorBase (ProcessorBase& p, const juce::String& productName, const juce::String& tagline,
                     std::vector<Row> layout, int w, int h, float displayHeightFraction)
             : juce::AudioProcessorEditor (p), proc (p), header (p, productName, tagline),
-              rows (std::move (layout)), baseW (w), baseH (h), displayFrac (displayHeightFraction)
+              baseW (w), baseH (h), displayFrac (displayHeightFraction)
         {
+            pages.push_back (std::move (layout));
             setLookAndFeel (&look);
             addAndMakeVisible (content);
             content.addAndMakeVisible (header);
             header.onScale = [this] (float s) { proc.uiScale = s; applyScale(); };
 
-            for (auto& row : rows)
-                for (auto& sec : row)
-                    for (auto& pid : sec.ids)
-                    {
-                        auto* param = p.apvts.getParameter (pid);
-                        jassert (param != nullptr);
-                        if (param == nullptr) continue;
-                        juce::Component* c = nullptr;
-                        if (auto* ch = dynamic_cast<juce::AudioParameterChoice*> (param))
-                            c = ch->choices.size() <= 8 ? (juce::Component*) new Segmented (p.apvts, *ch)
-                                                         : (juce::Component*) new Choice (p.apvts, *ch);
-                        else if (dynamic_cast<juce::AudioParameterBool*> (param) != nullptr)
-                            c = new Toggle (p.apvts, *param);
-                        else
-                        {
-                            auto* k = new Knob (p.apvts, *param, sec.bipolar.contains (pid));
-                            if (sec.knobStyle.isNotEmpty()) k->slider.getProperties().set ("knob", sec.knobStyle);
-                            c = k;
-                        }
-                        controls.add (c);
-                        controlIds.add (pid);
-                        content.addAndMakeVisible (c);
-                    }
+            createControls (pages[0]);
 
             tooltip.setMillisecondsBeforeTipAppears (900);
             // tamano libre: se arrastra la esquina, se mantiene la proporcion (60 % a 200 %)
@@ -442,6 +427,29 @@ namespace zf
         }
 
         ~EditorBase() override { setLookAndFeel (nullptr); }
+
+        // Paginas extra (pestanas debajo del header). La pagina 0 es la que se pasa al constructor.
+        void addPage (const juce::String& name, std::vector<Row> rowsOfPage)
+        {
+            if (pageNames.isEmpty()) pageNames.add ("MAIN");
+            pageNames.add (name);
+            pages.push_back (std::move (rowsOfPage));
+            createControls (pages.back());
+            rebuildTabs();
+        }
+        void setFirstPageName (const juce::String& name)
+        {
+            if (pageNames.isEmpty()) pageNames.add (name); else pageNames.set (0, name);
+            rebuildTabs();
+        }
+
+        int numPages() const { return (int) pages.size(); }
+        void showPage (int i)
+        {
+            page = juce::jlimit (0, (int) pages.size() - 1, i);
+            for (int k = 0; k < tabs.size(); ++k) tabs[k]->setToggleState (k == page, juce::dontSendNotification);
+            resized(); repaint();
+        }
 
         // Cada plugin define su pantalla y sus medidores
         void setDisplay (juce::Component* d) { display = d; content.addAndMakeVisible (d); resized(); }
@@ -468,12 +476,58 @@ namespace zf
         };
 
     protected:
+        void createControls (const std::vector<Row>& rowsToCreate)
+        {
+            auto& p = proc;
+            for (auto& row : rowsToCreate)
+                for (auto& sec : row)
+                    for (auto& pid : sec.ids)
+                    {
+                        auto* param = p.apvts.getParameter (pid);
+                        jassert (param != nullptr);
+                        if (param == nullptr) continue;
+                        juce::Component* c = nullptr;
+                        if (auto* ch = dynamic_cast<juce::AudioParameterChoice*> (param))
+                            c = ch->choices.size() <= 8 ? (juce::Component*) new Segmented (p.apvts, *ch)
+                                                         : (juce::Component*) new Choice (p.apvts, *ch);
+                        else if (dynamic_cast<juce::AudioParameterBool*> (param) != nullptr)
+                            c = new Toggle (p.apvts, *param);
+                        else
+                        {
+                            auto* k = new Knob (p.apvts, *param, sec.bipolar.contains (pid));
+                            if (sec.knobStyle.isNotEmpty()) k->slider.getProperties().set ("knob", sec.knobStyle);
+                            c = k;
+                        }
+                        controls.add (c);
+                        controlIds.add (pid);
+                        content.addAndMakeVisible (c);
+                    }
+
+        }
+
+        void rebuildTabs()
+        {
+            tabs.clear();
+            for (int i = 0; i < pageNames.size(); ++i)
+            {
+                auto* b = tabs.add (new juce::TextButton (pageNames[i]));
+                b->setClickingTogglesState (false);
+                b->onClick = [this, i] { page = i; for (int k = 0; k < tabs.size(); ++k) tabs[k]->setToggleState (k == page, juce::dontSendNotification); resized(); repaint(); };
+                b->setToggleState (i == page, juce::dontSendNotification);
+                content.addAndMakeVisible (b);
+            }
+            resized();
+        }
+
         ProcessorBase& proc;
         ZFLook look;
         Content content;
         Header header;
         juce::Component* display = nullptr;
-        std::vector<Row> rows;
+        std::vector<std::vector<Row>> pages;
+        juce::StringArray pageNames;
+        juce::OwnedArray<juce::TextButton> tabs;
+        int page = 0;
         juce::OwnedArray<juce::Component> controls;
         juce::StringArray controlIds;
         std::vector<std::pair<juce::Rectangle<int>, juce::String>> sectionRects;
@@ -489,7 +543,12 @@ namespace zf
             resized();
         }
 
-        void timerCallback() override { tick(); }
+        int undoTick = 0;
+        void timerCallback() override
+        {
+            if (++undoTick >= 15) { undoTick = 0; proc.undo.beginNewTransaction(); }
+            tick();
+        }
 
         virtual void paintContent (juce::Graphics& g)
         {
@@ -505,10 +564,22 @@ namespace zf
                 g.drawRoundedRectangle (rf.reduced (0.5f), 10.0f, 1.0f);
                 if (title.isNotEmpty())
                 {
-                    g.setColour (text);
                     g.setFont (font (10.0f, true, 0.30f));
-                    g.drawText (title.toUpperCase(), r.reduced (14, 0).withHeight (26).withY (r.getY() + 4),
-                                juce::Justification::centredLeft);
+                    if (tagTitles)
+                    {
+                        const int tw = juce::roundToInt (juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), title.toUpperCase())) + 22;
+                        auto tag = juce::Rectangle<int> (r.getX() + 12, r.getY() + 8, tw, 18).toFloat();
+                        g.setColour (accent); g.fillRoundedRectangle (tag, 3.0f);
+                        g.setColour (onText);
+                        g.drawText (title.toUpperCase(), tag, juce::Justification::centred);
+                        g.setColour (text);
+                    }
+                    else
+                    {
+                        g.setColour (text);
+                        g.drawText (title.toUpperCase(), r.reduced (14, 0).withHeight (26).withY (r.getY() + 4),
+                                    juce::Justification::centredLeft);
+                    }
                     g.setColour (line);
                     g.fillRect (r.getX() + 14, r.getY() + 28, r.getWidth() - 28, 1);
                 }
@@ -526,6 +597,19 @@ namespace zf
             header.setBounds (r.removeFromTop (62));
             r.removeFromBottom (24);
             r.reduce (14, 12);
+            if (tabs.size() > 1)
+            {
+                auto strip = r.removeFromTop (30);
+                r.removeFromTop (10);
+                const int tw = juce::jmin (180, strip.getWidth() / tabs.size());
+                for (auto* t : tabs) t->setBounds (strip.removeFromLeft (tw).reduced (3, 0));
+            }
+            const auto& rows = pages[(size_t) juce::jlimit (0, (int) pages.size() - 1, page)];
+            {
+                juce::StringArray visibleIds;
+                for (auto& row : rows) for (auto& sec : row) visibleIds.addArray (sec.ids);
+                for (int i = 0; i < controls.size(); ++i) controls[i]->setVisible (visibleIds.contains (controlIds[i]));
+            }
             if (display != nullptr && displayFrac > 0)
             {
                 display->setBounds (r.removeFromTop (juce::roundToInt (r.getHeight() * displayFrac)));

@@ -30,6 +30,9 @@
 #define createPluginFilter createPluginFilter_NBL
 #include "../Plugins/Nebula/Processor.cpp"
 #undef createPluginFilter
+#define createPluginFilter createPluginFilter_DSM
+#include "../Plugins/DustMachine/Processor.cpp"
+#undef createPluginFilter
 #include <cstdio>
 
 // "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
@@ -148,6 +151,16 @@ static bool runPlugin (const char* name, const char* shot)
     juce::FileOutputStream fos (out);
     juce::PNGImageFormat().writeImageToStream (img, fos);
     std::printf ("  captura: %s (%dx%d)\n", shot, img.getWidth(), img.getHeight());
+    if (zfEd != nullptr)
+        for (int pg = 1; pg < zfEd->numPages(); ++pg)
+        {
+            zfEd->showPage (pg);
+            auto im = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            auto f = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String (shot).replace (".png", "_p" + juce::String (pg + 1) + ".png"));
+            f.deleteFile();
+            juce::FileOutputStream fo (f);
+            juce::PNGImageFormat().writeImageToStream (im, fo);
+        }
     return ok;
 }
 
@@ -166,6 +179,7 @@ int main()
     ok &= runPlugin<MultipleModuleProcessor>     ("ZF - MULTIPLEMODULE",    "shot_multiplemodule.png");
     ok &= runPlugin<JadeChoirProcessor>          ("ZF - JADECHOIR",         "shot_jadechoir.png");
     ok &= runPlugin<NebulaProcessor>             ("ZF - NEBULA",            "shot_nebula.png");
+    ok &= runPlugin<DustMachineProcessor>        ("ZF - DUSTMACHINE",       "shot_dustmachine.png");
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }
