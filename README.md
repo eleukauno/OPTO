@@ -26,7 +26,12 @@ Los presets están calibrados para pistas que pican cerca de **-6 dBFS**. Si tu 
 
 ## Descargar
 
-Pestaña **Actions** → última compilación → **Artifacts**: `OPTO-Windows` u `OPTO-macOS`.
+- **Windows:** https://github.com/eleukauno/OPTO/raw/main/descargas/OPTO-Windows.zip
+- **Mac:** https://github.com/eleukauno/OPTO/raw/main/descargas/OPTO-macOS.zip
+
+Se actualizan solos cada vez que se compila una versión nueva.
+
+## Instalar
 
 - **Windows:** copiá `OPTO.vst3` a `C:\Program Files\Common Files\VST3`
 - **Mac:** `OPTO.vst3` → `/Library/Audio/Plug-Ins/VST3` y `OPTO.component` → `/Library/Audio/Plug-Ins/Components`
