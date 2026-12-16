@@ -1,0 +1,150 @@
+// Test interno de zerofive: pasa senales sinteticas por cada preset de cada plugin,
+// chequea que la salida sea sana y guarda capturas de las interfaces.
+#define createPluginFilter createPluginFilter_FVC
+#include "../Plugins/FastVocalControl/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_RVC
+#include "../Plugins/RealVocalComp/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_CVE
+#include "../Plugins/CleanVocalEq/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_SSC
+#include "../Plugins/SouthsideComp/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_HDS
+#include "../Plugins/HustlersDistorsion/Processor.cpp"
+#undef createPluginFilter
+#include <cstdio>
+
+// "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
+static void makeVoice (juce::AudioBuffer<float>& b, double fs)
+{
+    juce::Random rnd (7);
+    double ph = 0;
+    for (int s = 0; s < b.getNumSamples(); ++s)
+    {
+        const double t = s / fs;
+        const int syl = (int) (t / 0.25);
+        const double ts = std::fmod (t, 0.25);
+        const float lvlDb = (syl % 4 == 0) ? -6.0f : (syl % 4 == 1 ? -24.0f : (syl % 4 == 2 ? -14.0f : -60.0f));
+        const float env = (float) (std::sin (juce::MathConstants<double>::pi * juce::jlimit (0.0, 1.0, ts / 0.22)));
+        const double f0 = 180.0 + 40.0 * std::sin (t * 3.0);
+        ph += 2 * juce::MathConstants<double>::pi * f0 / fs;
+        float v = 0;
+        for (int h = 1; h <= 8; ++h) v += (float) (std::sin (ph * h) / h);
+        v *= 0.45f;
+        if (syl % 3 == 2 && ts > 0.15) v += (rnd.nextFloat() * 2 - 1) * 0.5f;   // "eses"
+        const float x = v * env * juce::Decibels::decibelsToGain (lvlDb);
+        b.setSample (0, s, x);
+        b.setSample (1, s, x * 0.97f);
+    }
+}
+
+static const juce::AudioBuffer<float>* gRef = nullptr;   // senal original: marca que ventanas tienen voz
+
+static float rangeOfShortTermDb (const juce::AudioBuffer<float>& b, int from, int len, double fs)
+{
+    // diferencia entre el tramo mas fuerte y el mas suave, solo en ventanas de 100 ms donde hay voz (> -40 dBFS)
+    const int w = (int) (0.25 * fs);   // una ventana por silaba
+    float lo = 100, hi = -200;
+    for (int p = from; p + w <= from + len; p += w)
+    {
+        if (gRef != nullptr && gRef->getRMSLevel (0, p, w) < 0.01f) continue;
+        const float r = b.getRMSLevel (0, p, w);
+        if (r < 1e-6f) continue;
+        const float db = juce::Decibels::gainToDecibels (r);
+        lo = juce::jmin (lo, db); hi = juce::jmax (hi, db);
+    }
+    return hi - lo;
+}
+
+template <typename Proc>
+static bool runPlugin (const char* name, const char* shot)
+{
+    const double fs = 48000.0;
+    const int block = 480, len = (int) (fs * 4);
+    Proc p;
+    p.enableAllBuses();
+    p.setPlayConfigDetails (2, 2, fs, block);
+    p.prepareToPlay (fs, block);
+    juce::AudioBuffer<float> src (2, len), buf;
+    makeVoice (src, fs);
+    gRef = &src;
+    const float inRange = rangeOfShortTermDb (src, 0, len, fs);
+    std::printf ("\n=== %s  (%d presets, %d parametros)\n", name, p.getNumPrograms(), (int) p.getParameters().size());
+    bool ok = true;
+    for (int pr = 0; pr < p.getNumPrograms(); ++pr)
+    {
+        p.setCurrentProgram (pr);
+        p.prepareToPlay (fs, block);
+        // buffer con canales de sidechain (si el plugin los tiene) en silencio
+        const int totalIn = juce::jmax (2, p.getTotalNumInputChannels());
+        buf.setSize (totalIn, len);
+        buf.clear();
+        for (int c = 0; c < 2; ++c) buf.copyFrom (c, 0, src, c, 0, len);
+        juce::MidiBuffer m;
+        for (int pos = 0; pos < len; pos += block)
+        {
+            const int n = juce::jmin (block, len - pos);
+            juce::AudioBuffer<float> sub (buf.getArrayOfWritePointers(), totalIn, pos, n);
+            p.processBlock (sub, m);
+        }
+        bool finite = true;
+        for (int c = 0; c < 2; ++c) for (int s = 0; s < len; ++s) if (! std::isfinite (buf.getSample (c, s))) finite = false;
+        const float pk = juce::Decibels::gainToDecibels (buf.getMagnitude (0, len / 4, len * 3 / 4));
+        const float rms = juce::Decibels::gainToDecibels (buf.getRMSLevel (0, len / 4, len * 3 / 4));
+        const float outRange = rangeOfShortTermDb (buf, len / 4, len * 3 / 4, fs);
+        if (std::getenv ("ZF_SYL") != nullptr && pr == 0)
+        {
+            const int w = (int) (0.25 * fs);
+            for (int q = 4; q < 16; ++q)
+                std::printf ("    silaba %2d  in %6.1f  out %6.1f\n", q,
+                             juce::Decibels::gainToDecibels (src.getRMSLevel (0, q * w, w)),
+                             juce::Decibels::gainToDecibels (buf.getRMSLevel (0, q * w, w)));
+        }
+        const bool good = finite && pk < 12.0f && rms > -70.0f;
+        ok &= good;
+        std::printf ("  %-26s pico %6.1f dBFS | RMS %6.1f | rango dinamico %4.1f -> %4.1f dB | lat %d %s\n",
+                     p.getProgramName (pr).toRawUTF8(), pk, rms, inRange, outRange, p.getLatencySamples(), good ? "OK" : "<<< FALLA");
+    }
+
+    // estado: guardar y recargar
+    juce::MemoryBlock mb;
+    p.getStateInformation (mb);
+    p.setStateInformation (mb.getData(), (int) mb.getSize());
+
+    // captura de la interfaz (con el preset 0 y medidores andando)
+    p.setCurrentProgram (0);
+    std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+    auto* zfEd = dynamic_cast<zf::EditorBase*> (ed.get());
+    buf.setSize (juce::jmax (2, p.getTotalNumInputChannels()), len); buf.clear();
+    for (int c = 0; c < 2; ++c) buf.copyFrom (c, 0, src, c, 0, len);
+    juce::MidiBuffer m;
+    for (int pos = 0; pos + block <= len; pos += block)
+    {
+        juce::AudioBuffer<float> sub (buf.getArrayOfWritePointers(), buf.getNumChannels(), pos, block);
+        p.processBlock (sub, m);
+        if ((pos / block) % 3 == 0 && zfEd) zfEd->tick();
+    }
+    auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+    juce::File out = juce::File::getCurrentWorkingDirectory().getChildFile (shot);
+    out.deleteFile();
+    juce::FileOutputStream fos (out);
+    juce::PNGImageFormat().writeImageToStream (img, fos);
+    std::printf ("  captura: %s (%dx%d)\n", shot, img.getWidth(), img.getHeight());
+    return ok;
+}
+
+int main()
+{
+    juce::ScopedJuceInitialiser_GUI init;
+    bool ok = true;
+    ok &= runPlugin<FastVocalControlProcessor>   ("ZF - FASTVOCALCONTROL",  "shot_fastvocalcontrol.png");
+    ok &= runPlugin<RealVocalCompProcessor>      ("ZF - REALVOCALCOMP",     "shot_realvocalcomp.png");
+    ok &= runPlugin<CleanVocalEqProcessor>       ("ZF - CLEANVOCALEQ",      "shot_cleanvocaleq.png");
+    ok &= runPlugin<SouthsideCompProcessor>      ("ZF - SOUTHSIDECOMP",     "shot_southsidecomp.png");
+    ok &= runPlugin<HustlersDistorsionProcessor> ("ZF - HUSTLERSDISTORSION","shot_hustlersdistorsion.png");
+    std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
+    return ok ? 0 : 1;
+}

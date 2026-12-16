@@ -1,0 +1,90 @@
+name: Build ZEROFIVE
+
+on:
+  push:
+    branches: [ main, zerofive ]
+    paths-ignore: [ 'descargas/**', 'README.md', 'capturas/**' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: macOS
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (Windows)
+        if: runner.os == 'Windows'
+        run: cmake -B build -A x64
+
+      - name: Configurar (macOS, Intel + Apple Silicon)
+        if: runner.os == 'macOS'
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Compilar los 5 plugins
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Empaquetar
+        shell: bash
+        run: |
+          set -e
+          for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion; do
+            mkdir -p "out/$t"
+            cp -R build/${t}_artefacts/Release/VST3/*.vst3 "out/$t/"
+            if [ "$RUNNER_OS" == "macOS" ]; then
+              cp -R build/${t}_artefacts/Release/AU/*.component "out/$t/"
+              # firma local (ad-hoc) para que macOS los deje cargar
+              for f in "out/$t"/*; do codesign --force --deep -s - "$f"; done
+            fi
+          done
+          ls -R out | head -50
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZEROFIVE-${{ matrix.name }}
+          path: out
+
+  # Sube los zips a descargas/ para tener links directos
+  publicar:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefactos
+
+      - name: Armar zips
+        run: |
+          set -e
+          mkdir -p descargas
+          rm -f descargas/*.zip
+          for os in Windows macOS; do
+            # pack completo
+            (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip .)
+            # cada plugin por separado
+            for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion; do
+              (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
+            done
+          done
+          ls -la descargas
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add descargas
+          git diff --cached --quiet || git commit -m "Descargas actualizadas [skip ci]"
+          git pull --rebase
+          git push

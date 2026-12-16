@@ -1,0 +1,75 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(ZEROFIVE VERSION 1.0.0)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "macOS minimo")
+
+# JUCE se descarga solo (para usar una copia local: -DFETCHCONTENT_SOURCE_DIR_JUCE=/ruta/a/JUCE)
+include(FetchContent)
+FetchContent_Declare(JUCE
+    GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+    GIT_TAG 8.0.4
+    GIT_SHALLOW ON)
+FetchContent_MakeAvailable(JUCE)
+
+set(ZF_FORMATS VST3)
+if(APPLE)
+    list(APPEND ZF_FORMATS AU)
+endif()
+
+option(ZF_BUILD_TESTS "Compilar el test interno" OFF)
+set(ZF_ALL_SOURCES "")
+
+# zf_add_plugin(<target> <carpeta> "<nombre visible>" <codigo 4 letras> <categoria vst3> <clase>)
+function(zf_add_plugin target folder product code category)
+    juce_add_plugin(${target}
+        PRODUCT_NAME "${product}"
+        COMPANY_NAME "zerofive"
+        COMPANY_WEBSITE "https://github.com/eleukauno"
+        BUNDLE_ID "com.zerofive.${target}"
+        PLUGIN_MANUFACTURER_CODE Zrfv
+        PLUGIN_CODE ${code}
+        FORMATS ${ZF_FORMATS}
+        IS_SYNTH FALSE
+        NEEDS_MIDI_INPUT FALSE
+        NEEDS_MIDI_OUTPUT FALSE
+        IS_MIDI_EFFECT FALSE
+        EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+        COPY_PLUGIN_AFTER_BUILD FALSE
+        VST3_CATEGORIES Fx ${category}
+        AU_MAIN_TYPE kAudioUnitType_Effect)
+
+    target_sources(${target} PRIVATE ${folder}/Processor.cpp)
+    target_include_directories(${target} PRIVATE Common)
+    target_compile_definitions(${target} PUBLIC
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_VST3_CAN_REPLACE_VST2=0
+        JUCE_DISPLAY_SPLASH_SCREEN=0)
+    target_link_libraries(${target}
+        PRIVATE
+            juce::juce_audio_utils
+            juce::juce_dsp
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_lto_flags
+            juce::juce_recommended_warning_flags)
+endfunction()
+
+zf_add_plugin(FastVocalControl  Plugins/FastVocalControl  "ZF - FASTVOCALCONTROL"  Fvc1 Dynamics)
+zf_add_plugin(RealVocalComp     Plugins/RealVocalComp     "ZF - REALVOCALCOMP"     Rvc1 Dynamics)
+zf_add_plugin(CleanVocalEq      Plugins/CleanVocalEq      "ZF - CLEANVOCALEQ"      Cve1 EQ)
+zf_add_plugin(SouthsideComp     Plugins/SouthsideComp     "ZF - SOUTHSIDECOMP"     Ssc1 Dynamics)
+zf_add_plugin(HustlersDistorsion Plugins/HustlersDistorsion "ZF - HUSTLERSDISTORSION" Hds1 Distortion)
+
+# Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
+if(ZF_BUILD_TESTS)
+    juce_add_console_app(ZFTest PRODUCT_NAME "ZFTest")
+    target_sources(ZFTest PRIVATE tests/zf_test.cpp)
+    target_include_directories(ZFTest PRIVATE Common)
+    target_compile_definitions(ZFTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        JucePlugin_Name="ZFTest" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1)
+    target_link_libraries(ZFTest PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
+endif()
