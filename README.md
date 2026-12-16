@@ -1,6 +1,6 @@
 # ZEROFIVE — suite de plugins (zerofive)
 
-Nueve plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana escalable (75 % a 150 %).
+Diez plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana de tamaño libre: arrastrá la esquina de abajo a la derecha (60 % a 200 %), o elegí un tamaño en el menú **...**.
 
 | Plugin | Qué es |
 |---|---|
@@ -13,6 +13,7 @@ Nueve plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética b
 | **ZF - SATUNIQUE** | Saturador multibanda con FOCUS para elegir qué frecuencias se ensucian (rojo y negro) |
 | **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
 | **ZF - JADECHOIR** | Multi-efecto para coros: dobles, armonías, chorus, filtro, delay, reverb y duck, con 40 presets (jade y negro) |
+| **ZF - NEBULA** | Multi-efecto creativo: glitch sincronizado, nube granular y color retro, con 40 presets (violeta y azul) |
 
 ## Descargar
 
@@ -35,7 +36,8 @@ Después reescaneá los plugins en el DAW. Aparecen bajo el fabricante **zerofiv
 
 - **Presets:** menú desplegable con categorías, flechas `<` `>`, **SAVE** para guardar los tuyos (quedan en la sección USUARIO).
 - **A / B:** compará dos ajustes; **A>B** copia el actual al otro slot.
-- **...**: tamaño de la ventana, borrar presets de usuario, abrir la carpeta de presets, volver todo a default.
+- **Tamaño:** arrastrá la esquina de abajo a la derecha; la proporción se mantiene y el tamaño queda guardado en el proyecto.
+- **...**: tamaños fijos (75 % a 200 %), borrar presets de usuario, abrir la carpeta de presets, volver todo a default.
 - Doble click en una perilla: vuelve a su valor por defecto. Ctrl/Cmd + arrastrar: ajuste fino.
 
 ---
@@ -202,6 +204,22 @@ Todo lo que un coro necesita en un solo plugin. La pantalla muestra dónde queda
 | **SALIDA** | Duck (baja los efectos mientras canta y los deja crecer entre frases), Width, Dry, Wet, Output. |
 
 40 presets en 6 categorías: Dobles, Armonías, Modulación, Espacios, Texturas y Mezcla. Las armonías suben la voz completa un intervalo fijo (no siguen la tonalidad).
+
+## ZF - NEBULA
+
+![](capturas/nebula.png)
+
+Glitch, granular y color retro en un solo plugin. Orden: GLITCH → GRAIN → COLOR → FILTER → SPACE → salida.
+
+| Sección | Controles |
+|---|---|
+| **GLITCH** | Division (1/2 a 1/32, con tresillos, sigue el tempo del DAW), Probability, y cuánto aparece cada efecto: Stutter, Reverse, Gate y Tape Stop. Repeats y Mix. |
+| **GRAIN** | Nube granular: Size, Density, Pitch, Pitch Rand, Scatter (qué tan atrás busca), Grain Rev, Feedback (shimmer y texturas que se acumulan), Spread y Mix. |
+| **COLOR** | Wobble (wow y flutter), Bits y Downsample (digital), Distortion con 4 tipos (WARM, FUZZ, FOLD, RECT), Magnetic (cinta gastada con caídas), Noise y Crackle (vinilo). |
+| **FILTER** | OFF, LP, HP o BP con Cutoff, Resonance y LFO (Rate y Depth). |
+| **SALIDA** | Space (reverb) y Space Size, **Chaos** (escala toda la aleatoriedad junta), Width, Mix y Output. |
+
+40 presets en 7 categorías: Glitch, Granular, Retro, Distorsión, Movimiento, Espacio y Caos. La pantalla muestra cada grano como una estrella (posición = paneo, altura = pitch) y el nombre de cada glitch cuando sucede.
 
 ---
 

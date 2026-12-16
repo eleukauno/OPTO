@@ -366,9 +366,9 @@ namespace zf
             juce::PopupMenu m, scale, del;
             const float cur = proc.uiScale.load();
             int i = 1;
-            for (float s : { 0.75f, 0.9f, 1.0f, 1.25f, 1.5f })
+            for (float s : { 0.75f, 0.9f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f })
                 scale.addItem (i++, juce::String (juce::roundToInt (s * 100)) + " %", true, std::abs (cur - s) < 0.01f);
-            m.addSubMenu ("Tamano", scale);
+            m.addSubMenu ("Tamano (o arrastra la esquina)", scale);
             auto user = proc.userPresets();
             for (int k = 0; k < user.size(); ++k) del.addItem (100 + k, user[k]);
             m.addSubMenu ("Borrar preset de usuario", del, ! user.isEmpty());
@@ -377,8 +377,8 @@ namespace zf
             m.addItem (51, "Restablecer todo a default");
             m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (menuB), [this, user] (int r)
             {
-                const float scales[] = { 0.75f, 0.9f, 1.0f, 1.25f, 1.5f };
-                if (r >= 1 && r <= 5 && onScale) onScale (scales[r - 1]);
+                const float scales[] = { 0.75f, 0.9f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f };
+                if (r >= 1 && r <= 7 && onScale) onScale (scales[r - 1]);
                 else if (r == 50) proc.userDir().startAsProcess();
                 else if (r == 51)
                 {
@@ -429,7 +429,14 @@ namespace zf
                     }
 
             tooltip.setMillisecondsBeforeTipAppears (900);
-            setResizable (false, false);
+            // tamano libre: se arrastra la esquina, se mantiene la proporcion (60 % a 200 %)
+            // (se guarda la escala antes: fijar los limites dispara resized() con la ventana al minimo)
+            const float startScale = juce::jlimit (0.6f, 2.0f, proc.uiScale.load());
+            setResizable (true, true);
+            setResizeLimits (juce::roundToInt (baseW * 0.6f), juce::roundToInt (baseH * 0.6f),
+                             juce::roundToInt (baseW * 2.0f), juce::roundToInt (baseH * 2.0f));
+            if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) baseW / (double) baseH);
+            proc.uiScale = startScale;
             applyScale();
             startTimerHz (30);
         }
@@ -446,8 +453,11 @@ namespace zf
 
         void resized() override
         {
+            // la escala sale del ancho real de la ventana (sirve para la esquina y para el menu)
+            const float s = juce::jlimit (0.5f, 2.5f, (float) getWidth() / (float) baseW);
+            proc.uiScale = s;
             content.setBounds (0, 0, baseW, baseH);
-            content.setTransform (juce::AffineTransform::scale (proc.uiScale.load()));
+            content.setTransform (juce::AffineTransform::scale (s));
             layoutContent();
         }
 

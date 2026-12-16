@@ -41,6 +41,10 @@ namespace zfc
     inline const Theme blueTheme { 0xff10265e, 0xff16317a, 0xff0d2052, 0xff15306f, 0xff2a4a92, 0xff4466b0,
                                    0xfff3f5fb, 0xff9fb2dc, 0xff5f78b4, 0xfff3f5fb, 0xfff3f5fb, 0xff10265e,
                                    0xfff7f7f7, 0xffcfcfcf, 0xff111111 };
+    // Violeta espacial con azul
+    inline const Theme spaceTheme { 0xff07051a, 0xff0e0a2e, 0xff0d0a26, 0xff16113a, 0xff2a2160, 0xff3f3388,
+                                    0xffeeeaff, 0xff9a90d6, 0xff5a4fa0, 0xff8f6bff, 0xff6f8dff, 0xff07051a,
+                                    0xff241c52, 0xff0a0720, 0xff7fb2ff };
     // Jade con negro
     inline const Theme jadeTheme { 0xff050b09, 0xff08120f, 0xff0a1613, 0xff10211c, 0xff173a30, 0xff22574a,
                                    0xffe4f5ee, 0xff7fae9c, 0xff3f6b5c, 0xff2fd39a, 0xff2fd39a, 0xff04100c,
