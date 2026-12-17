@@ -280,7 +280,7 @@ void OptoProcessor::getStateInformation (juce::MemoryBlock& dest)
     auto state = apvts.copyState();
     state.setProperty ("preset", currentPreset, nullptr);
     state.setProperty ("uiScale", uiScale, nullptr);
-    state.setProperty ("skin", invertedSkin ? 1 : 0, nullptr);
+    state.setProperty ("skin", skin, nullptr);
     if (auto xml = state.createXml()) copyXmlToBinary (*xml, dest);
 }
 
@@ -292,7 +292,7 @@ void OptoProcessor::setStateInformation (const void* data, int size)
             auto vt = juce::ValueTree::fromXml (*xml);
             currentPreset = juce::jlimit (0, numOptoPresets - 1, (int) vt.getProperty ("preset", 0));
             uiScale = juce::jlimit (0.6f, 2.0f, (float) vt.getProperty ("uiScale", 1.0f));
-            invertedSkin = (int) vt.getProperty ("skin", 0) != 0;
+            skin = juce::jlimit (0, 5, (int) vt.getProperty ("skin", 0));
             apvts.replaceState (vt);
             presetChanged.fetch_add (1);
         }

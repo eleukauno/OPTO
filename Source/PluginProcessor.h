@@ -43,7 +43,7 @@ public:
 
     int currentPreset = 0;
     float uiScale = 1.0f;      // tamano de la ventana (se guarda con el proyecto)
-    bool invertedSkin = false; // modo de color invertido (se guarda con el proyecto)
+    int skin = 0;              // color: 0 claro, 1 invertido, 2 azul, 3 bordo, 4 naranja, 5 jade (se guarda con el proyecto)
 
 private:
     void updateFilters();

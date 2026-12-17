@@ -11,13 +11,28 @@ namespace optoui
     struct Skin
     {
         juce::Colour panel, panel2, ink, inkDim, knobA, knobB, knobPtr, slot, ledOn, vuFace, vuFace2, vuInk;
+        bool lightPanel = false;     // panel claro (textura y brillos distintos)
     };
     inline const Skin light { juce::Colour (0xffe9e5dc), juce::Colour (0xffcfc9bc), juce::Colour (0xff141414), juce::Colour (0xff5d5a55),
                               juce::Colour (0xff3a3a3c), juce::Colour (0xff0b0b0c), juce::Colour (0xfff2f0ea), juce::Colour (0xffd8d3c8),
-                              juce::Colour (0xffd8342c), juce::Colour (0xfff5ecd2), juce::Colour (0xffd9c9a0), juce::Colour (0xff1d1a16) };
+                              juce::Colour (0xffd8342c), juce::Colour (0xfff5ecd2), juce::Colour (0xffd9c9a0), juce::Colour (0xff1d1a16), true };
     inline const Skin dark  { juce::Colour (0xff141414), juce::Colour (0xff070707), juce::Colour (0xffeeeae2), juce::Colour (0xff9c978d),
                               juce::Colour (0xfff2efe8), juce::Colour (0xffa9a59d), juce::Colour (0xff111111), juce::Colour (0xff222222),
                               juce::Colour (0xffd8342c), juce::Colour (0xff1c1b19), juce::Colour (0xff0b0b0a), juce::Colour (0xffeeeae2) };
+    // colores nuevos: azul, bordo, naranja y jade (perillas negras y VU crema)
+    inline const Skin blue  { juce::Colour (0xff23477f), juce::Colour (0xff13294d), juce::Colour (0xfff1ede4), juce::Colour (0xffa8b7cf),
+                              juce::Colour (0xff3a3a3c), juce::Colour (0xff0b0b0c), juce::Colour (0xfff2f0ea), juce::Colour (0xff1a3460),
+                              juce::Colour (0xffff5a3c), juce::Colour (0xfff5ecd2), juce::Colour (0xffd9c9a0), juce::Colour (0xff1d1a16) };
+    inline const Skin bordo { juce::Colour (0xff651a25), juce::Colour (0xff3c0c14), juce::Colour (0xfff2e8dc), juce::Colour (0xffc7a3a3),
+                              juce::Colour (0xff3a3a3c), juce::Colour (0xff0b0b0c), juce::Colour (0xfff2f0ea), juce::Colour (0xff4a121b),
+                              juce::Colour (0xffffb347), juce::Colour (0xfff5ecd2), juce::Colour (0xffd9c9a0), juce::Colour (0xff1d1a16) };
+    inline const Skin orange{ juce::Colour (0xffe0742a), juce::Colour (0xffae5216), juce::Colour (0xff1b120a), juce::Colour (0xff4f2f16),
+                              juce::Colour (0xff3a3a3c), juce::Colour (0xff0b0b0c), juce::Colour (0xfff2f0ea), juce::Colour (0xffc4611f),
+                              juce::Colour (0xffb3121c), juce::Colour (0xfff5ecd2), juce::Colour (0xffd9c9a0), juce::Colour (0xff1d1a16), true };
+    inline const Skin jade  { juce::Colour (0xff1f6e5a), juce::Colour (0xff10463a), juce::Colour (0xfff1ede4), juce::Colour (0xffa3c9bc),
+                              juce::Colour (0xff3a3a3c), juce::Colour (0xff0b0b0c), juce::Colour (0xfff2f0ea), juce::Colour (0xff175545),
+                              juce::Colour (0xffff5a3c), juce::Colour (0xfff5ecd2), juce::Colour (0xffd9c9a0), juce::Colour (0xff1d1a16) };
+    inline const Skin* skins[6] = { &light, &dark, &blue, &bordo, &orange, &jade };
     inline const Skin* cur = &light;
 
     inline juce::Font font (float h, bool bold = true, float kern = 0.0f)
@@ -97,7 +112,7 @@ public:
         // sombra
         for (int i = 8; i >= 1; --i)
         {
-            g.setColour (juce::Colours::black.withAlpha (cur == &light ? 0.045f : 0.09f));
+            g.setColour (juce::Colours::black.withAlpha (cur->lightPanel ? 0.045f : 0.09f));
             g.fillEllipse (c.x - kr - i * 0.6f + 3, c.y - kr - i * 0.6f + 6, (kr + i * 0.6f) * 2, (kr + i * 0.6f) * 2);
         }
         // falda moleteada
@@ -108,7 +123,7 @@ public:
         {
             const float a = juce::MathConstants<float>::twoPi * i / teeth + ang;
             const float light01 = 0.5f + 0.5f * std::cos (a + 2.4f);
-            g.setColour ((cur == &light ? juce::Colours::white : juce::Colours::black).withAlpha (0.05f + 0.2f * light01));
+            g.setColour ((cur->knobA.getBrightness() < 0.5f ? juce::Colours::white : juce::Colours::black).withAlpha (0.05f + 0.2f * light01));
             g.drawLine (c.x + std::sin (a) * kr * 0.82f, c.y - std::cos (a) * kr * 0.82f, c.x + std::sin (a) * kr * 0.99f, c.y - std::cos (a) * kr * 0.99f, 1.0f);
         }
         // tapa
@@ -151,7 +166,7 @@ struct OptoKnob : public juce::Component
 struct OptoSelector : public juce::Component, private juce::AsyncUpdater
 {
     juce::StringArray items; std::function<int()> get; std::function<void (int)> set;
-    juce::String title;
+    juce::String title; float fontH = 14.0f;
     OptoSelector (juce::String t, juce::StringArray i) : items (std::move (i)), title (std::move (t)) {}
     void handleAsyncUpdate() override { repaint(); }
     void poke() { triggerAsyncUpdate(); }
@@ -188,7 +203,7 @@ struct OptoSelector : public juce::Component, private juce::AsyncUpdater
             const float lr = 4.0f; const auto lc = juce::Point<float> (c.getX() + 14, c.getCentreY());
             if (on) { g.setColour (cur->ledOn.withAlpha (0.35f)); g.fillEllipse (lc.x - lr * 2, lc.y - lr * 2, lr * 4, lr * 4); }
             g.setColour (on ? cur->ledOn : cur->inkDim.withAlpha (0.5f)); g.fillEllipse (lc.x - lr, lc.y - lr, lr * 2, lr * 2);
-            g.setColour (on ? cur->panel : cur->ink); g.setFont (font (14.0f, true, 0.08f));
+            g.setColour (on ? cur->panel : cur->ink); g.setFont (font (fontH, true, 0.04f));
             g.drawText (items[i], c.withTrimmedLeft (18), juce::Justification::centred);
         }
     }
@@ -261,7 +276,7 @@ public:
         const float na = mapDb (needle);
         g.setColour (juce::Colours::black.withAlpha (0.2f));
         g.drawLine ({ pivot.translated (3, 2), at (na, rad * 0.93f).translated (3, 2) }, 2.4f);
-        g.setColour (cur == &light ? juce::Colour (0xff141414) : juce::Colour (0xffe9e5dc));
+        g.setColour (cur->vuFace.getBrightness() > 0.5f ? juce::Colour (0xff141414) : juce::Colour (0xffe9e5dc));
         g.drawLine ({ pivot, at (na, rad * 0.93f) }, 2.4f);
         g.restoreState();
         // vidrio
@@ -309,7 +324,7 @@ private:
     OptoSelector mode { "MODE", { "PURE", "CLASSIC", "FAST" } };
     OptoSelector osSel { "OVERSAMPLING", { "OFF", "2x", "4x" } };
     OptoSelector limitSel { "", { "COMP", "LIMIT" } };
-    OptoSelector skinSel { "", { "CLARO", "INVERTIDO" } };
+    OptoSelector skinSel { "", { "CLARO", "INVERT", "AZUL", "BORDO", "NARANJA", "JADE" } };
     OptoVU vu;
 
     using SA = juce::AudioProcessorValueTreeState::SliderAttachment;

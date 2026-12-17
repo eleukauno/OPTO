@@ -2,7 +2,7 @@
 
 OptoEditor::OptoEditor (OptoProcessor& p) : AudioProcessorEditor (&p), proc (p)
 {
-    optoui::cur = proc.invertedSkin ? &optoui::dark : &optoui::light;
+    optoui::cur = optoui::skins[juce::jlimit (0, 5, proc.skin)];
     content.owner = this;
     addAndMakeVisible (content);
 
@@ -22,8 +22,9 @@ OptoEditor::OptoEditor (OptoProcessor& p) : AudioProcessorEditor (&p), proc (p)
     choiceSel (mode, "mode");
     choiceSel (osSel, "os");
     choiceSel (limitSel, "limit");
-    skinSel.get = [this] { return proc.invertedSkin ? 1 : 0; };
-    skinSel.set = [this] (int i) { proc.invertedSkin = i == 1; applySkin(); };
+    skinSel.get = [this] { return proc.skin; };
+    skinSel.set = [this] (int i) { proc.skin = i; applySkin(); };
+    skinSel.fontH = 12.0f;
     content.addAndMakeVisible (skinSel);
     content.addAndMakeVisible (vu);
 
@@ -65,7 +66,7 @@ OptoEditor::~OptoEditor() { setLookAndFeel (nullptr); }
 
 void OptoEditor::applySkin()
 {
-    optoui::cur = proc.invertedSkin ? &optoui::dark : &optoui::light;
+    optoui::cur = optoui::skins[juce::jlimit (0, 5, proc.skin)];
     look.refresh();
     for (auto* k : { &peak, &gain, &attack, &release, &smooth, &presence, &mix, &tube, &hpf, &speed })
     {
@@ -103,7 +104,7 @@ void OptoEditor::buildTexture()
     texture = juce::Image (juce::Image::ARGB, baseW, baseH, true);
     juce::Graphics t (texture);
     juce::Random r (5);
-    const bool isLight = cur == &light;
+    const bool isLight = cur->lightPanel;
     const auto dirt = isLight ? juce::Colour (0xff5a4f40) : juce::Colours::white;
     for (int i = 0; i < 90; ++i)   // manchas suaves
     {
@@ -138,7 +139,7 @@ void OptoEditor::paintPanel (juce::Graphics& g)
     if (texture.isNull()) buildTexture();
     g.drawImageAt (texture, 0, 0);
     // bisel
-    g.setColour (juce::Colours::white.withAlpha (cur == &light ? 0.5f : 0.08f)); g.drawLine (6, 3, baseW - 6.0f, 3, 1.5f);
+    g.setColour (juce::Colours::white.withAlpha (cur->lightPanel ? 0.5f : 0.08f)); g.drawLine (6, 3, baseW - 6.0f, 3, 1.5f);
     g.setColour (juce::Colours::black.withAlpha (0.5f)); g.drawRect (r, 2.0f);
     // tornillos
     for (auto p : { juce::Point<float> (22, 22), juce::Point<float> (baseW - 22.0f, 22), juce::Point<float> (22, baseH - 22.0f), juce::Point<float> (baseW - 22.0f, baseH - 22.0f) })
@@ -177,7 +178,7 @@ void OptoEditor::layout()
     nextBtn.setBounds (baseW - 76, 40, 34, 32);
     presetBox.setBounds (baseW - 76 - 6 - 280, 40, 280, 32);
     prevBtn.setBounds (presetBox.getX() - 40, 40, 34, 32);
-    skinSel.setBounds (baseW - 76 - 6 - 280 - 40, 80, 320 + 34, 30);
+    skinSel.setBounds (baseW - 40 - 500, 84, 500, 30);
 
     // fila principal: PEAK | VU | GAIN
     peak.setBounds (40, 128, 250, 296);

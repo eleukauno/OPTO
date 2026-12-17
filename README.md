@@ -5,13 +5,17 @@ Compresor óptico estilo LA-2A para FL Studio, Ableton y cualquier DAW con VST3 
 ## Novedades v2.0
 
 - Interfaz nueva de hardware: panel blanco gastado, VU grande al centro, PEAK REDUCTION y GAIN a los costados.
-- **Modo de color invertido:** botón CLARO / INVERTIDO arriba a la derecha (panel negro con perillas blancas). Se guarda con el proyecto.
+- **Seis colores:** CLARO, INVERT (negro con perillas blancas), AZUL, BORDO, NARANJA y JADE, con los botones de arriba a la derecha. Se guarda con el proyecto.
 - **Ventana escalable:** arrastrá la esquina de abajo a la derecha (60 % a 200 %).
 - Nuevos: **MODE** (PURE / CLASSIC / FAST), **ATTACK**, **RELEASE**, **SMOOTH** y **OVERSAMPLING** (OFF / 2x / 4x).
 - Los proyectos viejos abren igual: los controles nuevos arrancan en el sonido clásico.
 
 ![](capturas/opto.png)
 ![](capturas/opto_invertido.png)
+![](capturas/opto_azul.png)
+![](capturas/opto_bordo.png)
+![](capturas/opto_naranja.png)
+![](capturas/opto_jade.png)
 
 ## Controles
 
