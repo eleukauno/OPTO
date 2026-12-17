@@ -30,6 +30,11 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - REESEBASS** *(instrumento)* | Bajo reese con glide, sub, filtro y distorsión (40 presets) |
 | **ZF - CHORDMACHINE** *(instrumento)* | Una tecla = un acorde, fijo o de la tonalidad, con voicings y strum; manda MIDI y tiene sonido propio |
 
+## Novedades v1.4.1
+
+- **REVERSEVERB:** botón **ARRASTRAR** para llevar la succión al playlist del DAW. Arma un WAV con la reverb al revés de la parte elegida que termina justo donde arranca esa parte (con la voz incluida, o solo la reverb con **SOLO REVERB**). Un clic sin arrastrar lo guarda en `Documentos/zerofive/ReverseVerb Renders` y abre la carpeta. Hace falta que el proyecto haya sonado una vuelta completa de la pantalla.
+- **ZFIVECHOPPER:** ya no satura (drive y tape compensados, limitador de salida, anti-click) y el VU marca bien.
+
 ## Novedades v1.4.0
 
 - **ZFIVECHOPPER** (antes CHOPSHOP): el chop ya no va un compás atrasado. Cada casilla toca un slice que ya sonó en el mismo compás (o, si todavía no sonó, el del compás anterior), así queda en tempo desde el primer compás. Interfaz nueva, modo MANUAL (clic en una casilla para elegir qué slice suena y sus efectos), INPUT/HPF/LPF/DRIVE/TAPE, COMP y EQ, tema AZUL/ROJO/MARRON/NARANJA/ROSA/VIOLETA y 50 presets. Borrá el `ZF - CHOPSHOP.vst3` viejo.

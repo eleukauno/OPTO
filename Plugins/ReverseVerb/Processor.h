@@ -23,6 +23,12 @@ public:
     std::atomic<float> playPos { 0 };    // 0..1 dentro del ciclo de la pantalla
     std::atomic<float> cycleSeconds { 4 };
     static const float loopBars[4];
+
+    // ---- exportar: arma un WAV con la succion al reves de la parte elegida (para arrastrar al playlist)
+    // wetOnly = solo la reverb; si no, la reverb + la parte original al final
+    juce::File renderSelection (bool wetOnly, juce::String& error);
+    std::atomic<int> cycleLen { 0 };     // muestras que ocupa la pantalla
+    std::atomic<bool> cycleFilled { false };
     static const float gridBeats[4];
 
 private:
@@ -41,4 +47,6 @@ private:
     float selEnv = 0;
     bool frozen = false;
     int waveLastK = -1;
+    std::vector<float> cycleBuf[2];      // el audio real de la pantalla (hasta ~40 s)
+    float filledMax = 0;
 };

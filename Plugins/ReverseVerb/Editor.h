@@ -159,6 +159,59 @@ struct RVTransport : public juce::Component, private juce::Timer
     }
 };
 
+// boton para arrastrar el audio con la succion al playlist del DAW
+struct RVDragOut : public juce::Component, public juce::SettableTooltipClient
+{
+    ReverseVerbProcessor& proc; zfu::Look* look;
+    juce::String status;
+    bool dragging = false;
+    RVDragOut (ReverseVerbProcessor& p, zfu::Look& l) : proc (p), look (&l)
+    {
+        setTooltip ("Arrastralo al playlist: la succion termina justo donde arranca la parte elegida");
+        setMouseCursor (juce::MouseCursor::DraggingHandCursor);
+    }
+    void mouseDrag (const juce::MouseEvent& e) override
+    {
+        if (dragging || e.getDistanceFromDragStart() < 6) return;
+        dragging = true;
+        juce::String err;
+        const auto f = proc.renderSelection (proc.on ("dragWet"), err);
+        if (f.existsAsFile())
+        {
+            status = "LISTO";
+            juce::DragAndDropContainer::performExternalDragDropOfFiles ({ f.getFullPathName() }, false, this, [this] { dragging = false; });
+        }
+        else { status = "SIN AUDIO"; dragging = false; juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, "REVERSEVERB", err); }
+        repaint();
+    }
+    void mouseUp (const juce::MouseEvent& e) override
+    {
+        if (e.getDistanceFromDragStart() >= 6) { dragging = false; return; }
+        // clic: lo guarda y abre la carpeta
+        juce::String err;
+        const auto f = proc.renderSelection (proc.on ("dragWet"), err);
+        if (f.existsAsFile()) { f.revealToUser(); status = "GUARDADO"; }
+        else juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, "REVERSEVERB", err);
+        repaint();
+    }
+    void paint (juce::Graphics& g) override
+    {
+        auto r = getLocalBounds().toFloat().reduced (1);
+        g.setColour (juce::Colour (0xff140f1a)); g.fillRoundedRectangle (r, 5);
+        g.setColour (look->accent.withAlpha (0.3f)); g.drawRoundedRectangle (r.expanded (1), 6, 3.0f);
+        g.setColour (look->accent); g.drawRoundedRectangle (r, 5, 1.4f);
+        // icono: onda + flecha
+        auto ic = r.removeFromLeft (r.getHeight()).reduced (10);
+        g.setColour (juce::Colours::white.withAlpha (0.9f));
+        for (int i = 0; i < 5; ++i) { const float h = ic.getHeight() * (i == 2 ? 0.9f : i % 2 ? 0.6f : 0.35f); g.fillRect (ic.getX() + i * ic.getWidth() / 5.0f, ic.getCentreY() - h * 0.5f, 2.2f, h); }
+        juce::Path a; a.addArrow ({ ic.getRight() - 4, ic.getBottom(), ic.getRight() + 8, ic.getY() + 2 }, 2.0f, 8.0f, 7.0f);
+        g.setColour (look->accent.brighter (0.4f)); g.fillPath (a);
+        g.setColour (juce::Colours::white);
+        g.setFont (zfc::serif (16.0f, false));
+        g.drawText (status.isNotEmpty() ? status : "ARRASTRAR", r.reduced (4, 0), juce::Justification::centred);
+    }
+};
+
 class ReverseVerbEditor : public zf::EditorBase
 {
 public:
@@ -200,11 +253,16 @@ public:
         tr[2]->lit = [this] { return proc.on ("selOn"); };       tr[2]->onClick = [this] { proc.setParam ("selOn", proc.on ("selOn") ? 0.0f : 1.0f); };
 
         for (auto* cb : { &loopBox, &gridBox }) { cb->setLookAndFeel (&look); content.addAndMakeVisible (*cb); }
-        loopBox.addItemList ({ "Pantalla: 1 compas", "Pantalla: 2 compases", "Pantalla: 4 compases", "Pantalla: 8 compases" }, 1);
+        loopBox.addItemList ({ "Pantalla: 1 comp.", "Pantalla: 2 comp.", "Pantalla: 4 comp.", "Pantalla: 8 comp." }, 1);
         gridBox.addItemList ({ "1/4", "1/8", "1/16", "1 Bar" }, 1);
         loopAtt = std::make_unique<zf::CA> (st, "loopLen", loopBox);
         gridAtt = std::make_unique<zf::CA> (st, "grid", gridBox);
         content.addAndMakeVisible (wave);
+        dragOut = std::make_unique<RVDragOut> (p, look);
+        content.addAndMakeVisible (*dragOut);
+        wetOnly = std::make_unique<zfu::CButtons> (st, "dragWet", look, juce::StringArray { "SOLO REVERB" });
+        wetOnly->toggleMode = true; wetOnly->fontH = 13.0f;
+        content.addAndMakeVisible (*wetOnly);
         layoutContent();
     }
     ~ReverseVerbEditor() override { loopBox.setLookAndFeel (nullptr); gridBox.setLookAndFeel (nullptr); }
@@ -252,14 +310,16 @@ public:
         zfu::italicText (g, kPre->param->getCurrentValueAsText(), juce::Rectangle<float> (262, 716, 70, 30), juce::Justification::centredLeft, 0.16f);
         zfu::italicText (g, kSuck->param->getCurrentValueAsText(), juce::Rectangle<float> (494, 716, 70, 30), juce::Justification::centredLeft, 0.16f);
         g.setColour (look.dim); g.setFont (zfc::serif (14.0f, false));
-        g.drawText (juce::CharPointer_UTF8 ("Arrastr\xc3\xa1 en la onda para elegir la parte (doble clic: todo)"), juce::Rectangle<float> (48, 518, 900, 22), juce::Justification::centredLeft);
+        g.drawText (juce::CharPointer_UTF8 ("Arrastr\xc3\xa1 en la onda para elegir la parte (doble clic: todo).  ARRASTRAR: lleva la succi\xc3\xb3n al playlist  |  clic: guarda el WAV en Documentos/zerofive"), juce::Rectangle<float> (48, 518, 1300, 22), juce::Justification::centredLeft);
     }
 
     void layoutContent() override
     {
         power->setBounds (36, 22, 66, 66);
         header.setBounds (1068, 24, 512, 56);
-        loopBox.setBounds (128, 150, 460, 46);
+        loopBox.setBounds (128, 150, 262, 46);
+        dragOut->setBounds (398, 150, 150, 46);
+        wetOnly->setBounds (554, 150, 106, 46);
         tr[0]->setBounds (672, 150, 84, 46); tr[1]->setBounds (784, 150, 84, 46); tr[2]->setBounds (894, 150, 84, 46);
         gridBox.setBounds (1236, 150, 146, 46);
         wave.setBounds (48, 234, 1340, 282);
@@ -280,7 +340,8 @@ private:
     juce::OwnedArray<zfu::CKnob> knobs;
     juce::Array<zfu::CKnob*> row;
     zfu::CKnob *kMix, *kOut, *kPre, *kSuck;
-    std::unique_ptr<zfu::CButtons> mode, align;
+    std::unique_ptr<zfu::CButtons> mode, align, wetOnly;
+    std::unique_ptr<RVDragOut> dragOut;
     std::unique_ptr<zfu::PowerButton> power;
     std::unique_ptr<RVTransport> tr[3];
     juce::ComboBox loopBox, gridBox;

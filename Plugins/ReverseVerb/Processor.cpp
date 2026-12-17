@@ -26,6 +26,7 @@ Layout ReverseVerbProcessor::layout()
     l.add (pChoice ("grid",    "Grid",       { "1/4", "1/8", "1/16", "1 BAR" }, 0));
     l.add (pFloat ("selStart", "Sel Start",  { 0.0f, 1.0f, 0.0001f }, 0.375f, "", 3));
     l.add (pFloat ("selEnd",   "Sel End",    { 0.0f, 1.0f, 0.0001f }, 0.625f, "", 3));
+    l.add (pBool  ("dragWet",  "Drag Only Reverb", false));
     return l;
 }
 
@@ -34,7 +35,7 @@ ReverseVerbProcessor::ReverseVerbProcessor()
                                       .withOutput ("Output", juce::AudioChannelSet::stereo(), true), layout(), "ReverseVerb")
 {
     for (auto& v : wave) v.store (0); for (auto& v : wetWave) v.store (0);
-    keepOnPreset.add ("selStart"); keepOnPreset.add ("selEnd"); keepOnPreset.add ("loopLen"); keepOnPreset.add ("grid");
+    keepOnPreset.add ("selStart"); keepOnPreset.add ("selEnd"); keepOnPreset.add ("loopLen"); keepOnPreset.add ("grid"); keepOnPreset.add ("dragWet");
     #include "presets.inc"
 }
 
@@ -52,6 +53,8 @@ void ReverseVerbProcessor::prepareToPlay (double sampleRate, int)
         hpIn[c].reset(); lpOut[c].reset();
     }
     preW = 0; pos = 0; dryW = 0; lastLatency = -1; selEnv = 0; frozen = false;
+    for (int c = 0; c < 2; ++c) cycleBuf[c].assign ((size_t) (fs * 40.0), 0.0f);
+    filledMax = 0; cycleFilled = false;
 }
 
 void ReverseVerbProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -87,6 +90,8 @@ void ReverseVerbProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     // ---- seleccion en la linea de tiempo (sincronizada al host)
     const double cycBeats = loopBars[idx ("loopLen")] * 4.0;
     cycleSeconds.store ((float) (cycBeats * 60.0 / host.bpm));
+    const int cLen = juce::jmin ((int) cycleBuf[0].size() - 1, (int) (cycBeats * 60.0 / host.bpm * fs));
+    if (cLen != cycleLen.load()) { cycleLen.store (cLen); filledMax = 0; cycleFilled = false; }
     const bool selOn = on ("selOn");
     const float s0 = juce::jmin (val ("selStart"), val ("selEnd")), s1 = juce::jmax (val ("selStart"), val ("selEnd"));
     const float curve = 1.0f + val ("curve") * 0.05f;
@@ -104,6 +109,13 @@ void ReverseVerbProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         if (mode == 3) frozen = selOn ? ! inSel && selEnv < 0.01f : false; else frozen = false;
 
         const float xl = buffer.getSample (0, s), xr = buffer.getSample (juce::jmin (1, nch - 1), s);
+        // guardar el audio real de la pantalla (para exportar)
+        {
+            const int ci = juce::jlimit (0, cLen - 1, (int) (u * cLen));
+            cycleBuf[0][(size_t) ci] = xl; cycleBuf[1][(size_t) ci] = xr;
+            filledMax = juce::jmax (filledMax, u);
+            if (filledMax > 0.98f) cycleFilled = true;
+        }
         // pantalla: picos del audio que entra
         {
             const int k = juce::jlimit (0, wavePts - 1, (int) (u * wavePts));
@@ -165,6 +177,106 @@ void ReverseVerbProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         if (nch > 1) buffer.setSample (1, s, yr * (power ? outG : 1.0f));
         if (s == n - 1) playPos.store (u);
     }
+}
+
+// reverb offline (misma idea que la del tiempo real) para el archivo exportado
+namespace
+{
+    struct OfflineFDN
+    {
+        static constexpr int N = 8;
+        std::vector<float> line[N]; int w[N] {}; float len[N] {}, g[N] {}, lp[N] {}, lpCoef = 0;
+        void prepare (double fs, float decay, float damp)
+        {
+            const float base[N] = { 1031, 1327, 1523, 1789, 1951, 2251, 2477, 2803 };
+            const float size = 0.6f + juce::jlimit (0.0f, 1.0f, decay / 8.0f) * 1.5f;
+            for (int i = 0; i < N; ++i)
+            {
+                len[i] = base[i] * size * (float) fs / 48000.0f;
+                line[i].assign ((size_t) len[i] + 4, 0.0f); w[i] = 0; lp[i] = 0;
+                g[i] = std::pow (10.0f, -3.0f * len[i] / ((float) fs * decay));
+            }
+            lpCoef = std::exp (-juce::MathConstants<float>::twoPi * (16000.0f * std::pow (0.12f, damp)) / (float) fs);
+        }
+        void process (float il, float ir, float& ol, float& orr)
+        {
+            float o[N];
+            for (int i = 0; i < N; ++i) { const int L = (int) line[i].size(); int r = w[i] - (int) len[i]; while (r < 0) r += L; o[i] = line[i][(size_t) r]; }
+            float sum = 0; for (float v : o) sum += v; sum *= 2.0f / N;
+            for (int i = 0; i < N; ++i)
+            {
+                float v = (o[i] - sum) * g[i];
+                lp[i] = v + lpCoef * (lp[i] - v); v = lp[i];
+                v += (i & 1 ? ir : il) * 0.35f;
+                line[i][(size_t) w[i]] = v;
+                if (++w[i] >= (int) line[i].size()) w[i] = 0;
+            }
+            ol = (o[0] - o[2] + o[4] - o[6]) * 0.5f; orr = (o[1] - o[3] + o[5] - o[7]) * 0.5f;
+        }
+    };
+}
+
+juce::File ReverseVerbProcessor::renderSelection (bool wetOnly, juce::String& error)
+{
+    const int cLen = cycleLen.load();
+    if (cLen < 1000 || ! cycleFilled.load()) { error = "Todavia no hay audio en la pantalla: dale play al proyecto una vuelta completa."; return {}; }
+    const float s0 = juce::jmin (val ("selStart"), val ("selEnd")), s1 = juce::jmax (val ("selStart"), val ("selEnd"));
+    const int a = (int) (s0 * cLen), b = juce::jmax (a + 256, (int) (s1 * cLen));
+    const int selN = juce::jmin (b, cLen) - a;
+    const int swellN = (int) (val ("revTime") * fs);              // largo de la succion antes de la parte
+    const int total = swellN + selN;
+    // 1) la parte elegida al reves  2) reverb  3) todo al reves de nuevo = la cola queda ANTES de la parte
+    juce::AudioBuffer<float> rev (2, total);
+    rev.clear();
+    for (int c = 0; c < 2; ++c)
+        for (int i = 0; i < selN; ++i) rev.setSample (c, i, cycleBuf[c][(size_t) (a + selN - 1 - i)]);
+    OfflineFDN fdn; fdn.prepare (fs, val ("decay"), val ("damp") * 0.01f);
+    zf::SVF hp[2], lp[2];
+    for (int c = 0; c < 2; ++c) { hp[c].set (fs, val ("hpf"), 0.7f); lp[c].set (fs, val ("lpf"), 0.7f); }
+    const int preS = (int) (val ("predelay") * 0.001f * fs);
+    juce::AudioBuffer<float> wet (2, total);
+    for (int i = 0; i < total; ++i)
+    {
+        const int k = i - preS;
+        const float il = k >= 0 ? hp[0].hp (rev.getSample (0, k)) : 0.0f, ir = k >= 0 ? hp[1].hp (rev.getSample (1, k)) : 0.0f;
+        float ol, orr; fdn.process (il, ir, ol, orr);
+        wet.setSample (0, i, lp[0].lp (ol)); wet.setSample (1, i, lp[1].lp (orr));
+    }
+    // dar vuelta, aplicar la curva de succion y normalizar
+    const float curve = 1.0f + val ("curve") * 0.05f;
+    const float mix = val ("mix") * 0.01f;
+    juce::AudioBuffer<float> out (2, total);
+    for (int i = 0; i < total; ++i)
+    {
+        const float t = (float) i / (float) juce::jmax (1, swellN);
+        const float env = i < swellN ? std::pow (t, curve * 0.6f) : 1.0f;
+        const float fadeIn = juce::jmin (1.0f, i / (float) (0.01 * fs));
+        for (int c = 0; c < 2; ++c)
+        {
+            float y = wet.getSample (c, total - 1 - i) * env * fadeIn * 1.4f * (wetOnly ? 1.0f : mix * 1.5f);
+            if (! wetOnly && i >= swellN) y += cycleBuf[c][(size_t) (a + i - swellN)];
+            out.setSample (c, i, y);
+        }
+    }
+    // cortito fade al final para que no haga clic
+    const int fo = juce::jmin (total, (int) (0.01 * fs));
+    for (int c = 0; c < 2; ++c) out.applyGainRamp (c, total - fo, fo, 1.0f, 0.0f);
+    const float pk = out.getMagnitude (0, total);
+    if (pk > 0.89f) out.applyGain (0.89f / pk);
+    if (pk < 1e-5f) { error = "La parte elegida esta en silencio."; return {}; }
+
+    auto dir = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("zerofive").getChildFile ("ReverseVerb Renders");
+    dir.createDirectory();
+    auto f = dir.getChildFile ("ReverseVerb " + juce::Time::getCurrentTime().formatted ("%Y-%m-%d %H-%M-%S") + (wetOnly ? " (solo reverb)" : "") + ".wav");
+    juce::WavAudioFormat wav;
+    std::unique_ptr<juce::OutputStream> os (f.createOutputStream().release());
+    if (os == nullptr) { error = "No pude escribir el archivo en Documentos/zerofive."; return {}; }
+    std::unique_ptr<juce::AudioFormatWriter> wr (wav.createWriterFor (os.get(), fs, 2, 24, {}, 0));
+    if (wr == nullptr) { error = "No pude crear el WAV."; return {}; }
+    os.release();
+    wr->writeFromAudioSampleBuffer (out, 0, total);
+    wr.reset();
+    return f;
 }
 
 juce::AudioProcessorEditor* ReverseVerbProcessor::createEditor()

@@ -255,6 +255,21 @@ int main()
     ok &= runPlugin<ReeseBassProcessor>         ("ZF - REESEBASS", "shot_reesebass.png");
     ok &= runPlugin<ChordMachineProcessor>      ("ZF - CHORDMACHINE", "shot_chordmachine.png");
     ok &= runPlugin<VocalEqProcessor>            ("ZF - CLEANVOCALEQ v2", "shot_vocaleq2.png");
+    // REVERSEVERB: exportar la succion a WAV
+    {
+        ReverseVerbProcessor rv; rv.enableAllBuses(); rv.setPlayConfigDetails (2, 2, 48000.0, 480); rv.prepareToPlay (48000.0, 480);
+        juce::AudioBuffer<float> v (2, 48000 * 8); makeVoice (v, 48000.0);
+        juce::MidiBuffer mm;
+        for (int pos = 0; pos + 480 <= v.getNumSamples(); pos += 480) { juce::AudioBuffer<float> sub (v.getArrayOfWritePointers(), 2, pos, 480); rv.processBlock (sub, mm); }
+        juce::String err;
+        for (int wetOnly = 0; wetOnly < 2; ++wetOnly)
+        {
+            auto f = rv.renderSelection (wetOnly == 1, err);
+            std::printf ("REVERSEVERB export %s: %s %s (%lld bytes)\n", wetOnly ? "solo reverb" : "con voz", f.existsAsFile() ? "OK" : "FALLA", err.toRawUTF8(), (long long) f.getSize());
+            ok &= f.existsAsFile();
+            if (f.existsAsFile()) f.copyFileTo (juce::File::getCurrentWorkingDirectory().getChildFile (wetOnly ? "rv_export_wet.wav" : "rv_export.wav"));
+        }
+    }
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }
