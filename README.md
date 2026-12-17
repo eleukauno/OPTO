@@ -30,6 +30,56 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - REESEBASS** *(instrumento)* | Bajo reese con glide, sub, filtro y distorsión (40 presets) |
 | **ZF - CHORDMACHINE** *(instrumento)* | Una tecla = un acorde, fijo o de la tonalidad, con voicings y strum; manda MIDI y tiene sonido propio |
 
+### Línea HUSTLE (interfaces grandes, ventana de 1280×720 que se agranda o achica manteniendo la proporción)
+
+| Plugin | Qué es |
+|---|---|
+| **HUSTLE ABYSS** *(instrumento)* | Sintetizador de dark trap de 3 capas (principal, atmósfera, sub). Cada capa puede ser analógica, de samples o híbrida. Trae 15 efectos reordenables, arpegiador, secuenciador de 16 pasos, 4 macros y **400 presets** |
+| **HUSTLE HARMONIZER** *(instrumento MIDI)* | Generador de progresiones de 2 a 8 acordes con teoría real: 10 estilos, 9 escalas, tensión, complejidad, emoción, voicings, inversiones y conducción de voces. Cada acorde se edita, se bloquea o se regenera; tiene piano roll y MIDI de verdad (salida, `.mid` y arrastre) |
+| **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.5.0 — línea HUSTLE
+
+![HUSTLE ABYSS](capturas/hustle_abyss.png)
+![HUSTLE HARMONIZER](capturas/hustle_harmonizer.png)
+![HUSTLE AUDIO TO MIDI](capturas/hustle_audiotomidi.png)
+
+**HUSTLE ABYSS**
+- **3 capas** con volumen, paneo, octava, semitono, afinación fina, ADSR, filtro con su envolvente, 2 LFO, envíos a delay y reverb, encendido, solo y mute.
+- **Motor analógico:** saw, square, triangle, sine, pulse, supersaw y noise, en 2 osciladores. Suma unison de hasta 7, detune, spread, sub, ruido, deriva analógica y fase libre, reset o random. La deriva tiene un tope de pocos cents para no desafinar.
+- **Motor de samples:** 20 instrumentos generados para el proyecto (Rhodes, Dark EP, Felt Piano, Grand, campanas, celesta, órgano, cuerdas, coro, voz fantasma, drones, texturas, 808, arpa y más). Tienen 4 zonas de nota, 2 capas de velocity, loops con crossfade, start y end, reverse y loop. Además podés cargar tu propio WAV por capa con su nota raíz; si el archivo falta, avisa y no se cuelga.
+- **Filtros:** LP12, LP24, LP36, HP, BP, Notch y Ladder, con drive, key tracking, envolvente y velocity.
+- **LFO:** 7 formas, con sync, fade, retrigger y fase. Destinos: pitch, mezcla de osciladores, cutoff, resonancia, paneo, volumen, PW, sample start y envío de reverb.
+- **Efectos (15, se reordenan arrastrando):** distortion, saturation, tape, bitcrusher, chorus, phaser, flanger, stereo delay, ping-pong, reverb, convolución (6 espacios originales), width, EQ, compresor y transient shaper. Cada uno tiene on/off, mix y nivel de salida.
+- **Arpegiador:** up, down, up/down, random, chord y en el orden tocado, con octavas, gate, rate, swing, patrones de velocity y latch.
+- **Secuenciador de 16 pasos:** activación, valor y velocity por paso, swing, largo, suavizado y sync con el DAW.
+- **Macros TONE, MOVEMENT, SPACE y TEXTURE**, con 3 destinos cada una. Clic derecho en una macro → MIDI Learn.
+- **Interpretación:** poly / mono / legato, glide, pitch bend (rango configurable), mod wheel, sustain, aftertouch y 8 a 64 voces con robo de voces sin clicks.
+- **Navegador:** búsqueda, categorías, favoritos, recientes, presets de usuario y filtros por tipo, carácter, atmósfera, brillo, movimiento y fuente.
+- **400 presets** en 10 categorías, con los mismos números que pide el diseño. El manifiesto completo está en `Documentation/HUSTLE_ABYSS_Presets_Manifest.json` y el test los valida a todos: 400 nombres únicos, 400 configuraciones distintas, ningún sample faltante, ninguno mudo, sin NaN, sin pasar 0 dBFS y nivelados en volumen.
+- Los 400 presets se regeneran con `tools/abyss_presets.py` (la nivelación de volumen usa las mediciones del test, `tools/abyss_levels.txt`).
+- Los presets están diseñados por arquetipos de cada categoría y verificados técnicamente. **No fueron escuchados uno por uno por una persona**: tomalos como una base para probar en tus temas.
+- En el hilo de audio no hay reservas de memoria ni lectura de disco. Los samples se generan en otro hilo la primera vez que un preset los usa (tarda menos de un segundo).
+
+**HUSTLE HARMONIZER**
+- 10 estilos con vocabulario propio: Neo Soul, R&B, Dark Trap, Emotional, Soulful, Jazz, Soulful Trap, Chill, Cinematic Soul y Experimental.
+- 12 tonalidades + aleatoria y 9 escalas + aleatoria inteligente (elige según el estilo y la emoción).
+- Funciones armónicas, dominantes secundarias, sustitutos de tritono, préstamos modales y extensiones apiladas desde la escala (7, 9, 11, 13, alteradas).
+- Controles: COMPLEXITY, TENSION, EMOTION, VARIATION, EXTENSIONS, VOICE LEADING, COLOR y STRUM. Voicings close, open, wide, spread, cluster, rootless y cinematic; inversión automática o fija; 6 ritmos.
+- **Tarjetas de acordes:** nombre, grado, inversión y notas. 🔒 bloquea, ↻ regenera solo ese acorde, ⋯ cambia calidad, inversión, voicing, octava y duración, o duplica y borra.
+- **Variaciones:** genera 10 que mantienen la identidad de la progresión, y siempre se puede volver a la original.
+- **Piano roll** editable con deshacer y rehacer, grilla y cuantización. Los acordes se renombran solos si cambiás notas.
+- **MIDI:** salida MIDI del plugin sincronizada con el DAW (loop o una vez), **Drag MIDI**, exportar `.mid` y exportar audio de escucha. Trae 19 presets de estilo y guarda los tuyos (con la progresión incluida).
+
+**HUSTLE AUDIO TO MIDI**
+- Graba la pista donde está insertado. Para el micrófono dentro de un DAW, pasalo por una pista de audio; la versión **standalone** (`HUSTLE AUDIO TO MIDI.exe`) usa el micrófono directo y elegís la entrada en el selector INPUT.
+- **Una nota:** YIN + energía + estabilidad de altura. El vibrato y los slides no generan notas falsas, y las notas repetidas se separan por el ataque.
+- **Acordes:** FFT de alta resolución, saliencia armónica y estimación de varias notas a la vez. Nombra acordes con extensiones e inversiones. No es perfecto: en el test con acordes de 5 notas encuentra alrededor del 75 % de las notas.
+- **Tonalidad automática** con confianza y alternativas. **Corrección de escala** opcional (Libre / Escala / Auto, con fuerza de 0 a 100 %) que muestra cuántas notas corrigió; por defecto viene en **Libre**, sin tocar nada.
+- **Tiempo real:** mientras grabás aparecen las notas. **ANALYZE** vuelve a analizar todo y **Open** transcribe un archivo de audio.
+- **Edición:** piano roll (mover, estirar, lápiz, goma, selección por área, tijera, velocity, zoom), cuantizar con tresillos, swing, humanize, velocidad, transponer y deshacer/rehacer.
+- **Salida:** **ARRASTRAR MIDI** (si hay notas elegidas, arrastra solo esas), **Exportar MIDI** y **Copiar MIDI**. Copiar MIDI guarda el `.mid` y copia su ruta y la lista de notas: los DAW no aceptan pegar MIDI desde otro programa, para eso está el arrastre.
+
 ## Novedades v1.4.1
 
 - **REVERSEVERB:** botón **ARRASTRAR** para llevar la succión al playlist del DAW. Arma un WAV con la reverb al revés de la parte elegida que termina justo donde arranca esa parte (con la voz incluida, o solo la reverb con **SOLO REVERB**). Un clic sin arrastrar lo guarda en `Documentos/zerofive/ReverseVerb Renders` y abre la carpeta. Hace falta que el proyecto haya sonado una vuelta completa de la pantalla.
@@ -68,6 +118,8 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 
 **Por separado:** `https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZF-<Plugin>-Windows.zip` (por ejemplo `ZF-Satunique-Windows.zip`).
 
+**Línea HUSTLE:** `HUSTLE-Abyss-Windows.zip`, `HUSTLE-Harmonizer-Windows.zip`, `HUSTLE-AudioToMidi-Windows.zip` (trae el `.vst3` y la app standalone `.exe`) y `HUSTLE-Bundle-Windows.zip` con los tres.
+
 Por ahora solo se compila Windows.
 
 Se actualizan solos cada vez que se compila una versión nueva.
@@ -78,6 +130,12 @@ Se actualizan solos cada vez que se compila una versión nueva.
 - **Mac:** los `.vst3` a `/Library/Audio/Plug-Ins/VST3` y los `.component` a `/Library/Audio/Plug-Ins/Components`
 
 Después reescaneá los plugins en el DAW. Aparecen bajo el fabricante **zerofive**.
+
+**Carpetas de la línea HUSTLE (se crean solas):**
+- Presets de usuario: `%APPDATA%\zerofive\<Plugin>\Presets` (también favoritos y recientes).
+- Samples propios de ABYSS: `Documentos\zerofive\ABYSS Samples` (desde ahí se cargan con LOAD WAV).
+- MIDI exportados / arrastrados: `Documentos\zerofive\Harmonizer MIDI` y `Documentos\zerofive\AudioToMidi MIDI` (las sesiones guardadas de AUDIO TO MIDI quedan ahí con el WAV y el MIDI).
+- La app standalone de AUDIO TO MIDI se puede dejar en cualquier carpeta; la primera vez elegí el micrófono en INPUT.
 
 ## En todos los plugins
 

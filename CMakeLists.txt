@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.4.0)
+project(ZEROFIVE VERSION 1.5.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -123,6 +123,52 @@ zf_add_synth(DustPad            Plugins/DustPad           "ZF - DUSTPAD"        
 zf_add_synth(ReeseBass          Plugins/ReeseBass         "ZF - REESEBASS"         Rsb1 FALSE)
 zf_add_synth(ChordMachine       Plugins/ChordMachine      "ZF - CHORDMACHINE"      Chm1 TRUE)
 
+# ---------------------------------------------------------------- linea HUSTLE (interfaces grandes con teclado)
+# zf_add_hustle(<target> <carpeta> "<nombre>" <codigo> <tipo: synth|fx> <midiOut TRUE/FALSE> <standalone TRUE/FALSE>)
+function(zf_add_hustle target folder product code kind midiOut standalone)
+    set(fmts ${ZF_FORMATS})
+    if(standalone)
+        list(APPEND fmts Standalone)
+    endif()
+    if(kind STREQUAL "synth")
+        set(isSynth TRUE)
+        set(cats Instrument Synth)
+        set(auType kAudioUnitType_MusicDevice)
+    else()
+        set(isSynth FALSE)
+        set(cats Fx Analyzer)
+        set(auType kAudioUnitType_Effect)
+    endif()
+    juce_add_plugin(${target}
+        PRODUCT_NAME "${product}"
+        COMPANY_NAME "zerofive"
+        COMPANY_WEBSITE "https://github.com/eleukauno"
+        BUNDLE_ID "com.zerofive.${target}"
+        PLUGIN_MANUFACTURER_CODE Zrfv
+        PLUGIN_CODE ${code}
+        FORMATS ${fmts}
+        IS_SYNTH ${isSynth}
+        NEEDS_MIDI_INPUT TRUE
+        NEEDS_MIDI_OUTPUT ${midiOut}
+        IS_MIDI_EFFECT FALSE
+        EDITOR_WANTS_KEYBOARD_FOCUS TRUE
+        MICROPHONE_PERMISSION_ENABLED TRUE
+        MICROPHONE_PERMISSION_TEXT "HUSTLE AUDIO TO MIDI usa el microfono para transcribir"
+        COPY_PLUGIN_AFTER_BUILD FALSE
+        VST3_CATEGORIES ${cats}
+        AU_MAIN_TYPE ${auType})
+    target_sources(${target} PRIVATE ${folder}/Processor.cpp)
+    target_include_directories(${target} PRIVATE Common)
+    target_compile_definitions(${target} PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0)
+    target_link_libraries(${target}
+        PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp
+        PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+endfunction()
+
+zf_add_hustle(HustleHarmonizer  Plugins/HustleHarmonizer  "HUSTLE HARMONIZER"      Hhz1 synth TRUE FALSE)
+zf_add_hustle(HustleAudioToMidi Plugins/HustleAudioToMidi "HUSTLE AUDIO TO MIDI"   Ha2m fx FALSE TRUE)
+zf_add_hustle(HustleAbyss       Plugins/HustleAbyss       "HUSTLE ABYSS"           Haby synth FALSE FALSE)
+
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
 if(ZF_BUILD_TESTS)
     juce_add_console_app(ZFTest PRODUCT_NAME "ZFTest")
@@ -131,4 +177,11 @@ if(ZF_BUILD_TESTS)
     target_compile_definitions(ZFTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
         JucePlugin_Name="ZFTest" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1)
     target_link_libraries(ZFTest PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
+
+    juce_add_console_app(HustleTest PRODUCT_NAME "HustleTest")
+    target_sources(HustleTest PRIVATE tests/hustle_test.cpp)
+    target_include_directories(HustleTest PRIVATE Common)
+    target_compile_definitions(HustleTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        JucePlugin_Name="HustleTest" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1 HUSTLE_A2M=1 HUSTLE_ABYSS=1)
+    target_link_libraries(HustleTest PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
 endif()

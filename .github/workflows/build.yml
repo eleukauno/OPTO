@@ -41,6 +41,7 @@ jobs:
           for m in FastVocalControl:FastVocalControl RealVocalComp:RealVocalComp VocalEq2:CleanVocalEq SouthsideComp:SouthsideComp HustlersDistorsion:HustlersDistorsion \
                    HustleGraphic:HustleQualizer Satunique:Satunique MultipleModule:MultipleModule JadeChoir:JadeChoir Nebula:Nebula \
                    DustMachine:DustMachine Turntablist:Turntablist ReverseVerb:ReverseVerb SnareBuild:SnareBuild FilterSweep:FilterSweep DarkVerb:DarkVerb HatRoller:HatRoller DustKeys:DustKeys DrumlessBox:DrumlessBox ChopShop:ZfiveChopper CrateDigger:CrateDigger VintageKeys:VintageKeys DustPad:DustPad ReeseBass:ReeseBass ChordMachine:ChordMachine \
+                   HustleAbyss:HustleAbyss HustleHarmonizer:HustleHarmonizer HustleAudioToMidi:HustleAudioToMidi \
                    CleanVocalEq:LEGACY/CleanVocalEq HustleQualizer:LEGACY/HustleQualizer; do
             t="${m%%:*}"; d="${m#*:}"
             mkdir -p "out/$d"
@@ -50,7 +51,9 @@ jobs:
               for f in "out/$d"/*; do codesign --force --deep -s - "$f"; done
             fi
           done
-          ls -R out | head -50
+          # app standalone de AUDIO TO MIDI (microfono directo)
+          if [ "$RUNNER_OS" == "Windows" ]; then cp build/HustleAudioToMidi_artefacts/Release/Standalone/*.exe "out/HustleAudioToMidi/"; fi
+          ls -R out | head -60
 
       - uses: actions/upload-artifact@v4
         with:
@@ -82,6 +85,12 @@ jobs:
             for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist ReverseVerb SnareBuild FilterSweep DarkVerb HatRoller DustKeys DrumlessBox ZfiveChopper CrateDigger VintageKeys DustPad ReeseBass ChordMachine; do
               (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
             done
+            # linea HUSTLE
+            for t in Abyss Harmonizer AudioToMidi; do
+              (cd artefactos/ZEROFIVE-$os/Hustle$t && zip -qry ../../../descargas/HUSTLE-$t-$os.zip .)
+            done
+            mkdir -p hustle && cp -R artefactos/ZEROFIVE-$os/HustleAbyss artefactos/ZEROFIVE-$os/HustleHarmonizer artefactos/ZEROFIVE-$os/HustleAudioToMidi hustle/
+            (cd hustle && zip -qry ../descargas/HUSTLE-Bundle-$os.zip .)
             # versiones viejas
             (cd artefactos/ZEROFIVE-$os/LEGACY && zip -qry ../../../descargas/ZF-Legacy-$os.zip .)
             (cd artefactos/ZEROFIVE-$os/LEGACY/CleanVocalEq && zip -qry ../../../../descargas/ZF-CleanVocalEq-Legacy-$os.zip .)
