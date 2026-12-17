@@ -126,6 +126,7 @@ void SatuniqueProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     if (nch == 0 || n == 0) return;
     if (n > os.maxBlock) prepareToPlay (fs, n);
     if (os.select (idx ("os"))) setLatencySamples (os.latency());
+    tapIn.pushBlock (buffer, nch, n);
     const double ofs = fs * OS::factor (os.current);
 
     const int model = idx ("model");
@@ -217,6 +218,7 @@ void SatuniqueProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     focusLvl = focMax; autoNow = agDb;
     mIn.pushMax (gainToDb (inPk));
     mOut.pushMax (gainToDb (outPk));
+    tapOut.pushBlock (buffer, nch, n);
 }
 
 juce::AudioProcessorEditor* SatuniqueProcessor::createEditor()

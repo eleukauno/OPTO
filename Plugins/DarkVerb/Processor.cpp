@@ -109,7 +109,7 @@ void DarkVerbProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
             modPh[i] += (0.07f + 0.031f * i) / (float) fs; if (modPh[i] >= 1.0f) modPh[i] -= 1.0f;
             const float d = len[i] + std::sin (modPh[i] * juce::MathConstants<float>::twoPi) * modAmt;
             const int L = (int) line[i].size();
-            float r = (float) w[i] - d; while (r < 0) r += (float) L;
+            float r = (float) w[i] - d; while (r < 0) r += (float) L; if (r >= (float) L) r -= (float) L;
             const int i0 = (int) r; const float fr = r - (float) i0;
             o[i] = line[i][(size_t) i0] * (1 - fr) + line[i][(size_t) ((i0 + 1) % L)] * fr;
         }

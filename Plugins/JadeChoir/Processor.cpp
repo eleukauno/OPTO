@@ -228,7 +228,7 @@ void JadeChoirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
             {
                 const float lfo = std::sin (chPh + (c == 0 ? 0.0f : 1.5708f));
                 const float d = (float) fs * (0.012f + 0.008f * chDepth * lfo);
-                float pos = (float) chW - d; while (pos < 0) pos += (float) chSize;
+                float pos = (float) chW - d; while (pos < 0) pos += (float) chSize; if (pos >= (float) chSize) pos -= (float) chSize;
                 const int i0 = (int) pos, i1 = (i0 + 1) % chSize; const float f = pos - (float) i0;
                 o[c] = chBuf[c][(size_t) i0] + (chBuf[c][(size_t) i1] - chBuf[c][(size_t) i0]) * f;
             }

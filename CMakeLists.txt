@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.3.0)
+project(ZEROFIVE VERSION 1.4.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -108,6 +108,7 @@ function(zf_add_synth target folder product code midiOut)
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 endfunction()
 
+zf_add_plugin(VocalEq2          Plugins/VocalEq2          "ZF - CLEANVOCALEQ"      Cve2 EQ)
 zf_add_plugin(ReverseVerb       Plugins/ReverseVerb       "ZF - REVERSEVERB"       Rvv1 Reverb)
 zf_add_plugin(SnareBuild        Plugins/SnareBuild        "ZF - SNAREBUILD"        Snb1 Dynamics)
 zf_add_plugin(FilterSweep       Plugins/FilterSweep       "ZF - FILTERSWEEP"       Fsw1 Filter)
@@ -115,7 +116,7 @@ zf_add_plugin(DarkVerb          Plugins/DarkVerb          "ZF - DARKVERB"       
 zf_add_plugin(HatRoller         Plugins/HatRoller         "ZF - HATROLLER"         Hrl1 Delay)
 zf_add_plugin(DustKeys          Plugins/DustKeys          "ZF - DUSTKEYS"          Dky1 Analyzer)
 zf_add_plugin(DrumlessBox       Plugins/DrumlessBox       "ZF - DRUMLESSBOX"       Dlb1 Dynamics)
-zf_add_plugin(ChopShop          Plugins/ChopShop          "ZF - CHOPSHOP"          Chs1 Delay)
+zf_add_plugin(ChopShop          Plugins/ChopShop          "ZFIVECHOPPER"           Chs1 Delay)
 zf_add_plugin(CrateDigger       Plugins/CrateDigger       "ZF - CRATEDIGGER"       Cdg1 Distortion)
 zf_add_synth(VintageKeys        Plugins/VintageKeys       "ZF - VINTAGEKEYS"       Vks1 FALSE)
 zf_add_synth(DustPad            Plugins/DustPad           "ZF - DUSTPAD"           Dpd1 FALSE)

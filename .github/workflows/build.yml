@@ -38,9 +38,9 @@ jobs:
         run: |
           set -e
           # objetivo:carpeta  (los viejos CLEANVOCALEQ y HUSTLEQUALIZER quedan en LEGACY para los proyectos que ya los usan)
-          for m in FastVocalControl:FastVocalControl RealVocalComp:RealVocalComp SouthsideComp:SouthsideComp HustlersDistorsion:HustlersDistorsion \
+          for m in FastVocalControl:FastVocalControl RealVocalComp:RealVocalComp VocalEq2:CleanVocalEq SouthsideComp:SouthsideComp HustlersDistorsion:HustlersDistorsion \
                    HustleGraphic:HustleQualizer Satunique:Satunique MultipleModule:MultipleModule JadeChoir:JadeChoir Nebula:Nebula \
-                   DustMachine:DustMachine Turntablist:Turntablist ReverseVerb:ReverseVerb SnareBuild:SnareBuild FilterSweep:FilterSweep DarkVerb:DarkVerb HatRoller:HatRoller DustKeys:DustKeys DrumlessBox:DrumlessBox ChopShop:ChopShop CrateDigger:CrateDigger VintageKeys:VintageKeys DustPad:DustPad ReeseBass:ReeseBass ChordMachine:ChordMachine \
+                   DustMachine:DustMachine Turntablist:Turntablist ReverseVerb:ReverseVerb SnareBuild:SnareBuild FilterSweep:FilterSweep DarkVerb:DarkVerb HatRoller:HatRoller DustKeys:DustKeys DrumlessBox:DrumlessBox ChopShop:ZfiveChopper CrateDigger:CrateDigger VintageKeys:VintageKeys DustPad:DustPad ReeseBass:ReeseBass ChordMachine:ChordMachine \
                    CleanVocalEq:LEGACY/CleanVocalEq HustleQualizer:LEGACY/HustleQualizer; do
             t="${m%%:*}"; d="${m#*:}"
             mkdir -p "out/$d"
@@ -79,13 +79,14 @@ jobs:
             # pack completo
             (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip .)
             # cada plugin por separado
-            for t in FastVocalControl RealVocalComp SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist ReverseVerb SnareBuild FilterSweep DarkVerb HatRoller DustKeys DrumlessBox ChopShop CrateDigger VintageKeys DustPad ReeseBass ChordMachine; do
+            for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist ReverseVerb SnareBuild FilterSweep DarkVerb HatRoller DustKeys DrumlessBox ZfiveChopper CrateDigger VintageKeys DustPad ReeseBass ChordMachine; do
               (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
             done
             # versiones viejas
             (cd artefactos/ZEROFIVE-$os/LEGACY && zip -qry ../../../descargas/ZF-Legacy-$os.zip .)
             (cd artefactos/ZEROFIVE-$os/LEGACY/CleanVocalEq && zip -qry ../../../../descargas/ZF-CleanVocalEq-Legacy-$os.zip .)
             (cd artefactos/ZEROFIVE-$os/LEGACY/HustleQualizer && zip -qry ../../../../descargas/ZF-HustleQualizer-Legacy-$os.zip .)
+            cp descargas/ZF-ZfiveChopper-$os.zip descargas/ZF-ChopShop-$os.zip   # el link viejo sigue andando
           done
           ls -la descargas
 

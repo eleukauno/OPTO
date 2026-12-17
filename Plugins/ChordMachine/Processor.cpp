@@ -227,6 +227,12 @@ void ChordMachineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
         juce::dsp::AudioBlock<float> b (buffer); auto sb = b.getSubsetChannelBlock (0, (size_t) nch);
         verb.process (juce::dsp::ProcessContextReplacing<float> (sb));
     }
+    // limitador de seguridad: nunca pasa de 0 dBFS aunque se apilen muchas notas
+    for (int c = 0; c < nch; ++c)
+    {
+        auto* d = buffer.getWritePointer (c);
+        for (int i = 0; i < n; ++i) { const float x = d[i]; d[i] = std::abs (x) < 0.8f ? x : std::copysign (0.8f + 0.2f * std::tanh ((std::abs (x) - 0.8f) / 0.2f), x); }
+    }
     float pout = 0;
     for (int c = 0; c < nch; ++c) pout = juce::jmax (pout, buffer.getMagnitude (c, 0, n));
     mOut.pushMax (gainToDb (pout));

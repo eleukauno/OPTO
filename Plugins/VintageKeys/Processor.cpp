@@ -188,7 +188,7 @@ void VintageKeysProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         {
             chor[c][(size_t) cw] = out[c];
             const float d = (float) (fs * 0.006) + std::sin ((chorPh + c * 0.25f) * juce::MathConstants<float>::twoPi) * chorus * (float) (fs * 0.0025);
-            float rp2 = (float) cw - d; while (rp2 < 0) rp2 += (float) clen;
+            float rp2 = (float) cw - d; while (rp2 < 0) rp2 += (float) clen; if (rp2 >= (float) clen) rp2 -= (float) clen;
             const int i0 = (int) rp2; const float fr = rp2 - (float) i0;
             const float ch = chor[c][(size_t) i0] * (1 - fr) + chor[c][(size_t) ((i0 + 1) % clen)] * fr;
             float y = out[c] * (1.0f - chorus * 0.5f) + ch * chorus * 0.7f;
@@ -200,6 +200,12 @@ void VintageKeysProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         if (nch > 1) buffer.setSample (1, s, out[1] * volG);
     }
     { juce::dsp::AudioBlock<float> b (buffer); auto sb = b.getSubsetChannelBlock (0, (size_t) nch); verb.process (juce::dsp::ProcessContextReplacing<float> (sb)); }
+    // limitador de seguridad: nunca pasa de 0 dBFS aunque se apilen muchas notas
+    for (int c = 0; c < nch; ++c)
+    {
+        auto* d = buffer.getWritePointer (c);
+        for (int i = 0; i < n; ++i) { const float x = d[i]; d[i] = std::abs (x) < 0.8f ? x : std::copysign (0.8f + 0.2f * std::tanh ((std::abs (x) - 0.8f) / 0.2f), x); }
+    }
     float pout = 0;
     for (int c = 0; c < nch; ++c) pout = juce::jmax (pout, buffer.getMagnitude (c, 0, n));
     mOut.pushMax (gainToDb (pout));

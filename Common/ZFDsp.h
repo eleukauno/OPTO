@@ -53,6 +53,19 @@ namespace zf
 
         static double clampF (double f, double fs) { return juce::jlimit (5.0, fs * 0.49, f); }
 
+        void setNotch (double fs, double f, double q)
+        {
+            f = clampF (f, fs);
+            const double w = 2 * kPi * f / fs, c = std::cos (w), s = std::sin (w), al = s / (2 * q), a0 = 1 + al;
+            b0 = 1 / a0; b1 = -2 * c / a0; b2 = b0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+        }
+        void setBandPass (double fs, double f, double q)   // ganancia 0 dB en el centro
+        {
+            f = clampF (f, fs);
+            const double w = 2 * kPi * f / fs, c = std::cos (w), s = std::sin (w), al = s / (2 * q), a0 = 1 + al;
+            b0 = al / a0; b1 = 0; b2 = -al / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
+        }
+
         void setHighPass (double fs, double f, double q = 0.7071)
         {
             f = clampF (f, fs);

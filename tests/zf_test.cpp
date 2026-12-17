@@ -78,6 +78,9 @@
 #define createPluginFilter createPluginFilter_CHM
 #include "../Plugins/ChordMachine/Processor.cpp"
 #undef createPluginFilter
+#define createPluginFilter createPluginFilter_VEQ2
+#include "../Plugins/VocalEq2/Processor.cpp"
+#undef createPluginFilter
 #include <cstdio>
 
 // "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
@@ -245,12 +248,13 @@ int main()
     ok &= runPlugin<HatRollerProcessor>         ("ZF - HATROLLER", "shot_hatroller.png");
     ok &= runPlugin<DustKeysProcessor>          ("ZF - DUSTKEYS", "shot_dustkeys.png");
     ok &= runPlugin<DrumlessBoxProcessor>       ("ZF - DRUMLESSBOX", "shot_drumlessbox.png");
-    ok &= runPlugin<ChopShopProcessor>          ("ZF - CHOPSHOP", "shot_chopshop.png");
+    ok &= runPlugin<ChopShopProcessor>          ("ZFIVECHOPPER", "shot_chopshop.png");
     ok &= runPlugin<CrateDiggerProcessor>       ("ZF - CRATEDIGGER", "shot_cratedigger.png");
     ok &= runPlugin<VintageKeysProcessor>       ("ZF - VINTAGEKEYS", "shot_vintagekeys.png");
     ok &= runPlugin<DustPadProcessor>           ("ZF - DUSTPAD", "shot_dustpad.png");
     ok &= runPlugin<ReeseBassProcessor>         ("ZF - REESEBASS", "shot_reesebass.png");
     ok &= runPlugin<ChordMachineProcessor>      ("ZF - CHORDMACHINE", "shot_chordmachine.png");
+    ok &= runPlugin<VocalEqProcessor>            ("ZF - CLEANVOCALEQ v2", "shot_vocaleq2.png");
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }

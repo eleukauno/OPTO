@@ -1,5 +1,6 @@
 #pragma once
 #include "ZFBase.h"
+#include "ZFAnalyzer.h"
 
 // ZF - SATUNIQUE: saturador de consola/valvula/cinta/transformador con seleccion de frecuencias:
 // 3 bandas con su propio drive + un FOCUS (campana) para elegir exactamente que frecuencias se ensucian.
@@ -16,6 +17,8 @@ public:
     static const juce::StringArray models;
 
     zf::MeterValue mIn, mOut;
+    zf::SpectrumTap tapIn, tapOut;   // espectro de entrada y salida (para la pantalla)
+    double sampleRate() const { return getSampleRate() > 0 ? getSampleRate() : 48000.0; }
     std::atomic<float> bandLvl[3] { {0}, {0}, {0} }, focusLvl { 0 }, autoNow { 0 };
 
 private:

@@ -9,8 +9,44 @@ class SatDisplay : public juce::Component
 public:
     explicit SatDisplay (SatuniqueProcessor& p) : proc (p) {}
 
+    juce::Rectangle<float> plotArea() const { auto r = getLocalBounds().toFloat(); r.removeFromRight (r.getHeight()); return r.reduced (16, 14); }
+    float xOfF (double f) const { auto p = plotArea(); return p.getX() + p.getWidth() * (float) (std::log (f / 20.0) / std::log (1000.0)); }
+    double fOfX (float x) const { auto p = plotArea(); return 20.0 * std::pow (1000.0, juce::jlimit (0.0, 1.0, (double) ((x - p.getX()) / p.getWidth()))); }
+
+    // se puede arrastrar: los cortes LOW/MID y MID/HIGH, y la campana del FOCUS (x = frecuencia, y = drive)
+    void mouseDown (const juce::MouseEvent& e) override
+    {
+        drag = 0;
+        if (std::abs (e.position.x - xOfF (proc.val ("xLow"))) < 10) drag = 1;
+        else if (std::abs (e.position.x - xOfF (proc.val ("xHigh"))) < 10) drag = 2;
+        else if (plotArea().contains (e.position)) drag = 3;
+        for (auto* id : { "xLow", "xHigh", "fFreq", "fDrive" }) proc.apvts.getParameter (id)->beginChangeGesture();
+        mouseDrag (e);
+    }
+    void mouseDrag (const juce::MouseEvent& e) override
+    {
+        const double f = fOfX (e.position.x);
+        if (drag == 1) proc.setParam ("xLow", (float) f);
+        if (drag == 2) proc.setParam ("xHigh", (float) f);
+        if (drag == 3)
+        {
+            auto p = plotArea();
+            proc.setParam ("fFreq", (float) f);
+            proc.setParam ("fDrive", juce::jlimit (0.0f, 24.0f, (p.getBottom() - e.position.y) / (p.getHeight() * 0.85f) * 24.0f));
+        }
+        repaint();
+    }
+    void mouseUp (const juce::MouseEvent&) override { for (auto* id : { "xLow", "xHigh", "fFreq", "fDrive" }) proc.apvts.getParameter (id)->endChangeGesture(); drag = 0; }
+    void mouseMove (const juce::MouseEvent& e) override
+    {
+        const bool edge = std::abs (e.position.x - xOfF (proc.val ("xLow"))) < 10 || std::abs (e.position.x - xOfF (proc.val ("xHigh"))) < 10;
+        setMouseCursor (edge ? juce::MouseCursor::LeftRightResizeCursor : juce::MouseCursor::CrosshairCursor);
+    }
+
     void push()
     {
+        specIn.update (proc.tapIn, proc.sampleRate());
+        specOut.update (proc.tapOut, proc.sampleRate());
         for (int k = 0; k < 3; ++k) heat[k] = juce::jmax (proc.bandLvl[k].load(), heat[k] * 0.88f);
         fheat = juce::jmax (proc.focusLvl.load(), fheat * 0.88f);
         repaint();
@@ -47,9 +83,20 @@ public:
             g.setColour (dim); g.setFont (mono (11.0f));
             g.drawText ("+" + juce::String (juce::jmax (0.0f, d), 1) + " dB", cols[k].withHeight (16).translated (0, 24), juce::Justification::centred);
         }
+        // espectro real: entrada (gris) y salida (color) -> se ve lo que agrega la saturacion
+        specIn.draw (g, plot, text.withAlpha (0.10f), text.withAlpha (0.35f), -90.0f, 0.0f);
+        specOut.draw (g, plot, accent.withAlpha (0.30f), accent.withAlpha (0.95f), -90.0f, 0.0f);
         g.setColour (lineHi);
         g.drawVerticalLine ((int) xl, plot.getY(), plot.getBottom());
         g.drawVerticalLine ((int) xh, plot.getY(), plot.getBottom());
+        for (float x : { xl, xh })
+        {
+            g.setColour (text); g.fillRoundedRectangle (x - 4, plot.getCentreY() - 14, 8, 28, 3);
+        }
+        g.setColour (dim); g.setFont (font (9.5f, true, 0.2f));
+        g.drawText ("IN", plot.reduced (8).removeFromBottom (14).removeFromRight (80), juce::Justification::centredLeft);
+        g.setColour (accent);
+        g.drawText ("OUT", plot.reduced (8).removeFromBottom (14).removeFromRight (50), juce::Justification::centredLeft);
 
         // campana del focus
         if (proc.val ("fDrive") > 0.05f)
@@ -100,6 +147,8 @@ public:
 private:
     SatuniqueProcessor& proc;
     float heat[3] {}, fheat = 0;
+    zf::SpectrumView specIn, specOut;
+    int drag = 0;
 };
 
 class SatuniqueEditor : public zf::EditorBase
@@ -114,7 +163,7 @@ public:
                 { { "Nivel por banda", { "lowLvl", "midLvl", "highLvl" }, 1.5f, { "lowLvl", "midLvl", "highLvl" } },
                   { "Tono", { "lows", "highs" }, 1.0f, { "lows", "highs" } },
                   { "Salida", { "mix", "output", "autoGain", "os" }, 1.9f, { "output" } } }
-            }, 1120, 800, 0.30f),
+            }, 1120, 900, 0.40f),
           proc (p), display (p)
     {
         setDisplay (&display);

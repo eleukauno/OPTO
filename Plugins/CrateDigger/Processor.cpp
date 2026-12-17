@@ -109,7 +109,7 @@ void CrateDiggerProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         for (int c = 0; c < 2; ++c)
         {
             dl[c][(size_t) dw] = in[c];
-            float rp = (float) dw - 10.0f - (float) (0.004 * fs) - mod; while (rp < 0) rp += (float) dlen;
+            float rp = (float) dw - 10.0f - (float) (0.004 * fs) - mod; while (rp < 0) rp += (float) dlen; if (rp >= (float) dlen) rp -= (float) dlen;
             const int i0 = (int) rp; const float fr = rp - (float) i0;
             float y = dl[c][(size_t) i0] * (1 - fr) + dl[c][(size_t) ((i0 + 1) % dlen)] * fr;
             y += mid[c].bp (y) * midBoost;

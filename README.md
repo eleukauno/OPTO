@@ -9,25 +9,34 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - SOUTHSIDECOMP** | Compresor completo de 8 estilos con sidechain y oversampling (consola vintage negra) |
 | **ZF - HUSTLERSDISTORSION** | Saturación analógica de 5 estilos |
 | **ZF - HUSTLEQUALIZER** | EQ gráfico de 10 bandas con Q proporcional, filtros, transformador y VUs (une el viejo CLEANVOCALEQ y el viejo HUSTLEQUALIZER) |
-| **ZF - SATUNIQUE** | Saturador multibanda con FOCUS para elegir qué frecuencias se ensucian (rojo y negro) |
+| **ZF - CLEANVOCALEQ** | EQ paramétrico de 6 bandas en blanco y negro: espectro, BELL/SHELF/HP/LP/NOTCH/BP, bandas dinámicas, mid/side y módulo PUSH |
+| **ZF - SATUNIQUE** | Saturador multibanda con FOCUS para elegir qué frecuencias se ensucian, con espectro de entrada y salida (rojo y negro) |
 | **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
 | **ZF - JADECHOIR** | Multi-efecto para coros: dobles, armonías, chorus, filtro, delay, reverb y duck, con 40 presets (jade y negro) |
 | **ZF - NEBULA** | Multi-efecto creativo: glitch sincronizado, nube granular y color retro, con 40 presets (violeta y azul) |
 | **ZF - TURNTABLIST** | Scratch con técnicas reales (baby, chirp, transform, flares, crab, tear, scribble, stab...) sincronizado al tempo o a mano con plato y crossfader (bordó y negro) |
 | **ZF - DUSTMACHINE** | Sistema de degradación de doble sampler: dos motores digitales, polvo analógico, performance FX, granular, resampleo interno, motion y morph (rack negro y naranja) |
-| **ZF - REVERSEVERB** | Reverb al revés que entra antes de la voz (succión de intros), sincronizada al tempo |
+| **ZF - REVERSEVERB** | Reverb al revés que entra antes de la voz; pantalla con la onda y selección con rejilla para elegir qué parte la alimenta (30 presets) |
 | **ZF - SNAREBUILD** | Suma cuerpo, cuerdas, clap y room corto a cualquier snare o clap |
-| **ZF - FILTERSWEEP** | Filtro "debajo del agua" que se abre sincronizado a 1–16 compases (20 presets) |
+| **ZF - FILTERSWEEP** | Filtro (LP/HP/BP/NOTCH/PEAK/SHELF, 12–48 dB) + automatización SWEEP/LFO/ENV/SEQ con curva editable, se repite cada 4/8/16/32 compases |
 | **ZF - DARKVERB** | Reverb oscura de 8 líneas con drive, ducking y freeze |
 | **ZF - HATROLLER** | Rolls de hi-hat de trap (1/16 a 1/64, tresillos) con rampa de afinación y volumen |
 | **ZF - DUSTKEYS** | Detecta nota, acorde y tonalidad del sample |
 | **ZF - DRUMLESSBOX** | Batería fantasma: ducking rítmico, ataques saturados y sub que marca el tempo |
-| **ZF - CHOPSHOP** | Chopea el loop solo (partes iguales o golpes) y lo reordena: al revés, media velocidad, repeticiones |
+| **ZFIVECHOPPER** (antes CHOPSHOP) | Chopea el loop solo y sin retraso, pegado al compás; casillas editables, color de entrada, comp, EQ y 6 colores de tema (50 presets) |
 | **ZF - CRATEDIGGER** | Suena a sampleado de disco: época, wow, crackle, hiss, bits y mono |
 | **ZF - VINTAGEKEYS** *(instrumento)* | Rhodes, wurli, órgano y clav de los 70 con trémolo y suciedad (100 presets) |
 | **ZF - DUSTPAD** *(instrumento)* | Pads sucios de cinta, wow, ruido y filtro oscuro (30 presets) |
 | **ZF - REESEBASS** *(instrumento)* | Bajo reese con glide, sub, filtro y distorsión (40 presets) |
 | **ZF - CHORDMACHINE** *(instrumento)* | Una tecla = un acorde, fijo o de la tonalidad, con voicings y strum; manda MIDI y tiene sonido propio |
+
+## Novedades v1.4.0
+
+- **ZFIVECHOPPER** (antes CHOPSHOP): el chop ya no va un compás atrasado. Cada casilla toca un slice que ya sonó en el mismo compás (o, si todavía no sonó, el del compás anterior), así queda en tempo desde el primer compás. Interfaz nueva, modo MANUAL (clic en una casilla para elegir qué slice suena y sus efectos), INPUT/HPF/LPF/DRIVE/TAPE, COMP y EQ, tema AZUL/ROJO/MARRON/NARANJA/ROSA/VIOLETA y 50 presets. Borrá el `ZF - CHOPSHOP.vst3` viejo.
+- **REVERSEVERB:** pantalla con la onda de lo que suena (1 a 8 compases) y selección con rejilla (1/4, 1/8, 1/16, 1 compás) para elegir qué parte alimenta la reverb; modos REVERSE, GATE, TAIL e INFINITE; 30 presets.
+- **FILTERSWEEP:** filtro y automatización juntos, curva de 4 puntos, repetición cada 4/8/16/32 compases para dejarlo siempre prendido; 25 presets.
+- **CLEANVOCALEQ nuevo** (el viejo sigue en LEGACY): 6 bandas con tipo de filtro, canal (STEREO/MID/SIDE/LEFT/RIGHT), modo dinámico y PUSH (TUBE/TAPE/CONSOLE/IRON + AIR).
+- **SATUNIQUE:** espectro de entrada y salida en la pantalla; los cortes de bandas y la campana de FOCUS se arrastran con el mouse.
 
 ## Novedades v1.3.0
 

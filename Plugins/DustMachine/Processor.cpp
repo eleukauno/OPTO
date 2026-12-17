@@ -302,7 +302,8 @@ static inline float rd (const std::vector<float>& b, float pos) noexcept
 {
     const int n = (int) b.size();
     pos = std::fmod (pos, (float) n); if (pos < 0) pos += (float) n;
-    const int i0 = (int) pos, i1 = (i0 + 1) % n; const float f = pos - (float) i0;
+    if (pos >= (float) n) pos -= (float) n;                       // redondeo: nunca leer fuera
+    const int i0 = juce::jlimit (0, n - 1, (int) pos), i1 = (i0 + 1) % n; const float f = pos - (float) i0;
     return b[(size_t) i0] + (b[(size_t) i1] - b[(size_t) i0]) * f;
 }
 

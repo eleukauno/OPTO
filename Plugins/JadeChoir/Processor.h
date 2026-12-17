@@ -35,7 +35,8 @@ public:
         {
             float pos = (float) w - d;
             while (pos < 0) pos += (float) size;
-            const int i0 = (int) pos; const int i1 = (i0 + 1) % size;
+            while (pos >= (float) size) pos -= (float) size;          // redondeo: nunca leer fuera
+            const int i0 = juce::jlimit (0, size - 1, (int) pos); const int i1 = (i0 + 1) % size;
             const float f = pos - (float) i0;
             return buf[(size_t) i0] + (buf[(size_t) i1] - buf[(size_t) i0]) * f;
         }

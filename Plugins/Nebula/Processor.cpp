@@ -189,7 +189,7 @@ void NebulaProcessor::prepareToPlay (double sampleRate, int block)
 static inline float readBuf (const std::vector<float>& b, float pos) noexcept
 {
     const int size = (int) b.size();
-    while (pos < 0) pos += (float) size;
+    while (pos < 0) pos += (float) size; if (pos >= (float) size) pos -= (float) size;
     while (pos >= (float) size) pos -= (float) size;
     const int i0 = (int) pos, i1 = (i0 + 1) % size;
     const float f = pos - (float) i0;
@@ -493,7 +493,7 @@ void NebulaProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     for (int i = 0; i < maxGrains; ++i)
     {
         const auto& g = grains[i];
-        float back = (float) rW - g.pos; while (back < 0) back += (float) rSize;
+        float back = (float) rW - g.pos; while (back < 0) back += (float) rSize; if (back >= (float) rSize) back -= (float) rSize;
         grainView[(size_t) i] = { g.active ? juce::jlimit (0.0f, 1.0f, back / (float) (fs * 1.6)) : -1.0f,
                                   std::log2 (std::abs (g.inc) + 1e-6f) * 12.0f, (g.panR - g.panL), g.active ? g.age / g.len : 0.0f };
     }

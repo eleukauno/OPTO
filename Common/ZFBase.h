@@ -49,12 +49,14 @@ namespace zf
         }
 
         // ------------------------------------------------ presets de fabrica
+        juce::StringArray keepOnPreset { "theme", "power", "skin" };
         void applyFactory (int i)
         {
             if (! juce::isPositiveAndBelow (i, (int) factory.size())) return;
             // primero todo a default, despues los valores del preset
             for (auto& [pid, d] : defaults)
-                if (auto* p = apvts.getParameter (pid)) p->setValueNotifyingHost (d);
+                if (! keepOnPreset.contains (pid))   // el tema de color y el encendido no cambian con el preset
+                    if (auto* p = apvts.getParameter (pid)) p->setValueNotifyingHost (d);
             for (auto& [pid, v] : factory[(size_t) i].values) setParam (pid, v);
             currentName = factory[(size_t) i].name;
             currentProgram = i;
