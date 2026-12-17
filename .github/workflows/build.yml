@@ -40,7 +40,8 @@ jobs:
           # objetivo:carpeta  (los viejos CLEANVOCALEQ y HUSTLEQUALIZER quedan en LEGACY para los proyectos que ya los usan)
           for m in FastVocalControl:FastVocalControl RealVocalComp:RealVocalComp SouthsideComp:SouthsideComp HustlersDistorsion:HustlersDistorsion \
                    HustleGraphic:HustleQualizer Satunique:Satunique MultipleModule:MultipleModule JadeChoir:JadeChoir Nebula:Nebula \
-                   DustMachine:DustMachine Turntablist:Turntablist CleanVocalEq:LEGACY/CleanVocalEq HustleQualizer:LEGACY/HustleQualizer; do
+                   DustMachine:DustMachine Turntablist:Turntablist ReverseVerb:ReverseVerb SnareBuild:SnareBuild FilterSweep:FilterSweep DarkVerb:DarkVerb HatRoller:HatRoller DustKeys:DustKeys DrumlessBox:DrumlessBox ChopShop:ChopShop CrateDigger:CrateDigger VintageKeys:VintageKeys DustPad:DustPad ReeseBass:ReeseBass ChordMachine:ChordMachine \
+                   CleanVocalEq:LEGACY/CleanVocalEq HustleQualizer:LEGACY/HustleQualizer; do
             t="${m%%:*}"; d="${m#*:}"
             mkdir -p "out/$d"
             cp -R build/${t}_artefacts/Release/VST3/*.vst3 "out/$d/"
@@ -78,7 +79,7 @@ jobs:
             # pack completo
             (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip .)
             # cada plugin por separado
-            for t in FastVocalControl RealVocalComp SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist; do
+            for t in FastVocalControl RealVocalComp SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist ReverseVerb SnareBuild FilterSweep DarkVerb HatRoller DustKeys DrumlessBox ChopShop CrateDigger VintageKeys DustPad ReeseBass ChordMachine; do
               (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
             done
             # versiones viejas

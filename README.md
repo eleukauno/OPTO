@@ -1,6 +1,6 @@
 # ZEROFIVE — suite de plugins (zerofive)
 
-Doce plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana de tamaño libre: arrastrá la esquina de abajo a la derecha (60 % a 200 %), o elegí un tamaño en el menú **...**.
+Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética blanco y negro, presets de fábrica, presets de usuario, comparación A/B y ventana de tamaño libre: arrastrá la esquina de abajo a la derecha (60 % a 200 %), o elegí un tamaño en el menú **...**.
 
 | Plugin | Qué es |
 |---|---|
@@ -15,6 +15,23 @@ Doce plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética bl
 | **ZF - NEBULA** | Multi-efecto creativo: glitch sincronizado, nube granular y color retro, con 40 presets (violeta y azul) |
 | **ZF - TURNTABLIST** | Scratch con técnicas reales (baby, chirp, transform, flares, crab, tear, scribble, stab...) sincronizado al tempo o a mano con plato y crossfader (bordó y negro) |
 | **ZF - DUSTMACHINE** | Sistema de degradación de doble sampler: dos motores digitales, polvo analógico, performance FX, granular, resampleo interno, motion y morph (rack negro y naranja) |
+| **ZF - REVERSEVERB** | Reverb al revés que entra antes de la voz (succión de intros), sincronizada al tempo |
+| **ZF - SNAREBUILD** | Suma cuerpo, cuerdas, clap y room corto a cualquier snare o clap |
+| **ZF - FILTERSWEEP** | Filtro "debajo del agua" que se abre sincronizado a 1–16 compases (20 presets) |
+| **ZF - DARKVERB** | Reverb oscura de 8 líneas con drive, ducking y freeze |
+| **ZF - HATROLLER** | Rolls de hi-hat de trap (1/16 a 1/64, tresillos) con rampa de afinación y volumen |
+| **ZF - DUSTKEYS** | Detecta nota, acorde y tonalidad del sample |
+| **ZF - DRUMLESSBOX** | Batería fantasma: ducking rítmico, ataques saturados y sub que marca el tempo |
+| **ZF - CHOPSHOP** | Chopea el loop solo (partes iguales o golpes) y lo reordena: al revés, media velocidad, repeticiones |
+| **ZF - CRATEDIGGER** | Suena a sampleado de disco: época, wow, crackle, hiss, bits y mono |
+| **ZF - VINTAGEKEYS** *(instrumento)* | Rhodes, wurli, órgano y clav de los 70 con trémolo y suciedad (100 presets) |
+| **ZF - DUSTPAD** *(instrumento)* | Pads sucios de cinta, wow, ruido y filtro oscuro (30 presets) |
+| **ZF - REESEBASS** *(instrumento)* | Bajo reese con glide, sub, filtro y distorsión (40 presets) |
+| **ZF - CHORDMACHINE** *(instrumento)* | Una tecla = un acorde, fijo o de la tonalidad, con voicings y strum; manda MIDI y tiene sonido propio |
+
+## Novedades v1.3.0
+
+- 13 plugins nuevos (9 efectos y 4 instrumentos), todos con ventana escalable.
 
 ## Novedades v1.2.0
 

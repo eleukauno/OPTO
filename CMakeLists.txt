@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.2.0)
+project(ZEROFIVE VERSION 1.3.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -81,6 +81,46 @@ zf_add_plugin(Nebula            Plugins/Nebula            "ZF - NEBULA"         
 zf_add_plugin(DustMachine       Plugins/DustMachine       "ZF - DUSTMACHINE"       Dsm1 Distortion)
 zf_add_plugin(HustleGraphic     Plugins/HustleGraphic     "ZF - HUSTLEQUALIZER"    Hqz2 EQ)
 zf_add_plugin(Turntablist       Plugins/Turntablist       "ZF - TURNTABLIST"       Ttb1 "Pitch Shift")
+
+# instrumentos (reciben MIDI; CHORDMACHINE ademas manda MIDI)
+function(zf_add_synth target folder product code midiOut)
+    juce_add_plugin(${target}
+        PRODUCT_NAME "${product}"
+        COMPANY_NAME "zerofive"
+        COMPANY_WEBSITE "https://github.com/eleukauno"
+        BUNDLE_ID "com.zerofive.${target}"
+        PLUGIN_MANUFACTURER_CODE Zrfv
+        PLUGIN_CODE ${code}
+        FORMATS ${ZF_FORMATS}
+        IS_SYNTH TRUE
+        NEEDS_MIDI_INPUT TRUE
+        NEEDS_MIDI_OUTPUT ${midiOut}
+        IS_MIDI_EFFECT FALSE
+        EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+        COPY_PLUGIN_AFTER_BUILD FALSE
+        VST3_CATEGORIES Instrument Synth
+        AU_MAIN_TYPE kAudioUnitType_MusicDevice)
+    target_sources(${target} PRIVATE ${folder}/Processor.cpp)
+    target_include_directories(${target} PRIVATE Common)
+    target_compile_definitions(${target} PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0)
+    target_link_libraries(${target}
+        PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp
+        PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+endfunction()
+
+zf_add_plugin(ReverseVerb       Plugins/ReverseVerb       "ZF - REVERSEVERB"       Rvv1 Reverb)
+zf_add_plugin(SnareBuild        Plugins/SnareBuild        "ZF - SNAREBUILD"        Snb1 Dynamics)
+zf_add_plugin(FilterSweep       Plugins/FilterSweep       "ZF - FILTERSWEEP"       Fsw1 Filter)
+zf_add_plugin(DarkVerb          Plugins/DarkVerb          "ZF - DARKVERB"          Dkv1 Reverb)
+zf_add_plugin(HatRoller         Plugins/HatRoller         "ZF - HATROLLER"         Hrl1 Delay)
+zf_add_plugin(DustKeys          Plugins/DustKeys          "ZF - DUSTKEYS"          Dky1 Analyzer)
+zf_add_plugin(DrumlessBox       Plugins/DrumlessBox       "ZF - DRUMLESSBOX"       Dlb1 Dynamics)
+zf_add_plugin(ChopShop          Plugins/ChopShop          "ZF - CHOPSHOP"          Chs1 Delay)
+zf_add_plugin(CrateDigger       Plugins/CrateDigger       "ZF - CRATEDIGGER"       Cdg1 Distortion)
+zf_add_synth(VintageKeys        Plugins/VintageKeys       "ZF - VINTAGEKEYS"       Vks1 FALSE)
+zf_add_synth(DustPad            Plugins/DustPad           "ZF - DUSTPAD"           Dpd1 FALSE)
+zf_add_synth(ReeseBass          Plugins/ReeseBass         "ZF - REESEBASS"         Rsb1 FALSE)
+zf_add_synth(ChordMachine       Plugins/ChordMachine      "ZF - CHORDMACHINE"      Chm1 TRUE)
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
 if(ZF_BUILD_TESTS)

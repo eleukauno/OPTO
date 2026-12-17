@@ -171,6 +171,7 @@ public:
           proc (p), plate (p)
     {
         rackEars = 46;
+        resized();
         setDisplay (&plate);
         for (auto* m : { &vuGr, &vuOut }) content.addAndMakeVisible (m);
     }

@@ -39,6 +39,45 @@
 #define createPluginFilter createPluginFilter_HQ2
 #include "../Plugins/HustleGraphic/Processor.cpp"
 #undef createPluginFilter
+#define createPluginFilter createPluginFilter_RVV
+#include "../Plugins/ReverseVerb/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_SNB
+#include "../Plugins/SnareBuild/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_FSW
+#include "../Plugins/FilterSweep/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_DKV
+#include "../Plugins/DarkVerb/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_HRL
+#include "../Plugins/HatRoller/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_DKY
+#include "../Plugins/DustKeys/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_DLB
+#include "../Plugins/DrumlessBox/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_CHS
+#include "../Plugins/ChopShop/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_CDG
+#include "../Plugins/CrateDigger/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_VKS
+#include "../Plugins/VintageKeys/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_DPD
+#include "../Plugins/DustPad/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_RSB
+#include "../Plugins/ReeseBass/Processor.cpp"
+#undef createPluginFilter
+#define createPluginFilter createPluginFilter_CHM
+#include "../Plugins/ChordMachine/Processor.cpp"
+#undef createPluginFilter
 #include <cstdio>
 
 // "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
@@ -112,6 +151,16 @@ static bool runPlugin (const char* name, const char* shot)
         for (int pos = 0; pos < len; pos += block)
         {
             const int n = juce::jmin (block, len - pos);
+            m.clear();
+            if (p.acceptsMidi())
+            {
+                const int sec = (int) fs, on1 = (pos / sec) * sec;
+                if (on1 >= pos && on1 < pos + n)
+                    for (int note : { 45, 57, 60, 64 }) m.addEvent (juce::MidiMessage::noteOn (1, note, (juce::uint8) 100), on1 - pos);
+                const int off1 = on1 + (int) (0.8 * fs);
+                if (off1 >= pos && off1 < pos + n)
+                    for (int note : { 45, 57, 60, 64 }) m.addEvent (juce::MidiMessage::noteOff (1, note), off1 - pos);
+            }
             juce::AudioBuffer<float> sub (buf.getArrayOfWritePointers(), totalIn, pos, n);
             p.processBlock (sub, m);
         }
@@ -189,6 +238,19 @@ int main()
     ok &= runPlugin<DustMachineProcessor>        ("ZF - DUSTMACHINE",       "shot_dustmachine.png");
     ok &= runPlugin<TurntablistProcessor>        ("ZF - TURNTABLIST",       "shot_turntablist.png");
     ok &= runPlugin<HustleGraphicProcessor>      ("ZF - HUSTLEQUALIZER",    "shot_hustlegraphic.png");
+    ok &= runPlugin<ReverseVerbProcessor>       ("ZF - REVERSEVERB", "shot_reverseverb.png");
+    ok &= runPlugin<SnareBuildProcessor>        ("ZF - SNAREBUILD", "shot_snarebuild.png");
+    ok &= runPlugin<FilterSweepProcessor>       ("ZF - FILTERSWEEP", "shot_filtersweep.png");
+    ok &= runPlugin<DarkVerbProcessor>          ("ZF - DARKVERB", "shot_darkverb.png");
+    ok &= runPlugin<HatRollerProcessor>         ("ZF - HATROLLER", "shot_hatroller.png");
+    ok &= runPlugin<DustKeysProcessor>          ("ZF - DUSTKEYS", "shot_dustkeys.png");
+    ok &= runPlugin<DrumlessBoxProcessor>       ("ZF - DRUMLESSBOX", "shot_drumlessbox.png");
+    ok &= runPlugin<ChopShopProcessor>          ("ZF - CHOPSHOP", "shot_chopshop.png");
+    ok &= runPlugin<CrateDiggerProcessor>       ("ZF - CRATEDIGGER", "shot_cratedigger.png");
+    ok &= runPlugin<VintageKeysProcessor>       ("ZF - VINTAGEKEYS", "shot_vintagekeys.png");
+    ok &= runPlugin<DustPadProcessor>           ("ZF - DUSTPAD", "shot_dustpad.png");
+    ok &= runPlugin<ReeseBassProcessor>         ("ZF - REESEBASS", "shot_reesebass.png");
+    ok &= runPlugin<ChordMachineProcessor>      ("ZF - CHORDMACHINE", "shot_chordmachine.png");
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }
