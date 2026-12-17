@@ -107,6 +107,7 @@ public:
         line1 ("ENGINE A", eng ("a"), proc.on ("aOn"));
         line1 ("ENGINE B", eng ("b"), proc.on ("bOn"));
         line1 ("ROUTING", proc.apvts.getParameter ("route")->getCurrentValueAsText() + "  x" + juce::String ((int) proc.val ("gens")), true);
+        line1 ("NOISE", proc.on ("noiseKill") ? juce::String ("MUTE") : juce::String ((int) proc.val ("noiseMaster")) + " %", true);
         line1 ("PERFORM", DustMachineProcessor::pfModes[proc.idx ("pfMode")] + " " + DustMachineProcessor::divisions[proc.idx ("pfDiv")], proc.on ("pfOn") && expm);
         info.removeFromTop (6);
         // buffer de resampleo
@@ -175,7 +176,8 @@ public:
                 { { "Engine A", { "aBits", "aRate", "aAlias", "aJit", "aQuant", "aNoise", "aDac", "aOn" }, 3.0f },
                   { "Engine B", { "bBits", "bRate", "bAlias", "bJit", "bQuant", "bNoise", "bDac", "bOn" }, 3.0f } },
                 { { "Dual Engine", { "aMix", "bMix", "balance", "gens", "dIn", "dOut", "route" }, 3.0f, { "balance", "dOut" } },
-                  { "Analog Dust", { "drive", "sat", "wow", "flutter", "hiss", "crackle", "tapeComp", "lowF", "highF", "stDeg" }, 3.6f, { "lowF", "highF" } } }
+                  { "Analog Dust", { "drive", "sat", "wow", "flutter", "hiss", "crackle", "tapeComp", "lowF", "highF", "stDeg" }, 3.6f, { "lowF", "highF" } },
+                  { "Noise", { "noiseMaster", "noiseKill" }, 0.8f, {}, "accent" } }
             }, 1500, 980, 0.22f),
           proc (p), screen (p)
     {
@@ -256,7 +258,7 @@ private:
         if (first) return;   // al abrir no pisa el ajuste actual
         const auto A = presetValues (now.a), B = presetValues (now.b);
         const float t = now.amt * 0.01f;
-        static const juce::StringArray skip { "mpA", "mpB", "mpAmt", "rndInt", "bypass", "mtRec", "mtPlay", "rsRec", "rsPlay" };
+        static const juce::StringArray skip { "mpA", "mpB", "mpAmt", "rndInt", "bypass", "mtRec", "mtPlay", "rsRec", "rsPlay", "noiseMaster", "noiseKill" };
         for (auto* pp : proc.getParameters())
             if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (pp))
             {

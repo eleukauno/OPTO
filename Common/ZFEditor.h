@@ -30,8 +30,8 @@ namespace zf
             att = std::make_unique<SA> (st, p.getParameterID(), slider);
             label.setText (p.getName (32).toUpperCase(), juce::dontSendNotification);
             label.setJustificationType (juce::Justification::centred);
-            label.setFont (zfc::font (10.5f, true, 0.14f));
-            label.setColour (juce::Label::textColourId, zfc::dim);
+            label.setFont (zfc::font (zfc::realStyle ? 11.5f : 10.5f, true, 0.14f));
+            label.setColour (juce::Label::textColourId, zfc::realStyle ? zfc::engrave : zfc::dim);
             label.setInterceptsMouseClicks (false, false);
             addAndMakeVisible (label);
         }
@@ -74,12 +74,14 @@ namespace zf
         juce::OwnedArray<juce::TextButton> buttons;
         juce::Label label;
         bool vertical = false;
+        int minButtonW = 0;           // > 0: grilla con botones de este ancho minimo
 
         Segmented (juce::AudioProcessorValueTreeState& s, juce::AudioParameterChoice& p) : st (s), param (p)
         {
             label.setText (p.getName (32).toUpperCase(), juce::dontSendNotification);
             label.setJustificationType (juce::Justification::centred);
-            label.setFont (zfc::font (10.5f, true, 0.14f));
+            label.setFont (zfc::font (zfc::realStyle ? 11.5f : 10.5f, true, 0.14f));
+            if (zfc::realStyle) label.setColour (juce::Label::textColourId, zfc::engrave);
             addAndMakeVisible (label);
             for (int i = 0; i < p.choices.size(); ++i)
             {
@@ -114,7 +116,7 @@ namespace zf
             const int n = buttons.size();
             if (n == 0) return;
             // tantas filas como hagan falta para que cada boton tenga ~64 px
-            int perRow = juce::jlimit (1, n, r.getWidth() / (n > 8 ? 120 : (n > 4 ? 40 : 64)));
+            int perRow = juce::jlimit (1, n, r.getWidth() / (minButtonW > 0 ? minButtonW : (n > 8 ? 120 : (n > 4 ? 40 : 64))));
             int rows = (n + perRow - 1) / perRow;
             while (rows > 1 && rows * 26 > r.getHeight()) { ++perRow; rows = (n + perRow - 1) / perRow; }
             perRow = (n + rows - 1) / rows;   // reparte parejo
@@ -215,6 +217,85 @@ namespace zf
         }
     };
 
+    // --------------------------------------------------------------- VU de aguja analogico
+    // Cara crema retroiluminada, escala -20..+3 (o reduccion 0..-20), aguja con balistica de VU (300 ms).
+    struct VUMeter : public juce::Component
+    {
+        juce::String label;
+        bool grMode = false;          // true: muestra reduccion de ganancia (aguja cae hacia la izquierda)
+        float needle = 0.0f, target = 0.0f;
+
+        explicit VUMeter (juce::String l, bool gr = false) : label (std::move (l)), grMode (gr) {}
+
+        // db: nivel (o reduccion positiva en modo GR)
+        void push (float db)
+        {
+            float t;
+            if (grMode) t = 1.0f - juce::jlimit (0.0f, 20.0f, db) / 20.0f;           // 0 dB de reduccion = aguja a la derecha
+            else        t = juce::jlimit (0.0f, 1.0f, (db + 20.0f) / 23.0f);         // -20..+3
+            target = t;
+            needle += (target - needle) * 0.18f;                                       // balistica suave
+            repaint();
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            using namespace zfc;
+            auto r = getLocalBounds().toFloat().reduced (2);
+            // marco
+            g.setColour (juce::Colours::black.withAlpha (0.6f)); g.fillRoundedRectangle (r.translated (0, 2), 6);
+            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff4a4c50), r.getX(), r.getY(), juce::Colour (0xff151618), r.getX(), r.getBottom(), false));
+            g.fillRoundedRectangle (r, 6);
+            auto face = r.reduced (6);
+            // cara crema con iluminacion calida
+            g.setGradientFill (juce::ColourGradient (juce::Colour (0xfff6e7bf), face.getCentreX(), face.getY() + face.getHeight() * 0.35f,
+                                                     juce::Colour (0xffcdb57d), face.getCentreX(), face.getBottom() + face.getHeight() * 0.4f, true));
+            g.fillRoundedRectangle (face, 3);
+            const float H = face.getHeight(), W = face.getWidth();
+            const auto pivot = juce::Point<float> (face.getCentreX(), face.getBottom() + H * 0.12f);
+            const float rad = juce::jmin (H * 0.92f, W * 0.62f);
+            const float a0 = -0.80f, a1 = 0.80f;
+            auto at = [&] (float t, float rr) { const float a = a0 + (a1 - a0) * t; return juce::Point<float> (pivot.x + std::sin (a) * rr, pivot.y - std::cos (a) * rr); };
+            // escala
+            juce::Path arc;
+            for (int i = 0; i <= 40; ++i) { auto pt = at (i / 40.0f, rad * 0.86f); if (i == 0) arc.startNewSubPath (pt); else arc.lineTo (pt); }
+            g.setColour (juce::Colour (0xff2a2520)); g.strokePath (arc, juce::PathStrokeType (1.2f));
+            // zona roja
+            const float redFrom = grMode ? 0.0f : 20.0f / 23.0f;
+            const float redTo = grMode ? 0.25f : 1.0f;
+            juce::Path red;
+            for (int i = 0; i <= 12; ++i) { auto pt = at (redFrom + (redTo - redFrom) * i / 12.0f, rad * 0.86f); if (i == 0) red.startNewSubPath (pt); else red.lineTo (pt); }
+            g.setColour (juce::Colour (0xffc0392b)); g.strokePath (red, juce::PathStrokeType (3.0f));
+            const float marks[] = { 0.0f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f, 0.87f, 1.0f };
+            const char* lab[] = { "20", "10", "7", "5", "3", "0", "+2", "+3" };
+            const char* labGr[] = { "20", "15", "10", "7", "5", "3", "1", "0" };
+            g.setFont (font (juce::jlimit (8.0f, 13.0f, H * 0.075f), true));
+            for (int i = 0; i < 8; ++i)
+            {
+                auto p1 = at (marks[i], rad * 0.86f), p2 = at (marks[i], rad * 0.93f), pl = at (marks[i], rad * 1.03f);
+                g.setColour (juce::Colour (0xff2a2520)); g.drawLine ({ p1, p2 }, 1.2f);
+                g.drawText (grMode ? labGr[i] : lab[i], juce::Rectangle<float> (pl.x - 14, pl.y - 8, 28, 14), juce::Justification::centred);
+            }
+            g.setFont (font (juce::jlimit (8.0f, 12.0f, H * 0.07f), true, 0.25f));
+            g.setColour (juce::Colour (0xff2a2520));
+            g.drawText (label, juce::Rectangle<float> (face.getX(), face.getY() + H * 0.58f, W, H * 0.12f), juce::Justification::centred);
+            g.setFont (font (juce::jlimit (7.0f, 10.0f, H * 0.055f), false, 0.3f));
+            g.setColour (juce::Colour (0xff2a2520).withAlpha (0.6f));
+            g.drawText ("zerofive", juce::Rectangle<float> (face.getX(), face.getY() + H * 0.70f, W, H * 0.09f), juce::Justification::centred);
+            // aguja con sombra
+            g.saveState();
+            g.reduceClipRegion (face.toNearestInt());
+            const auto tip = at (needle, rad * 0.95f);
+            g.setColour (juce::Colours::black.withAlpha (0.2f)); g.drawLine (pivot.x + 2, pivot.y, tip.x + 3, tip.y + 2, 1.6f);
+            g.setColour (juce::Colour (0xff141210)); g.drawLine ({ pivot, tip }, 1.4f);
+            g.restoreState();
+            // tapa del eje y vidrio
+            g.setColour (juce::Colour (0xff1b1b1d)); g.fillRect (face.withTop (face.getBottom() - H * 0.10f));
+            g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.22f), face.getX(), face.getY(), juce::Colours::white.withAlpha (0.0f), face.getX(), face.getCentreY(), false));
+            g.fillRoundedRectangle (face.withHeight (face.getHeight() * 0.45f), 3);
+        }
+    };
+
     // --------------------------------------------------------------- declaracion de la grilla
     struct Section
     {
@@ -286,6 +367,19 @@ namespace zf
         void paint (juce::Graphics& g) override
         {
             using namespace zfc;
+            if (realStyle)
+            {
+                auto r = getLocalBounds().toFloat().reduced (24, 0);
+                // placa con el nombre, atornillada
+                g.setColour (juce::Colours::black.withAlpha (0.35f)); g.fillRect (getLocalBounds().toFloat().removeFromBottom (2));
+                g.setFont (font (11.0f, false, 0.6f));
+                g.setColour (juce::Colours::black.withAlpha (0.5f)); g.drawText ("zerofive", r.withY (9).withHeight (14).translated (0, -1), juce::Justification::centredLeft);
+                g.setColour (engrave.withAlpha (0.8f)); g.drawText ("zerofive", r.withY (9).withHeight (14), juce::Justification::centredLeft);
+                g.setFont (font (24.0f, true, 0.14f));
+                g.setColour (juce::Colours::black.withAlpha (0.55f)); g.drawText (product, r.withY (24).withHeight (30).translated (0, -1), juce::Justification::centredLeft);
+                g.setColour (engrave); g.drawText (product, r.withY (24).withHeight (30), juce::Justification::centredLeft);
+                return;
+            }
             g.setColour (line);
             g.fillRect (getLocalBounds().removeFromBottom (1));
             auto r = getLocalBounds().reduced (18, 0);
@@ -488,8 +582,15 @@ namespace zf
                         if (param == nullptr) continue;
                         juce::Component* c = nullptr;
                         if (auto* ch = dynamic_cast<juce::AudioParameterChoice*> (param))
-                            c = (ch->choices.size() <= 8 || sec.knobStyle == "grid") ? (juce::Component*) new Segmented (p.apvts, *ch)
-                                                                                    : (juce::Component*) new Choice (p.apvts, *ch);
+                        {
+                            if (ch->choices.size() <= 8 || sec.knobStyle == "grid")
+                            {
+                                auto* sg = new Segmented (p.apvts, *ch);
+                                if (sec.knobStyle == "grid") sg->minButtonW = 88;
+                                c = sg;
+                            }
+                            else c = new Choice (p.apvts, *ch);
+                        }
                         else if (dynamic_cast<juce::AudioParameterBool*> (param) != nullptr)
                             c = new Toggle (p.apvts, *param);
                         else
@@ -550,9 +651,93 @@ namespace zf
             tick();
         }
 
+        // aluminio cepillado (se genera una vez por color)
+        juce::Image metalImg;
+        void buildMetal()
+        {
+            using namespace zfc;
+            metalImg = juce::Image (juce::Image::ARGB, baseW, baseH, true);
+            juce::Graphics gm (metalImg);
+            gm.fillAll (plate);
+            juce::Random r (11);
+            for (int y = 0; y < baseH; ++y)
+            {
+                const float v = r.nextFloat();
+                gm.setColour ((v > 0.5f ? juce::Colours::white : juce::Colours::black).withAlpha (0.015f + 0.03f * std::abs (v - 0.5f)));
+                gm.drawHorizontalLine (y, 0.0f, (float) baseW);
+            }
+            for (int i = 0; i < baseH * 3; ++i)   // vetas cortas
+            {
+                const float y = r.nextFloat() * baseH, x = r.nextFloat() * baseW, l = 20 + r.nextFloat() * 160;
+                gm.setColour ((r.nextBool() ? juce::Colours::white : juce::Colours::black).withAlpha (0.03f));
+                gm.drawLine (x, y, x + l, y, 0.7f);
+            }
+            gm.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.07f), 0, 0, juce::Colours::black.withAlpha (0.18f), 0, (float) baseH, false));
+            gm.fillAll();
+        }
+
+        static void screw (juce::Graphics& g, juce::Point<float> p, float r, float ang)
+        {
+            g.setColour (juce::Colours::black.withAlpha (0.5f)); g.fillEllipse (p.x - r + 0.8f, p.y - r + 1.2f, r * 2, r * 2);
+            g.setGradientFill (juce::ColourGradient (juce::Colour (0xffd8dadd), p.x - r * 0.5f, p.y - r * 0.6f, juce::Colour (0xff5d6066), p.x + r * 0.6f, p.y + r * 0.7f, true));
+            g.fillEllipse (p.x - r, p.y - r, r * 2, r * 2);
+            g.setColour (juce::Colour (0xff2a2b2e));
+            g.drawLine (p.x - std::cos (ang) * r * 0.7f, p.y - std::sin (ang) * r * 0.7f, p.x + std::cos (ang) * r * 0.7f, p.y + std::sin (ang) * r * 0.7f, 1.6f);
+        }
+
+        // texto grabado: sombra clara abajo, oscuro arriba
+        static void engraved (juce::Graphics& g, const juce::String& t, juce::Rectangle<float> r, juce::Justification j)
+        {
+            g.setColour (juce::Colours::black.withAlpha (0.55f)); g.drawText (t, r.translated (0, -1), j);
+            g.setColour (zfc::engrave); g.drawText (t, r, j);
+        }
+
+        void paintRealContent (juce::Graphics& g)
+        {
+            using namespace zfc;
+            if (metalImg.isNull()) buildMetal();
+            // rack: fondo oscuro, frente de metal con bisel
+            g.fillAll (bg);
+            auto front = juce::Rectangle<float> (6, 6, baseW - 12.0f, baseH - 12.0f);
+            g.saveState();
+            juce::Path fp; fp.addRoundedRectangle (front, 8.0f);
+            g.reduceClipRegion (fp);
+            g.drawImageAt (metalImg, 0, 0);
+            g.restoreState();
+            g.setColour (juce::Colours::white.withAlpha (0.18f)); g.drawLine (front.getX() + 8, front.getY() + 1, front.getRight() - 8, front.getY() + 1, 1.2f);
+            g.setColour (juce::Colours::black.withAlpha (0.7f)); g.drawRoundedRectangle (front, 8.0f, 1.5f);
+            for (auto p : { front.getTopLeft() + juce::Point<float> (16, 16), front.getTopRight() + juce::Point<float> (-16, 16),
+                            front.getBottomLeft() + juce::Point<float> (16, -16), front.getBottomRight() + juce::Point<float> (-16, -16) })
+                screw (g, p, 6.0f, 0.6f + p.x * 0.01f);
+
+            // secciones: bajorrelieve con borde serigrafiado
+            for (auto& [r, title] : sectionRects)
+            {
+                auto rf = r.toFloat();
+                g.setColour (juce::Colours::black.withAlpha (0.22f)); g.fillRoundedRectangle (rf, 6.0f);
+                g.setColour (juce::Colours::black.withAlpha (0.55f)); g.drawLine (rf.getX() + 6, rf.getY() + 0.5f, rf.getRight() - 6, rf.getY() + 0.5f, 1.0f);
+                g.setColour (juce::Colours::white.withAlpha (0.10f)); g.drawLine (rf.getX() + 6, rf.getBottom() - 0.5f, rf.getRight() - 6, rf.getBottom() - 0.5f, 1.0f);
+                g.setColour (engrave.withAlpha (0.35f)); g.drawRoundedRectangle (rf.reduced (4), 4.0f, 0.8f);
+                if (title.isNotEmpty())
+                {
+                    g.setFont (font (11.5f, true, 0.35f));
+                    const float tw = juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), title.toUpperCase()) + 18.0f;
+                    auto tr = juce::Rectangle<float> (rf.getCentreX() - tw * 0.5f, rf.getY() - 1, tw, 14);
+                    g.setColour (plate.darker (0.25f)); g.fillRect (tr.reduced (0, 3));
+                    engraved (g, title.toUpperCase(), tr.translated (0, 3), juce::Justification::centred);
+                }
+            }
+            // pie: marca grabada
+            g.setFont (font (11.0f, true, 0.5f));
+            engraved (g, "ZEROFIVE AUDIO", juce::Rectangle<float> (34, baseH - 26.0f, 240, 16), juce::Justification::centredLeft);
+            g.setFont (font (10.0f, false, 0.2f));
+            engraved (g, "v" JucePlugin_VersionString, juce::Rectangle<float> (baseW - 274.0f, baseH - 26.0f, 240, 16), juce::Justification::centredRight);
+        }
+
         virtual void paintContent (juce::Graphics& g)
         {
             using namespace zfc;
+            if (realStyle) { paintRealContent (g); return; }
             g.setGradientFill (juce::ColourGradient (bg2, 0, 0, bg, 0, (float) baseH, false));
             g.fillRect (0, 0, baseW, baseH);
             if (grime) paintGrime (g);
@@ -697,7 +882,11 @@ namespace zf
                 // toggles juntos en una fila; selectores ocupan mas
                 float total = 0;
                 for (auto* c : small) total += dynamic_cast<Toggle*> (c) ? 1.0f : 2.8f;
-                if (onlySmall && (small.size() > 2 || strip.getWidth() < 220))
+                if (onlySmall && small.size() == 1)
+                {
+                    small[0]->setBounds (strip.reduced (2, 3));   // un solo selector: usa todo el lugar
+                }
+                else if (onlySmall && (small.size() > 2 || strip.getWidth() < 220))
                 {
                     // columna: uno debajo del otro
                     const int h = juce::jmin (58, strip.getHeight() / small.size());

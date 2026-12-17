@@ -109,24 +109,24 @@ public:
     explicit SouthsideCompEditor (SouthsideCompProcessor& p)
         : EditorBase (p, "SOUTHSIDECOMP", "compressor",
             {
-                { { "Estilo", { "style" }, 1.25f },
-                  { "Compresion", { "thr", "ratio", "knee", "range" }, 2.2f },
-                  { "Tiempo", { "attack", "release", "hold", "look", "autoRel" }, 2.6f } },
-                { { "Sidechain", { "scHpf", "scLpf", "link", "chMode", "extSc", "scListen" }, 2.6f },
-                  { "Salida", { "gain", "mix", "sat", "output", "autoGain", "os" }, 2.8f, { "gain", "output" } } }
-            }, 1120, 820, 0.32f),
+                { { "Style", { "style" }, 1.3f, {}, "grid" },
+                  { "Compression", { "thr", "ratio", "knee", "range" }, 2.4f, {}, "accent" },
+                  { "Timing", { "attack", "release", "hold", "look", "autoRel" }, 2.6f, {}, "black" } },
+                { { "Sidechain", { "scHpf", "scLpf", "link", "chMode", "extSc", "scListen" }, 2.6f, {}, "black" },
+                  { "Output", { "gain", "mix", "sat", "output", "autoGain", "os" }, 2.8f, { "gain", "output" } } }
+            }, 1180, 860, 0.30f),
           proc (p), display (p)
     {
         setDisplay (&display);
-        for (auto* m : { &mIn, &mGr, &mOut }) content.addAndMakeVisible (m);
+        for (auto* m : { &vuGr, &vuOut }) content.addAndMakeVisible (m);
     }
 
     void tick() override
     {
         display.pull();
-        mIn.push (proc.mIn.take());
-        mOut.push (proc.mOut.take());
-        mGr.push (proc.grNow.load());
+        proc.mIn.take();
+        vuOut.push (proc.mOut.take() + 8.0f);   // referencia de VU: -8 dBFS pico ~ 0 VU
+        vuGr.push (proc.grNow.load());
         if (auto* c = control ("release")) c->setAlpha (proc.on ("autoRel") ? 0.6f : 1.0f);
     }
 
@@ -134,16 +134,15 @@ public:
     {
         EditorBase::layoutContent();
         auto d = display.getBounds();
-        auto m = d.removeFromRight (100);
-        display.setBounds (d.withTrimmedRight (8));
-        const int w = m.getWidth() / 3;
-        mIn.setBounds (m.removeFromLeft (w).reduced (2, 6));
-        mGr.setBounds (m.removeFromLeft (w).reduced (2, 6));
-        mOut.setBounds (m.reduced (2, 6));
+        auto m = d.removeFromRight (d.getHeight() * 2 + 40);
+        display.setBounds (d.withTrimmedRight (12));
+        const int w = m.getWidth() / 2;
+        vuGr.setBounds (m.removeFromLeft (w).reduced (4, 0));
+        vuOut.setBounds (m.reduced (4, 0));
     }
 
 private:
     SouthsideCompProcessor& proc;
     CompDisplay display;
-    zf::Meter mIn { "IN" }, mGr { "GR", true }, mOut { "OUT" };
+    zf::VUMeter vuGr { "GAIN REDUCTION", true }, vuOut { "OUTPUT VU" };
 };

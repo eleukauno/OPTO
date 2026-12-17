@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.0.0)
+project(ZEROFIVE VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,6 +20,13 @@ if(APPLE)
 endif()
 
 option(ZF_BUILD_TESTS "Compilar el test interno" OFF)
+
+# Tipografias de la marca (licencia SIL Open Font License, ver Common/fonts/OFL.txt)
+juce_add_binary_data(ZFFonts SOURCES
+    Common/fonts/BarlowCondensed-SemiBold.ttf
+    Common/fonts/BarlowCondensed-Medium.ttf
+    Common/fonts/ShareTechMono-Regular.ttf)
+set_target_properties(ZFFonts PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 set(ZF_ALL_SOURCES "")
 
 # zf_add_plugin(<target> <carpeta> "<nombre visible>" <codigo 4 letras> <categoria vst3> <clase>)
@@ -50,6 +57,7 @@ function(zf_add_plugin target folder product code category)
         JUCE_DISPLAY_SPLASH_SCREEN=0)
     target_link_libraries(${target}
         PRIVATE
+            ZFFonts
             juce::juce_audio_utils
             juce::juce_dsp
         PUBLIC
@@ -78,5 +86,5 @@ if(ZF_BUILD_TESTS)
     target_include_directories(ZFTest PRIVATE Common)
     target_compile_definitions(ZFTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
         JucePlugin_Name="ZFTest" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1)
-    target_link_libraries(ZFTest PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
+    target_link_libraries(ZFTest PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
 endif()

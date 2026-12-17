@@ -70,6 +70,27 @@ std::vector<FactoryPreset> DustMachineProcessor::factoryList()
     add ("Experimental", "Eco Oscuro Roto",join (exp, { { "dlMix", 45 }, { "dlTime", 375 }, { "dlFb", 65 }, { "dlTone", 2500 }, { "pfOn", 1 }, { "pfMode", 2 }, { "pfProb", 25 }, { "aBits", 10 } }));
     add ("Experimental", "Resonador Metalico", join (exp, { { "rsnMix", 55 }, { "rsnFreq", 220 }, { "rsnFb", 90 }, { "aBits", 8 }, { "aRate", 16000 } }));
     add ("Experimental", "Caos Total",     join (exp, { { "pfOn", 1 }, { "pfMode", 2 }, { "pfDiv", 7 }, { "pfProb", 75 }, { "pfRand", 100 }, { "grOn", 1 }, { "grMix", 40 }, { "grRand", 100 }, { "aBits", 6 }, { "aRate", 9000 }, { "drive", 14 }, { "limiter", 1 } }));
+    // ---- 20 mas (v1.1)
+    add ("Degradation", "LOFI PIANO ROOM",   { { "aBits", 12 }, { "aRate", 22050 }, { "aDac", 2 }, { "wow", 25 }, { "flutter", 15 }, { "hiss", 20 }, { "rvMix", 25 }, { "rvDecay", 50 }, { "postType", 1 }, { "postCut", 6500 } });
+    add ("Degradation", "JAZZ SAMPLE 45",    { { "aBits", 12 }, { "aRate", 26040 }, { "aDac", 1 }, { "crackle", 45 }, { "hiss", 15 }, { "sat", 30 }, { "lowF", 2 }, { "highF", -4 } });
+    add ("Degradation", "GOLDEN ERA DRUMS",  { { "aBits", 12 }, { "aRate", 26040 }, { "aDac", 1 }, { "aAlias", 55 }, { "sat", 40 }, { "tapeComp", 45 }, { "trAttack", 15 }, { "postType", 1 }, { "postCut", 11000 } });
+    add ("Degradation", "DETROIT DUST",      { { "aBits", 12 }, { "aRate", 24000 }, { "aDac", 1 }, { "wow", 10 }, { "flutter", 10 }, { "sat", 35 }, { "crackle", 25 }, { "trAttack", -15 }, { "mono", 30 } });
+    add ("Degradation", "CHOPPED SOUL",      { { "aBits", 13 }, { "aRate", 22050 }, { "aDac", 2 }, { "wow", 20 }, { "sat", 30 }, { "postType", 1 }, { "postCut", 5500 }, { "crackle", 30 } });
+    add ("Degradation", "DARK DRILL KEYS",   { { "aBits", 14 }, { "aRate", 32000 }, { "aDac", 2 }, { "stDeg", 35 }, { "rvMix", 25 }, { "rvDecay", 70 }, { "postType", 1 }, { "postCut", 5000 }, { "highF", -3 } });
+    add ("Degradation", "PHONK CASSETTE",    { { "aBits", 10 }, { "aRate", 18000 }, { "aDac", 5 }, { "wow", 45 }, { "hiss", 40 }, { "sat", 55 }, { "drive", 12 }, { "highF", -6 }, { "lowF", 3 } });
+    add ("Degradation", "RADIO DE AUTO",     { { "aBits", 11 }, { "aRate", 16000 }, { "aDac", 2 }, { "preType", 3 }, { "preCut", 1800 }, { "preRes", 25 }, { "hiss", 30 }, { "sat", 40 }, { "outGain", 5 } });
+    add ("Degradation", "WALKMAN",           { { "aBits", 14 }, { "aRate", 30000 }, { "aDac", 5 }, { "wow", 35 }, { "flutter", 40 }, { "hiss", 35 }, { "highF", -5 }, { "stDeg", 30 } });
+    add ("Degradation", "BAJO SAMPLEADO",    { { "aBits", 12 }, { "aRate", 12000 }, { "aDac", 1 }, { "sat", 45 }, { "lowF", 4 }, { "mono", 80 }, { "noiseKill", 1 } });
+    add ("Degradation", "VOZ GUARDADA EN DISCO", { { "aBits", 12 }, { "aRate", 20000 }, { "aDac", 2 }, { "preType", 2 }, { "preCut", 200 }, { "crackle", 35 }, { "hiss", 20 }, { "rvMix", 15 } });
+    add ("Degradation", "LIMPIO PERO VIEJO", { { "aBits", 16 }, { "aRate", 40000 }, { "aDac", 1 }, { "sat", 20 }, { "noiseKill", 1 }, { "mix", 80 } });
+    add ("Experimental", "SOUL FLIP 1/4",    { { "mode", 1 }, { "pfOn", 1 }, { "pfMode", 2 }, { "pfDiv", 2 }, { "pfProb", 30 }, { "aBits", 12 }, { "aRate", 24000 }, { "crackle", 25 } });
+    add ("Experimental", "STUTTER DE CINTA", { { "mode", 1 }, { "pfOn", 1 }, { "pfMode", 1 }, { "pfDiv", 5 }, { "pfProb", 35 }, { "wow", 35 }, { "hiss", 25 } });
+    add ("Experimental", "BREAK EN REVERSA", { { "mode", 1 }, { "pfOn", 1 }, { "pfMode", 3 }, { "pfDiv", 3 }, { "pfProb", 40 }, { "aBits", 12 }, { "aRate", 26000 } });
+    add ("Experimental", "PITCH DROP MEMPHIS", { { "mode", 1 }, { "pfOn", 1 }, { "pfMode", 5 }, { "pfDiv", 1 }, { "pfProb", 30 }, { "pfPitch", -7 }, { "aDac", 5 }, { "hiss", 30 } });
+    add ("Experimental", "GRANOS DE VINILO", { { "mode", 1 }, { "grOn", 1 }, { "grSize", 140 }, { "grDens", 16 }, { "grRand", 35 }, { "grMix", 45 }, { "crackle", 45 } });
+    add ("Experimental", "TEXTURA DE PIANO ROTO", { { "mode", 1 }, { "grOn", 1 }, { "grSize", 300 }, { "grDens", 12 }, { "grSpeed", 50 }, { "grMix", 60 }, { "rvMix", 35 }, { "rvDecay", 75 }, { "aBits", 10 } });
+    add ("Experimental", "GATE DUSTY 1/16",  { { "mode", 1 }, { "pfOn", 1 }, { "pfMode", 6 }, { "pfDiv", 5 }, { "pfGate", 55 }, { "aBits", 12 }, { "aRate", 22050 }, { "sat", 30 } });
+    add ("Experimental", "ECO DE OTRA EPOCA",{ { "mode", 1 }, { "dlMix", 35 }, { "dlTime", 500 }, { "dlFb", 55 }, { "dlTone", 2200 }, { "wow", 30 }, { "aBits", 11 }, { "aRate", 18000 } });
     return f;
 }
 
@@ -185,6 +206,9 @@ Layout DustMachineProcessor::layout()
     l.add (pChoice ("mpB",     "Morph B",     presetNames, 9));
     l.add (pFloat ("mpAmt",    "Morph",       { 0.0f, 100.0f, 1.0f }, 0.0f, "%", 0));
     l.add (pChoice ("rndInt",  "Randomizer",  { "SUBTLE", "MEDIUM", "EXTREME" }, 1));
+    // control maestro de ruido: escala TODO el ruido de la cadena (motores, conversores, hiss, crackle)
+    l.add (pFloat ("noiseMaster", "Noise Master", { 0.0f, 200.0f, 1.0f }, 100.0f, "%", 0));
+    l.add (pBool  ("noiseKill",   "Noise Off",    false));
     return l;
 }
 
@@ -217,7 +241,7 @@ float DustMachineProcessor::Decay::process (float x, const DecayParams& p, doubl
     }
     x *= p.inG;
     x = pre.process (x);
-    x += (r.nextFloat() * 2.0f - 1.0f) * (p.noise * 0.02f + d.noise);
+    x += (r.nextFloat() * 2.0f - 1.0f) * (p.noise * 0.02f + d.noise) * p.noiseScale;
 
     // reduccion de sample rate con jitter de reloj e inestabilidad
     const float inst = 1.0f + d.instab * p.drift * 2.0f * (r.nextFloat() * 2.0f - 1.0f) + p.drift * 0.01f;
@@ -540,6 +564,7 @@ void DustMachineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         p.on = on (P + "On"); p.bits = val (P + "Bits"); p.rate = rateOverride; p.jitter = val (P + "Jit") * 0.01f;
         p.alias = val (P + "Alias") * 0.01f; p.quant = val (P + "Quant") * 0.01f; p.dac = idx (P + "Dac");
         p.noise = val (P + "Noise") * 0.01f; p.inG = dbToGain (val ("dIn")); p.outG = dbToGain (val ("dOut")); p.drift = chaosDrift;
+        p.noiseScale = on ("noiseKill") ? 0.0f : val ("noiseMaster") * 0.01f;
     };
     fill (pa, "a", motRate); fill (pb, "b", val ("bRate"));
     const int route = idx ("route"), gens = juce::jlimit (1, maxGen, (int) std::round (val ("gens")));
@@ -571,7 +596,8 @@ void DustMachineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     // ---- ANALOG DUST
     {
         const float wow = val ("wow") * 0.01f + chaosDrift * 0.15f, flt = val ("flutter") * 0.01f;
-        const float stDeg = val ("stDeg") * 0.01f, hiss = val ("hiss") * 0.01f, crk = val ("crackle") * 0.01f;
+        const float nm = on ("noiseKill") ? 0.0f : val ("noiseMaster") * 0.01f;
+        const float stDeg = val ("stDeg") * 0.01f, hiss = val ("hiss") * 0.01f * nm, crk = juce::jmin (1.0f, val ("crackle") * 0.01f * nm);
         const float twoPi = juce::MathConstants<float>::twoPi;
         for (int c = 0; c < 2; ++c)
         {
@@ -779,6 +805,7 @@ juce::AudioProcessorEditor* DustMachineProcessor::createEditor()
 {
     zfc::setTheme (zfc::rackTheme);
     zfc::tagTitles = true;
+    zfc::grime = true;
     return new DustMachineEditor (*this);
 }
 

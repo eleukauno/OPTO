@@ -302,6 +302,14 @@ void SouthsideCompProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
     mOut.pushMax (gainToDb (outPk));
 }
 
-juce::AudioProcessorEditor* SouthsideCompProcessor::createEditor() { return new SouthsideCompEditor (*this); }
+juce::AudioProcessorEditor* SouthsideCompProcessor::createEditor()
+{
+    zfc::setTheme (zfc::steelTheme);
+    zfc::realStyle = true;
+    zfc::plate = juce::Colour (0xff2c2e33);
+    zfc::engrave = juce::Colour (0xfff0e9da);
+    zfc::led = juce::Colour (0xffffa23a);
+    return new SouthsideCompEditor (*this);
+}
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new SouthsideCompProcessor(); }

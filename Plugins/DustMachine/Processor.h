@@ -39,7 +39,7 @@ public:
         bool on = true;
         float bits = 12, rate = 22050, jitter = 0, alias = 0.4f, quant = 0, noise = 0;
         int dac = 1;
-        float inG = 1, outG = 1, drift = 0;
+        float inG = 1, outG = 1, drift = 0, noiseScale = 1;
     };
 
 private:

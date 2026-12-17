@@ -17,6 +17,15 @@ Doce plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética bl
 | **ZF - TURNTABLIST** | Scratch con técnicas reales (baby, chirp, transform, flares, crab, tear, scribble, stab...) sincronizado al tempo o a mano con plato y crossfader (bordó y negro) |
 | **ZF - DUSTMACHINE** | Sistema de degradación de doble sampler: dos motores digitales, polvo analógico, performance FX, granular, resampleo interno, motion y morph (rack negro y naranja) |
 
+## Novedades v1.1.0
+
+- **NEBULA:** 100 presets nuevos (voces, drums, glitch, granular, retro, distorsión, movimiento, espacios, transiciones, experimentales) y fondo violeta oscuro.
+- **SATUNIQUE:** 45 presets por instrumento: 10 voces, 10 piano y guitarra, 10 bajo, 10 batería, 5 buses.
+- **DUSTMACHINE:** control maestro de ruido (NOISE MASTER y NOISE OFF) que baja todo el ruido de la cadena a la vez, colores azul oscuro y naranja oscuro con textura sucia, y 20 presets más (60 en total).
+- **HUSTLERSDISTORSION:** 35 presets nuevos, todos pensados para usar en mezcla.
+- **Todos:** tipografía propia (Barlow Condensed + Share Tech Mono) y botones de deshacer/rehacer.
+- **SOUTHSIDECOMP:** estilo hardware con VU de aguja (en desarrollo: se va a reemplazar por una versión vintage).
+
 ## Descargar
 
 **Pack completo (Windows):** https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZEROFIVE-Bundle-Windows.zip
