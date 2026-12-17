@@ -304,11 +304,12 @@ void SouthsideCompProcessor::processBlock (juce::AudioBuffer<float>& buffer, juc
 
 juce::AudioProcessorEditor* SouthsideCompProcessor::createEditor()
 {
-    zfc::setTheme (zfc::steelTheme);
+    zfc::setTheme (zfc::vintageTheme);
     zfc::realStyle = true;
-    zfc::plate = juce::Colour (0xff2c2e33);
-    zfc::engrave = juce::Colour (0xfff0e9da);
-    zfc::led = juce::Colour (0xffffa23a);
+    zfc::serifUI = true;
+    zfc::plate = juce::Colour (0xff1c1a17);     // negro envejecido
+    zfc::engrave = juce::Colour (0xffe6dcc4);   // serigrafia crema
+    zfc::led = juce::Colour (0xffffb347);       // lampara ambar
     return new SouthsideCompEditor (*this);
 }
 

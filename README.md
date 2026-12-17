@@ -6,16 +6,22 @@ Doce plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética bl
 |---|---|
 | **ZF - FASTVOCALCONTROL** | Rider automático de volumen de voz |
 | **ZF - REALVOCALCOMP** | Compresor de voz de pocos controles (gate + comp + gain) |
-| **ZF - CLEANVOCALEQ** | Channel strip de consola: filtros, EQ de 4 bandas, compresor y gate |
-| **ZF - SOUTHSIDECOMP** | Compresor completo de 8 estilos con sidechain y oversampling |
+| **ZF - SOUTHSIDECOMP** | Compresor completo de 8 estilos con sidechain y oversampling (consola vintage negra) |
 | **ZF - HUSTLERSDISTORSION** | Saturación analógica de 5 estilos |
-| **ZF - HUSTLEQUALIZER** | EQ de color de 4 bandas con frecuencias por pasos (azul) |
+| **ZF - HUSTLEQUALIZER** | EQ gráfico de 10 bandas con Q proporcional, filtros, transformador y VUs (une el viejo CLEANVOCALEQ y el viejo HUSTLEQUALIZER) |
 | **ZF - SATUNIQUE** | Saturador multibanda con FOCUS para elegir qué frecuencias se ensucian (rojo y negro) |
 | **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
 | **ZF - JADECHOIR** | Multi-efecto para coros: dobles, armonías, chorus, filtro, delay, reverb y duck, con 40 presets (jade y negro) |
 | **ZF - NEBULA** | Multi-efecto creativo: glitch sincronizado, nube granular y color retro, con 40 presets (violeta y azul) |
 | **ZF - TURNTABLIST** | Scratch con técnicas reales (baby, chirp, transform, flares, crab, tear, scribble, stab...) sincronizado al tempo o a mano con plato y crossfader (bordó y negro) |
 | **ZF - DUSTMACHINE** | Sistema de degradación de doble sampler: dos motores digitales, polvo analógico, performance FX, granular, resampleo interno, motion y morph (rack negro y naranja) |
+
+## Novedades v1.2.0
+
+- **HUSTLEQUALIZER nuevo:** EQ gráfico de 10 bandas (31 Hz a 16 kHz) con faders, Q proporcional, shelves opcionales en las puntas, HPF/LPF, polaridad, color de transformador y VUs de entrada y salida. 31 presets.
+- **CLEANVOCALEQ y el HUSTLEQUALIZER viejo** pasan a **LEGACY** (`ZF - CLEANVOCALEQ LEGACY`, `ZF - HUSTLEQUALIZER LEGACY`). Si los usaste en proyectos, instalá `ZF-Legacy-Windows.zip` y abren igual que antes.
+- **MULTIPLEMODULE:** interfaz nueva (barra lateral, cadena con íconos, curva de EQ con puntos que se arrastran, tipografía serif) y saturación **TRANS** (transformador).
+- **SOUTHSIDECOMP:** interfaz vintage: frente negro envejecido, orejas de rack, perillas de baquelita con escala 0–10, dos VU grandes y lámpara piloto.
 
 ## Novedades v1.1.0
 
@@ -24,7 +30,6 @@ Doce plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con estética bl
 - **DUSTMACHINE:** control maestro de ruido (NOISE MASTER y NOISE OFF) que baja todo el ruido de la cadena a la vez, colores azul oscuro y naranja oscuro con textura sucia, y 20 presets más (60 en total).
 - **HUSTLERSDISTORSION:** 35 presets nuevos, todos pensados para usar en mezcla.
 - **Todos:** tipografía propia (Barlow Condensed + Share Tech Mono) y botones de deshacer/rehacer.
-- **SOUTHSIDECOMP:** estilo hardware con VU de aguja (en desarrollo: se va a reemplazar por una versión vintage).
 
 ## Descargar
 
@@ -154,19 +159,17 @@ Saturación con carácter: desde calidez de cinta hasta destrucción total.
 
 ![](capturas/hustlequalizer.png)
 
-EQ de 4 bandas pensado para colorear: las frecuencias van por pasos y el Q se angosta cuanto más subís.
+EQ gráfico de 10 bandas con color analógico. Une el CLEANVOCALEQ y el HUSTLEQUALIZER viejos en uno solo.
 
 | Control | Qué hace |
 |---|---|
-| **LF / LMF / HMF / HF** | Ganancia ±12 dB por banda. |
-| **FREQ** | 7 frecuencias fijas por banda (LF 30–400 Hz, LMF 75 Hz–1 kHz, HMF 800 Hz–12.5 kHz, HF 2.5–20 kHz). |
-| **LF PEAK / HF PEAK** | Campana en lugar de shelf. |
-| **FILTER** | Pasa-banda 50 Hz – 15 kHz. |
-| **STEPS 2DB** | La ganancia salta de a 2 dB, como un selector. |
-| **DRIVE + OP-AMP** | Empuje del amplificador de entrada: DISCRETE, CLEAN o HOT. |
-| **BOOST COLOR** | Satura solo lo que el EQ realza: cuanto más subís una banda, más armónicos suma. |
-| **IRON** | Transformador: graves más gordos y saturados. |
-| **MIX / OUTPUT / AUTO GAIN / OVERSAMPLE** | Paralelo, salida, compensación de volumen y oversampling. |
+| **Faders 31 – 16K** | ±12 dB por banda. El Q es proporcional: cuanto más subís o bajás, más angosta la campana. Doble clic vuelve a 0, Shift para ajuste fino. |
+| **LOW SHELF / HIGH SHELF** | Las bandas de 31 Hz y 16 kHz pasan a shelf. |
+| **HPF / LPF** | Filtros de 12 dB/oct (al mínimo / máximo quedan apagados). |
+| **INPUT / POLARITY** | Ganancia de entrada e inversión de fase. |
+| **COLOR + ANALOG** | Etapa de salida con transformador: armónicos pares, un poco más de peso abajo y aire redondeado. El color no sube el volumen. |
+| **EQ IN** | Apaga el EQ y deja solo el color, para comparar. |
+| **OUTPUT / OVERSAMPLE** | Salida y oversampling. |
 
 ## ZF - SATUNIQUE
 

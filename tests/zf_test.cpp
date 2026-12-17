@@ -36,6 +36,9 @@
 #define createPluginFilter createPluginFilter_TTB
 #include "../Plugins/Turntablist/Processor.cpp"
 #undef createPluginFilter
+#define createPluginFilter createPluginFilter_HQ2
+#include "../Plugins/HustleGraphic/Processor.cpp"
+#undef createPluginFilter
 #include <cstdio>
 
 // "voz" sintetica: silabas con tono + ruido de eses, con volumen que varia mucho (-30 a -6 dBFS)
@@ -185,6 +188,7 @@ int main()
     ok &= runPlugin<NebulaProcessor>             ("ZF - NEBULA",            "shot_nebula.png");
     ok &= runPlugin<DustMachineProcessor>        ("ZF - DUSTMACHINE",       "shot_dustmachine.png");
     ok &= runPlugin<TurntablistProcessor>        ("ZF - TURNTABLIST",       "shot_turntablist.png");
+    ok &= runPlugin<HustleGraphicProcessor>      ("ZF - HUSTLEQUALIZER",    "shot_hustlegraphic.png");
     std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS");
     return ok ? 0 : 1;
 }

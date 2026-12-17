@@ -40,7 +40,7 @@ Layout MultipleModuleProcessor::layout()
     // SAT
     l.add (pFloat ("sDrive",   "Sat Drive",  { 0.0f, 24.0f, 0.1f }, 8.0f, "dB"));
     l.add (pFloat ("sMix",     "Sat Mix",    { 0.0f, 100.0f, 1.0f }, 100.0f, "%", 0));
-    l.add (pChoice ("sType",   "Sat Type",   { "TAPE", "TUBE", "DIODE" }, 0));
+    l.add (pChoice ("sType",   "Sat Type",   { "TAPE", "TUBE", "DIODE", "TRANS" }, 0));
     l.add (pBool  ("sOn",      "Sat On",     true));
     // OUT
     l.add (pFloat ("width",    "Width",      { 0.0f, 200.0f, 1.0f }, 100.0f, "%", 0));
@@ -141,6 +141,7 @@ void MultipleModuleProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
         {
             case 1:  return x >= 0 ? 1.0f - std::exp (-x) : -(1.0f - std::exp (x * 1.4f)) / 1.4f;      // TUBE
             case 2:  { const float a = std::abs (x); return x / std::pow (1.0f + std::pow (a, 4.0f), 0.25f); } // DIODE (mas duro)
+            case 3:  return std::tanh (x + 0.25f * x * std::abs (x)) * 0.95f;                              // TRANS (transformador, pares)
             default: return (2.0f / juce::MathConstants<float>::pi) * std::atan (x * 1.3f);              // TAPE
         }
     };

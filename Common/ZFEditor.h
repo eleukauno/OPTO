@@ -341,6 +341,8 @@ namespace zf
         }
 
         std::function<void (float)> onScale;
+        bool showTitle = true;          // false: el editor dibuja su propio titulo
+        void hideButtonsForCustom (bool hideUndo) { undoB.setVisible (! hideUndo); redoB.setVisible (! hideUndo); copyB.setVisible (false); }
 
         void rebuild()
         {
@@ -367,6 +369,7 @@ namespace zf
         void paint (juce::Graphics& g) override
         {
             using namespace zfc;
+            if (! showTitle) return;
             if (realStyle)
             {
                 auto r = getLocalBounds().toFloat().reduced (24, 0);
@@ -699,6 +702,29 @@ namespace zf
             // rack: fondo oscuro, frente de metal con bisel
             g.fillAll (bg);
             auto front = juce::Rectangle<float> (6, 6, baseW - 12.0f, baseH - 12.0f);
+            if (rackEars > 0)
+            {
+                for (int side = 0; side < 2; ++side)
+                {
+                    auto ear = juce::Rectangle<float> (side == 0 ? 2.0f : baseW - rackEars - 2.0f, 2, (float) rackEars, baseH - 4.0f);
+                    g.setGradientFill (juce::ColourGradient (plate.brighter (0.25f), ear.getX(), 0, plate.darker (0.5f), ear.getRight(), 0, false));
+                    g.fillRoundedRectangle (ear, 4.0f);
+                    g.setColour (juce::Colours::black.withAlpha (0.7f)); g.drawRoundedRectangle (ear, 4.0f, 1.2f);
+                    for (float fy : { 0.12f, 0.88f })   // ranuras de rack
+                    {
+                        auto slot = juce::Rectangle<float> (ear.getCentreX() - 6, ear.getY() + ear.getHeight() * fy - 13, 12, 26);
+                        g.setColour (juce::Colours::black); g.fillRoundedRectangle (slot, 6.0f);
+                        g.setColour (juce::Colours::white.withAlpha (0.12f)); g.drawRoundedRectangle (slot.translated (0, 1), 6.0f, 0.8f);
+                    }
+                    // manija
+                    auto h = juce::Rectangle<float> (ear.getCentreX() - 9, ear.getY() + ear.getHeight() * 0.25f, 18, ear.getHeight() * 0.5f);
+                    g.setColour (juce::Colours::black.withAlpha (0.6f)); g.fillRoundedRectangle (h.translated (2, 4), 9.0f);
+                    g.setGradientFill (juce::ColourGradient (juce::Colour (0xffd8d2c4), h.getX(), 0, juce::Colour (0xff5a554c), h.getRight(), 0, false));
+                    g.fillRoundedRectangle (h, 9.0f);
+                    g.setColour (juce::Colours::white.withAlpha (0.35f)); g.drawLine (h.getX() + 5, h.getY() + 10, h.getX() + 5, h.getBottom() - 10, 1.5f);
+                }
+                front = front.reduced ((float) rackEars, 0);
+            }
             g.saveState();
             juce::Path fp; fp.addRoundedRectangle (front, 8.0f);
             g.reduceClipRegion (fp);
@@ -729,9 +755,9 @@ namespace zf
             }
             // pie: marca grabada
             g.setFont (font (11.0f, true, 0.5f));
-            engraved (g, "ZEROFIVE AUDIO", juce::Rectangle<float> (34, baseH - 26.0f, 240, 16), juce::Justification::centredLeft);
+            engraved (g, "ZEROFIVE AUDIO", juce::Rectangle<float> (34.0f + rackEars, baseH - 26.0f, 240, 16), juce::Justification::centredLeft);
             g.setFont (font (10.0f, false, 0.2f));
-            engraved (g, "v" JucePlugin_VersionString, juce::Rectangle<float> (baseW - 274.0f, baseH - 26.0f, 240, 16), juce::Justification::centredRight);
+            engraved (g, "v" JucePlugin_VersionString, juce::Rectangle<float> (baseW - 274.0f - rackEars, baseH - 26.0f, 240, 16), juce::Justification::centredRight);
         }
 
         virtual void paintContent (juce::Graphics& g)
@@ -814,9 +840,12 @@ namespace zf
             g.drawImageAt (grimeImg, 0, 0);
         }
 
+        int rackEars = 0;   // > 0: orejas de rack a los costados (estilo vintage)
+
         virtual void layoutContent()
         {
             auto r = juce::Rectangle<int> (0, 0, baseW, baseH);
+            r.reduce (rackEars, 0);
             header.setBounds (r.removeFromTop (62));
             r.removeFromBottom (24);
             r.reduce (14, 12);

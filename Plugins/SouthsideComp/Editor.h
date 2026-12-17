@@ -103,46 +103,102 @@ private:
     int w = 0;
 };
 
+// Placa central vintage: lampara piloto, nombre, estilo y curva chica de transferencia
+class VintagePlate : public juce::Component
+{
+public:
+    explicit VintagePlate (SouthsideCompProcessor& p) : proc (p) {}
+    void paint (juce::Graphics& g) override
+    {
+        using namespace zfc;
+        auto r = getLocalBounds().toFloat().reduced (4);
+        // placa atornillada
+        g.setColour (juce::Colours::black.withAlpha (0.5f)); g.fillRoundedRectangle (r.translated (0, 3), 6);
+        g.setGradientFill (juce::ColourGradient (juce::Colour (0xff221f1b), r.getX(), r.getY(), juce::Colour (0xff100e0c), r.getX(), r.getBottom(), false));
+        g.fillRoundedRectangle (r, 6);
+        g.setColour (engrave.withAlpha (0.35f)); g.drawRoundedRectangle (r.reduced (6), 4, 1.0f);
+        g.setColour (engrave.withAlpha (0.18f)); g.drawRoundedRectangle (r.reduced (10), 3, 0.6f);
+        // lampara piloto
+        const float lr = juce::jmin (r.getWidth(), r.getHeight()) * 0.07f;
+        const auto lc = juce::Point<float> (r.getCentreX(), r.getY() + r.getHeight() * 0.2f);
+        const float gr = proc.grNow.load();
+        const float glow = 0.75f + 0.25f * juce::jlimit (0.0f, 1.0f, gr / 12.0f);
+        g.setColour (led.withAlpha (0.18f * glow)); g.fillEllipse (lc.x - lr * 2.6f, lc.y - lr * 2.6f, lr * 5.2f, lr * 5.2f);
+        g.setGradientFill (juce::ColourGradient (juce::Colour (0xff9a8a6a), lc.x - lr * 1.4f, lc.y - lr * 1.4f, juce::Colour (0xff2a241c), lc.x + lr * 1.4f, lc.y + lr * 1.4f, false));
+        g.fillEllipse (lc.x - lr * 1.45f, lc.y - lr * 1.45f, lr * 2.9f, lr * 2.9f);
+        g.setGradientFill (juce::ColourGradient (led.brighter (0.6f).withAlpha (glow), lc.x - lr * 0.3f, lc.y - lr * 0.4f, led.darker (0.6f), lc.x + lr, lc.y + lr, true));
+        g.fillEllipse (lc.x - lr, lc.y - lr, lr * 2, lr * 2);
+        g.setColour (juce::Colours::white.withAlpha (0.6f)); g.fillEllipse (lc.x - lr * 0.5f, lc.y - lr * 0.6f, lr * 0.5f, lr * 0.4f);
+        // nombre
+        g.setColour (engrave);
+        g.setFont (serif (r.getHeight() * 0.13f, true, 0.12f));
+        g.drawText ("SOUTHSIDE", r.withY (r.getY() + r.getHeight() * 0.33f).withHeight (r.getHeight() * 0.15f), juce::Justification::centred);
+        g.setFont (serif (r.getHeight() * 0.055f, false, 0.22f));
+        g.setColour (engrave.withAlpha (0.8f));
+        g.drawText ("PROGRAM LEVEL COMPRESSOR", r.withY (r.getY() + r.getHeight() * 0.48f).withHeight (r.getHeight() * 0.08f), juce::Justification::centred);
+        // ventanita con estilo y reduccion
+        auto win = juce::Rectangle<float> (r.getCentreX() - r.getWidth() * 0.3f, r.getY() + r.getHeight() * 0.62f, r.getWidth() * 0.6f, r.getHeight() * 0.22f);
+        g.setColour (juce::Colours::black); g.fillRoundedRectangle (win, 3);
+        g.setColour (engrave.withAlpha (0.3f)); g.drawRoundedRectangle (win, 3, 1);
+        g.setColour (led);
+        g.setFont (mono (win.getHeight() * 0.36f));
+        g.drawText (SouthsideCompProcessor::styleNames[proc.idx ("style")], win.withTrimmedBottom (win.getHeight() * 0.5f).translated (0, 3), juce::Justification::centred);
+        g.drawText ("GR " + juce::String (gr, 1) + " dB", win.withTrimmedTop (win.getHeight() * 0.5f).translated (0, -3), juce::Justification::centred);
+        g.setColour (engrave.withAlpha (0.55f)); g.setFont (serif (r.getHeight() * 0.05f, false, 0.3f));
+        g.drawText ("ZEROFIVE  -  MODEL ZF-5", r.withY (r.getBottom() - r.getHeight() * 0.13f).withHeight (r.getHeight() * 0.08f), juce::Justification::centred);
+        for (auto p : { r.getTopLeft() + juce::Point<float> (12, 12), r.getTopRight() + juce::Point<float> (-12, 12), r.getBottomLeft() + juce::Point<float> (12, -12), r.getBottomRight() + juce::Point<float> (-12, -12) })
+        {
+            g.setColour (juce::Colour (0xff6b655a)); g.fillEllipse (p.x - 4, p.y - 4, 8, 8);
+            g.setColour (juce::Colours::black); g.drawLine (p.x - 3, p.y, p.x + 3, p.y, 1.2f);
+        }
+    }
+private:
+    SouthsideCompProcessor& proc;
+};
+
 class SouthsideCompEditor : public zf::EditorBase
 {
 public:
     explicit SouthsideCompEditor (SouthsideCompProcessor& p)
-        : EditorBase (p, "SOUTHSIDECOMP", "compressor",
+        : EditorBase (p, "SOUTHSIDECOMP", "program level compressor",
             {
                 { { "Style", { "style" }, 1.3f, {}, "grid" },
-                  { "Compression", { "thr", "ratio", "knee", "range" }, 2.4f, {}, "accent" },
-                  { "Timing", { "attack", "release", "hold", "look", "autoRel" }, 2.6f, {}, "black" } },
-                { { "Sidechain", { "scHpf", "scLpf", "link", "chMode", "extSc", "scListen" }, 2.6f, {}, "black" },
-                  { "Output", { "gain", "mix", "sat", "output", "autoGain", "os" }, 2.8f, { "gain", "output" } } }
-            }, 1180, 860, 0.30f),
-          proc (p), display (p)
+                  { "Compression", { "thr", "ratio", "knee", "range" }, 2.4f, {}, "bakelite" },
+                  { "Time Constant", { "attack", "release", "hold", "look", "autoRel" }, 2.6f, {}, "bakelite" } },
+                { { "Sidechain", { "scHpf", "scLpf", "link", "chMode", "extSc", "scListen" }, 2.6f, {}, "bakelite" },
+                  { "Output", { "gain", "mix", "sat", "output", "autoGain", "os" }, 2.8f, { "gain", "output" }, "bakelite" } }
+            }, 1300, 900, 0.34f),
+          proc (p), plate (p)
     {
-        setDisplay (&display);
+        rackEars = 46;
+        setDisplay (&plate);
         for (auto* m : { &vuGr, &vuOut }) content.addAndMakeVisible (m);
     }
 
     void tick() override
     {
-        display.pull();
         proc.mIn.take();
+        int s1, n1, s2, n2;   // vaciar el historial (la placa no lo usa)
+        const int ready = proc.fifo.getNumReady();
+        proc.fifo.prepareToRead (ready, s1, n1, s2, n2); proc.fifo.finishedRead (n1 + n2);
         vuOut.push (proc.mOut.take() + 8.0f);   // referencia de VU: -8 dBFS pico ~ 0 VU
         vuGr.push (proc.grNow.load());
+        plate.repaint();
         if (auto* c = control ("release")) c->setAlpha (proc.on ("autoRel") ? 0.6f : 1.0f);
     }
 
     void layoutContent() override
     {
         EditorBase::layoutContent();
-        auto d = display.getBounds();
-        auto m = d.removeFromRight (d.getHeight() * 2 + 40);
-        display.setBounds (d.withTrimmedRight (12));
-        const int w = m.getWidth() / 2;
-        vuGr.setBounds (m.removeFromLeft (w).reduced (4, 0));
-        vuOut.setBounds (m.reduced (4, 0));
+        auto d = plate.getBounds();
+        const int vuW = (int) (d.getWidth() * 0.36f);
+        vuGr.setBounds (d.removeFromLeft (vuW).reduced (6, 0));
+        vuOut.setBounds (d.removeFromRight (vuW).reduced (6, 0));
+        plate.setBounds (d.reduced (8, 0));
     }
 
 private:
     SouthsideCompProcessor& proc;
-    CompDisplay display;
-    zf::VUMeter vuGr { "GAIN REDUCTION", true }, vuOut { "OUTPUT VU" };
+    VintagePlate plate;
+    zf::VUMeter vuGr { "GAIN REDUCTION", true }, vuOut { "OUTPUT LEVEL" };
 };

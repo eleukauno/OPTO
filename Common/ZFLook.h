@@ -26,6 +26,7 @@ namespace zfc
     inline juce::Colour knobPtr { 0xfff4f4f4 };   // indicador
     inline bool tagTitles = false;                  // titulos de seccion sobre etiqueta de color (accent)
     inline bool grime = false;                      // textura sucia: polvo, rayas y vineta
+    inline bool serifUI = false;                    // si es true, font() usa la serif en lugar de la condensada
     inline bool realStyle = false;                  // estilo hardware: metal cepillado, perillas con volumen, LEDs
     inline juce::Colour plate { 0xff2b2d31 };       // color del panel de metal (anodizado)
     inline juce::Colour engrave { 0xffe9e4d8 };     // color del texto grabado / serigrafia
@@ -42,6 +43,7 @@ namespace zfc
         line = juce::Colour (t.line); lineHi = juce::Colour (t.lineHi); text = juce::Colour (t.text); dim = juce::Colour (t.dim);
         faint = juce::Colour (t.faint); accent = juce::Colour (t.accent); onFill = juce::Colour (t.onFill); onText = juce::Colour (t.onText);
         knobTop = juce::Colour (t.knobTop); knobBot = juce::Colour (t.knobBot); knobPtr = juce::Colour (t.knobPtr);
+        realStyle = false; grime = false; tagTitles = false; serifUI = false;   // cada plugin activa lo suyo despues
     }
 
     // Azul profundo con perillas blancas y negras
@@ -68,6 +70,10 @@ namespace zfc
     inline const Theme jadeTheme { 0xff050b09, 0xff08120f, 0xff0a1613, 0xff10211c, 0xff173a30, 0xff22574a,
                                    0xffe4f5ee, 0xff7fae9c, 0xff3f6b5c, 0xff2fd39a, 0xff2fd39a, 0xff04100c,
                                    0xff1b2a25, 0xff050a08, 0xff2fd39a };
+    // Negro envejecido de consola vieja: serigrafia crema, lampara ambar
+    inline const Theme vintageTheme { 0xff080706, 0xff100e0c, 0xff13110f, 0xff1c1915, 0xff3a342c, 0xff5a5144,
+                                      0xffe6dcc4, 0xffb3a68b, 0xff7a6f5c, 0xffd9a441, 0xffd9a441, 0xff1a1206,
+                                      0xff2a2624, 0xff050404, 0xffe6dcc4 };
     // Rojo y negro vintage
     inline const Theme redTheme  { 0xff0c0707, 0xff160b0a, 0xff140b0a, 0xff1f100e, 0xff3a1d19, 0xff5a2a24,
                                    0xfff1e4d0, 0xffa88b74, 0xff6a4a3e, 0xffd3322a, 0xffd3322a, 0xfff1e4d0,
@@ -89,9 +95,22 @@ namespace zfc
         static auto t = juce::Typeface::createSystemTypefaceFor (BinaryData::ShareTechMonoRegular_ttf, BinaryData::ShareTechMonoRegular_ttfSize);
         return t;
     }
+    inline juce::Typeface::Ptr faceSerif (bool bold)
+    {
+        static auto b = juce::Typeface::createSystemTypefaceFor (BinaryData::CrimsonTextSemiBold_ttf, BinaryData::CrimsonTextSemiBold_ttfSize);
+        static auto r = juce::Typeface::createSystemTypefaceFor (BinaryData::CrimsonTextRegular_ttf, BinaryData::CrimsonTextRegular_ttfSize);
+        return bold ? b : r;
+    }
+    // serif elegante (MULTIPLEMODULE, LOUDMASTERZ)
+    inline juce::Font serif (float h, bool bold = true, float kerning = 0.0f)
+    {
+        return juce::Font (juce::FontOptions (faceSerif (bold)).withHeight (h * 1.15f)).withExtraKerningFactor (kerning);
+    }
+
     // las condensadas son mas angostas: se agrandan un poco para mantener la lectura
     inline juce::Font font (float h, bool bold = false, float kerning = 0.0f)
     {
+        if (serifUI) return serif (h * 1.05f, bold, kerning * 0.6f);
         return juce::Font (juce::FontOptions (bold ? faceSemi() : faceMedium()).withHeight (h * 1.18f)).withExtraKerningFactor (kerning);
     }
     inline juce::Font mono (float h)
@@ -138,6 +157,69 @@ public:
         setColour (juce::TooltipWindow::outlineColourId, text);
     }
 
+    // Perilla de baquelita negra con escala numerada 0-10 (consolas viejas)
+    void drawBakelite (juce::Graphics& g, juce::Rectangle<float> b, float pos, float startA, float endA, juce::Slider& s)
+    {
+        using namespace zfc;
+        const float r = juce::jmin (b.getWidth(), b.getHeight()) * 0.5f;
+        const auto c = b.getCentre();
+        const float ang = startA + pos * (endA - startA);
+        const float numR = r - 7.0f;
+        g.setFont (serif (juce::jlimit (9.0f, 14.0f, r * 0.2f), true));
+        for (int i = 0; i <= 10; ++i)
+        {
+            const float a = startA + (endA - startA) * i / 10.0f;
+            g.setColour (engrave.withAlpha (0.9f));
+            g.drawText (juce::String (i), juce::Rectangle<float> (c.x + std::sin (a) * numR - 10, c.y - std::cos (a) * numR - 7, 20, 14), juce::Justification::centred);
+            const float t1 = numR - 9.0f, t2 = numR - 14.0f;
+            g.drawLine (c.x + std::sin (a) * t2, c.y - std::cos (a) * t2, c.x + std::sin (a) * t1, c.y - std::cos (a) * t1, 1.2f);
+            if (i < 10)
+                for (int k = 1; k < 2; ++k)
+                {
+                    const float am = a + (endA - startA) / 20.0f;
+                    g.setColour (engrave.withAlpha (0.45f));
+                    g.drawLine (c.x + std::sin (am) * (t2 + 2), c.y - std::cos (am) * (t2 + 2), c.x + std::sin (am) * t1, c.y - std::cos (am) * t1, 0.8f);
+                }
+        }
+        const float kr = numR - 18.0f;
+        for (int i = 7; i >= 1; --i)
+        {
+            g.setColour (juce::Colours::black.withAlpha (0.08f));
+            g.fillEllipse (c.x - kr - i * 0.5f + 2.5f, c.y - kr - i * 0.5f + 5.0f, (kr + i * 0.5f) * 2, (kr + i * 0.5f) * 2);
+        }
+        // cuerpo estriado
+        juce::Path body;
+        const int flutes = 22;
+        for (int i = 0; i <= flutes * 8; ++i)
+        {
+            const float a = juce::MathConstants<float>::twoPi * i / (flutes * 8) + ang;
+            const float rr = kr * (0.94f + 0.06f * std::cos (a * flutes - ang * flutes));
+            const auto pt = juce::Point<float> (c.x + std::sin (a) * rr, c.y - std::cos (a) * rr);
+            if (i == 0) body.startNewSubPath (pt); else body.lineTo (pt);
+        }
+        body.closeSubPath();
+        g.setGradientFill (juce::ColourGradient (juce::Colour (0xff3a3532), c.x - kr * 0.5f, c.y - kr, juce::Colour (0xff060504), c.x + kr * 0.4f, c.y + kr, false));
+        g.fillPath (body);
+        g.setColour (juce::Colours::black); g.strokePath (body, juce::PathStrokeType (1.0f));
+        // tapa brillante
+        const float cr = kr * 0.7f;
+        g.setGradientFill (juce::ColourGradient (juce::Colour (0xff2e2a27), c.x, c.y - cr, juce::Colour (0xff0b0a09), c.x, c.y + cr, false));
+        g.fillEllipse (c.x - cr, c.y - cr, cr * 2, cr * 2);
+        g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.28f), c.x - cr * 0.3f, c.y - cr * 0.8f,
+                                                 juce::Colours::white.withAlpha (0.0f), c.x - cr * 0.3f, c.y, false));
+        g.fillEllipse (c.x - cr * 0.75f, c.y - cr * 0.92f, cr * 1.3f, cr * 0.85f);
+        g.setColour (juce::Colours::black.withAlpha (0.7f)); g.drawEllipse (c.x - cr, c.y - cr, cr * 2, cr * 2, 1.0f);
+        // indicador crema pintado
+        const float p1 = cr * 0.2f, p2 = kr * 0.97f;
+        g.setColour (engrave.withAlpha (s.isEnabled() ? 1.0f : 0.4f));
+        g.drawLine (c.x + std::sin (ang) * p1, c.y - std::cos (ang) * p1, c.x + std::sin (ang) * p2, c.y - std::cos (ang) * p2, juce::jmax (2.4f, kr * 0.07f));
+        if (s.isMouseOverOrDragging())
+        {
+            g.setColour (accent.withAlpha (0.18f));
+            g.drawEllipse (c.x - kr - 3, c.y - kr - 3, kr * 2 + 6, kr * 2 + 6, 2.0f);
+        }
+    }
+
     // Perilla de hardware: sombra, falda con escala, moleteado, tapa metalica con brillo e indicador
     void drawRealKnob (juce::Graphics& g, juce::Rectangle<float> b, float pos, float startA, float endA, juce::Slider& s)
     {
@@ -147,6 +229,7 @@ public:
         const float ang = startA + pos * (endA - startA);
         const juce::String style = s.getProperties().getWithDefault ("knob", "").toString();
         const bool big = r > 38.0f;
+        if (style == "bakelite") { drawBakelite (g, b, pos, startA, endA, s); return; }
 
         // escala serigrafiada en el panel
         const float scaleR = r - 1.0f;

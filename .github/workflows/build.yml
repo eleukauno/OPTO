@@ -37,13 +37,16 @@ jobs:
         shell: bash
         run: |
           set -e
-          for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist; do
-            mkdir -p "out/$t"
-            cp -R build/${t}_artefacts/Release/VST3/*.vst3 "out/$t/"
+          # objetivo:carpeta  (los viejos CLEANVOCALEQ y HUSTLEQUALIZER quedan en LEGACY para los proyectos que ya los usan)
+          for m in FastVocalControl:FastVocalControl RealVocalComp:RealVocalComp SouthsideComp:SouthsideComp HustlersDistorsion:HustlersDistorsion \
+                   HustleGraphic:HustleQualizer Satunique:Satunique MultipleModule:MultipleModule JadeChoir:JadeChoir Nebula:Nebula \
+                   DustMachine:DustMachine Turntablist:Turntablist CleanVocalEq:LEGACY/CleanVocalEq HustleQualizer:LEGACY/HustleQualizer; do
+            t="${m%%:*}"; d="${m#*:}"
+            mkdir -p "out/$d"
+            cp -R build/${t}_artefacts/Release/VST3/*.vst3 "out/$d/"
             if [ "$RUNNER_OS" == "macOS" ]; then
-              cp -R build/${t}_artefacts/Release/AU/*.component "out/$t/"
-              # firma local (ad-hoc) para que macOS los deje cargar
-              for f in "out/$t"/*; do codesign --force --deep -s - "$f"; done
+              cp -R build/${t}_artefacts/Release/AU/*.component "out/$d/"
+              for f in "out/$d"/*; do codesign --force --deep -s - "$f"; done
             fi
           done
           ls -R out | head -50
@@ -75,9 +78,13 @@ jobs:
             # pack completo
             (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip .)
             # cada plugin por separado
-            for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist; do
+            for t in FastVocalControl RealVocalComp SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist; do
               (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
             done
+            # versiones viejas
+            (cd artefactos/ZEROFIVE-$os/LEGACY && zip -qry ../../../descargas/ZF-Legacy-$os.zip .)
+            (cd artefactos/ZEROFIVE-$os/LEGACY/CleanVocalEq && zip -qry ../../../../descargas/ZF-CleanVocalEq-Legacy-$os.zip .)
+            (cd artefactos/ZEROFIVE-$os/LEGACY/HustleQualizer && zip -qry ../../../../descargas/ZF-HustleQualizer-Legacy-$os.zip .)
           done
           ls -la descargas
 

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.1.0)
+project(ZEROFIVE VERSION 1.2.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -25,7 +25,9 @@ option(ZF_BUILD_TESTS "Compilar el test interno" OFF)
 juce_add_binary_data(ZFFonts SOURCES
     Common/fonts/BarlowCondensed-SemiBold.ttf
     Common/fonts/BarlowCondensed-Medium.ttf
-    Common/fonts/ShareTechMono-Regular.ttf)
+    Common/fonts/ShareTechMono-Regular.ttf
+    Common/fonts/CrimsonText-SemiBold.ttf
+    Common/fonts/CrimsonText-Regular.ttf)
 set_target_properties(ZFFonts PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 set(ZF_ALL_SOURCES "")
 
@@ -68,15 +70,16 @@ endfunction()
 
 zf_add_plugin(FastVocalControl  Plugins/FastVocalControl  "ZF - FASTVOCALCONTROL"  Fvc1 Dynamics)
 zf_add_plugin(RealVocalComp     Plugins/RealVocalComp     "ZF - REALVOCALCOMP"     Rvc1 Dynamics)
-zf_add_plugin(CleanVocalEq      Plugins/CleanVocalEq      "ZF - CLEANVOCALEQ"      Cve1 EQ)
+zf_add_plugin(CleanVocalEq      Plugins/CleanVocalEq      "ZF - CLEANVOCALEQ LEGACY" Cve1 EQ)
 zf_add_plugin(SouthsideComp     Plugins/SouthsideComp     "ZF - SOUTHSIDECOMP"     Ssc1 Dynamics)
 zf_add_plugin(HustlersDistorsion Plugins/HustlersDistorsion "ZF - HUSTLERSDISTORSION" Hds1 Distortion)
-zf_add_plugin(HustleQualizer    Plugins/HustleQualizer    "ZF - HUSTLEQUALIZER"    Hqz1 EQ)
+zf_add_plugin(HustleQualizer    Plugins/HustleQualizer    "ZF - HUSTLEQUALIZER LEGACY" Hqz1 EQ)
 zf_add_plugin(Satunique         Plugins/Satunique         "ZF - SATUNIQUE"         Stq1 Distortion)
 zf_add_plugin(MultipleModule    Plugins/MultipleModule    "ZF - MULTIPLEMODULE"    Mmd1 Dynamics)
 zf_add_plugin(JadeChoir         Plugins/JadeChoir         "ZF - JADECHOIR"         Jch1 Modulation)
 zf_add_plugin(Nebula            Plugins/Nebula            "ZF - NEBULA"            Nbl1 Distortion)
 zf_add_plugin(DustMachine       Plugins/DustMachine       "ZF - DUSTMACHINE"       Dsm1 Distortion)
+zf_add_plugin(HustleGraphic     Plugins/HustleGraphic     "ZF - HUSTLEQUALIZER"    Hqz2 EQ)
 zf_add_plugin(Turntablist       Plugins/Turntablist       "ZF - TURNTABLIST"       Ttb1 "Pitch Shift")
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
