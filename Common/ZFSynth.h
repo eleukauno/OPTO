@@ -22,7 +22,9 @@ namespace zf
                     if (auto p = pos->getPpqPosition()) { ppq = *p; hasPpq = true; }
                     playing = pos->getIsPlaying();
                 }
-            if (! hasPpq) { ppq = freePpq; }
+            // con el DAW parado la posicion no avanza: se sigue con un reloj propio
+            // (si no, el efecto repetiria el mismo pedacito de audio y sonaria roto / saturado)
+            if (! hasPpq || ! playing) { ppq = freePpq; }
             freePpq = ppq + n / fs * bpm / 60.0;
         }
         double samplesPerBeat (double fs) const { return 60.0 / bpm * fs; }

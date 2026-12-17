@@ -47,4 +47,6 @@ private:
     zf::Biquad eqL[2], eqM[2], eqH[2];
     float lastEq[3] { -99, -99, -99 };
     float tapeLp[2] {};
+    int lastWhich = 0, lastStep = -1; float xf = 0, lastCh[2] {};
+    float rmsAcc = 0; int rmsN = 0;
 };

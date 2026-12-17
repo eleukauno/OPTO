@@ -140,6 +140,7 @@ void ChopShopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     const float cThr = val ("cThr"), cRatio = val ("cRatio");
     const float cAtk = coefMs (8.0, fs), cRel = coefMs (140.0, fs);
     const float makeup = dbToGain (-cThr * (1.0f - 1.0f / cRatio) * 0.35f);
+    const float xfStep = 1.0f / (0.003f * (float) fs);
 
     // posicion de escritura segun el tempo del host
     const double beat0 = juce::jmax (0.0, host.ppq);
@@ -175,8 +176,8 @@ void ChopShopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
             float x = buffer.getSample (juce::jmin (c, nch - 1), s) * inG;
             if (hpOn) x = hp[c].hp (x);
             if (lpOn) x = lp[c].lp (x);
-            if (drive > 0.001f) { const float d = 1.0f + drive * 6.0f; x = std::tanh (x * d) / std::tanh (d) * (1.0f + drive * 0.2f); }
-            if (tape) { x = std::tanh (x * 1.6f + 0.08f * x * x) * 0.7f; tapeLp[c] += (x - tapeLp[c]) * 0.45f; x = tapeLp[c]; }
+            if (drive > 0.001f) { const float d = 1.0f + drive * 6.0f; x = std::tanh (x * d) / std::pow (d, 0.85f); }   // el drive ensucia sin subir el volumen
+            if (tape) { x = std::tanh (x * 1.4f + 0.06f * x * x) / 1.4f; tapeLp[c] += (x - tapeLp[c]) * 0.45f; x = tapeLp[c]; }
             in[c] = x;
             cur[c][(size_t) pos] = x;
         }
@@ -219,6 +220,8 @@ void ChopShopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         const double seg = juce::jmin (sliceLen, (st.stut > 1 ? stepLen / st.stut : stepLen) * (st.half ? 0.5 : 1.0));
         g *= (float) juce::jmin (1.0, t / fadeS) * (float) juce::jmax (0.0, juce::jmin (1.0, (seg - t) / fadeS));
         if (which == 2) g = 1.0f;
+        // anti-click: si cambia de donde sale el audio, se cruza en 3 ms
+        if (which != lastWhich || step != lastStep) { if (which != lastWhich) xf = 1.0f; lastWhich = which; lastStep = step; }
         float out[2];
         for (int c = 0; c < 2; ++c)
         {
@@ -231,10 +234,13 @@ void ChopShopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
                 const int i0 = (int) q; const float fr = (float) (q - i0);
                 ch = (buf[(size_t) i0] * (1 - fr) + buf[(size_t) i0 + 1] * fr) * g;
             }
+            if (xf > 0.0f) ch = ch * (1.0f - xf) + lastCh[c] * xf;
+            lastCh[c] = ch;
             float y = in[c] + (ch - in[c]) * mix;
             y = eqH[c].process (eqM[c].process (eqL[c].process (y)));
             out[c] = y;
         }
+        xf = juce::jmax (0.0f, xf - xfStep);
         // compresor
         const float lvl = gainToDb (juce::jmax (std::abs (out[0]), std::abs (out[1])) + 1e-9f);
         const float over = juce::jmax (0.0f, lvl - cThr);
@@ -244,12 +250,16 @@ void ChopShopProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         grMax = juce::jmax (grMax, compEnv);
         for (int c = 0; c < nch; ++c)
         {
-            const float y = power ? out[c] * cg * outG : buffer.getSample (c, s);
+            float y = power ? out[c] * cg * outG : buffer.getSample (c, s);
+            // limitador de seguridad: nunca pasa de -0.3 dBFS
+            if (power) { const float a = std::abs (y); if (a > 0.85f) y = std::copysign (0.85f + 0.116f * std::tanh ((a - 0.85f) / 0.116f), y); }
             buffer.setSample (c, s, y);
             outPk = juce::jmax (outPk, std::abs (y));
+            rmsAcc += y * y; ++rmsN;
         }
     }
-    vuDb.store (gainToDb (outPk + 1e-9f)); grDb.store (grMax);
+    juce::ignoreUnused (outPk);
+    vuDb.store (gainToDb (std::sqrt (rmsAcc / juce::jmax (1, rmsN)) + 1e-9f)); rmsAcc = 0; rmsN = 0; grDb.store (grMax);
 }
 
 juce::AudioProcessorEditor* ChopShopProcessor::createEditor()

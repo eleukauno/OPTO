@@ -204,7 +204,7 @@ public:
     void tick() override
     {
         applyTheme();
-        const float target = juce::jlimit (-20.0f, 3.0f, proc.vuDb.load() + 10.0f);
+        const float target = juce::jlimit (-20.0f, 3.0f, proc.vuDb.load() + 18.0f);   // 0 VU = -18 dBFS RMS
         vu += (target - vu) * 0.25f;
         tiles.repaint();
         repaint (vuArea.toNearestInt().expanded (4));
