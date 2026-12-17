@@ -42,14 +42,19 @@ public:
     std::atomic<int>   presetChanged { 0 };
 
     int currentPreset = 0;
+    float uiScale = 1.0f;      // tamano de la ventana (se guarda con el proyecto)
+    bool invertedSkin = false; // modo de color invertido (se guarda con el proyecto)
 
 private:
     void updateFilters();
 
-    juce::dsp::Oversampling<float> oversampling { 2, 1,
-        juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, true };
-
+    // oversampling seleccionable: OFF / 2x / 4x
+    juce::dsp::Oversampling<float> os2 { 2, 1, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, true };
+    juce::dsp::Oversampling<float> os4 { 2, 2, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, true };
+    int osIndex = -1, maxBlock = 0;
+    double baseRate = 44100.0;
     double osRate = 88200.0;
+    void selectOversampling (int index);
 
     // detector
     dsp111::Biquad scHpf[2], scEmph[2];
@@ -70,6 +75,11 @@ private:
     std::atomic<float>* pHpf;
     std::atomic<float>* pTube;
     std::atomic<float>* pMix;
+    std::atomic<float>* pMode;
+    std::atomic<float>* pAttack;
+    std::atomic<float>* pRelease;
+    std::atomic<float>* pSmooth;
+    std::atomic<float>* pOs;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OptoProcessor)
 };

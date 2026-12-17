@@ -2,18 +2,34 @@
 
 Compresor óptico estilo LA-2A para FL Studio, Ableton y cualquier DAW con VST3 o AU, con presets para cada pieza de batería y para voces de géneros mainstream.
 
+## Novedades v2.0
+
+- Interfaz nueva de hardware: panel blanco gastado, VU grande al centro, PEAK REDUCTION y GAIN a los costados.
+- **Modo de color invertido:** botón CLARO / INVERTIDO arriba a la derecha (panel negro con perillas blancas). Se guarda con el proyecto.
+- **Ventana escalable:** arrastrá la esquina de abajo a la derecha (60 % a 200 %).
+- Nuevos: **MODE** (PURE / CLASSIC / FAST), **ATTACK**, **RELEASE**, **SMOOTH** y **OVERSAMPLING** (OFF / 2x / 4x).
+- Los proyectos viejos abren igual: los controles nuevos arrancan en el sonido clásico.
+
+![](capturas/opto.png)
+![](capturas/opto_invertido.png)
+
 ## Controles
 
 | Control | Qué hace |
 |---|---|
 | **PEAK REDUCTION** | Cuánto comprime. Subilo hasta que la aguja marque lo que buscás. |
 | **GAIN** | Volumen de salida, para recuperar lo que bajó la compresión. |
-| **COMPRESS / LIMIT** | Compress = 3:1 suave. Limit = mucho más agresivo. |
-| **EMPHASIS** | Hace que el compresor reaccione más a los agudos: controla eses, platillos y voces chillonas. |
-| **VELOCIDAD** | 50 = clásico (ataque de 10 ms, release lento). Menos = más rápido (hats, snares, adlibs). Más = más lento y suave. |
-| **SC HPF** | El compresor deja de "escuchar" los graves: menos bombeo con kick/808 en buses y voces. |
-| **TUBO** | Color de válvula (armónicos pares). |
+| **COMP / LIMIT** | Comp = 3:1 suave. Limit = mucho más agresivo. |
+| **MODE** | PURE = limpio, sin válvula y más suave. CLASSIC = el opto de siempre. FAST = ataque y release rápidos, casi sin memoria (drums, adlibs). |
+| **ATTACK / RELEASE** | Multiplican los tiempos de la celda (x0.25 a x4). En el medio, x1.0. |
+| **SMOOTH** | Rodilla más abierta y detector más lento: compresión más pareja e invisible. |
+| **PRESENCE** | Hace que el compresor reaccione más a los agudos: controla eses, platillos y voces chillonas. |
 | **MIX** | Compresión paralela (New York). |
+| **TUBE** | Color de válvula (armónicos pares). |
+| **SC HPF** | El compresor deja de "escuchar" los graves: menos bombeo con kick/808 en buses y voces. |
+| **SPEED** | Velocidad general. 50 = clásico (ataque de 10 ms, release lento). |
+| **OVERSAMPLING** | OFF, 2x (como antes) o 4x. |
+| **VU** | Tocalo para pasar de reducción de ganancia (GR) a nivel de salida (OUT). |
 
 El release es de dos etapas, como una celda óptica real: cuanto más tiempo comprime, más lento suelta.
 

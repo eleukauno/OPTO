@@ -91,12 +91,21 @@ int main (int argc, char** argv)
         std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
         for (int i = 0; i < 20; ++i) { p.meterGR.store (7.5f); p.meterIn.store (0.5f); p.meterOut.store (0.7f);
                                        dynamic_cast<OptoEditor*> (ed.get())->timerCallback(); }
-        auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
-        juce::File f (argv[1]);
-        f.deleteFile();
-        juce::FileOutputStream os (f);
-        juce::PNGImageFormat().writeImageToStream (img, os);
-        std::printf ("UI guardada en %s\n", argv[1]);
+        for (int skin = 0; skin < 2; ++skin)
+        {
+            if (skin == 1)
+            {
+                p.invertedSkin = true;
+                ed.reset (p.createEditor());
+                for (int i = 0; i < 20; ++i) dynamic_cast<OptoEditor*> (ed.get())->timerCallback();
+            }
+            auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            juce::File f (skin == 0 ? juce::String (argv[1]) : juce::String (argv[1]).replace (".png", "_invertido.png"));
+            f.deleteFile();
+            juce::FileOutputStream os (f);
+            juce::PNGImageFormat().writeImageToStream (img, os);
+            std::printf ("UI guardada en %s\n", f.getFullPathName().toRawUTF8());
+        }
     }
 
     std::printf (ok ? "TODO OK\n" : "FALLO\n");
