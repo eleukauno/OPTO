@@ -12,6 +12,11 @@
 #include "../Plugins/HustleAudioToMidi/Processor.cpp"
 #undef createPluginFilter
 #endif
+#ifdef HUSTLE_LOUD
+#define createPluginFilter createPluginFilter_LDM
+#include "../Plugins/LoudMeter/Processor.cpp"
+#undef createPluginFilter
+#endif
 #ifdef HUSTLE_ABYSS
 #define createPluginFilter createPluginFilter_ABY
 #include "../Plugins/HustleAbyss/Processor.cpp"
@@ -282,10 +287,62 @@ static bool testAbyss()
 }
 #endif
 
+#ifdef HUSTLE_LOUD
+static bool testLoud()
+{
+    bool ok = true;
+    const double fs = 48000;
+    LoudMeterProcessor p; p.setPlayConfigDetails (2, 2, fs, 512); p.prepareToPlay (fs, 512);
+    p.setParam ("autoReset", 0);
+    auto run = [&] (std::function<float (int, int)> gen, double secs)
+    {
+        juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer mb; static long t = 0;
+        for (long n = 0; n < (long) (secs * fs); n += 512)
+        {
+            for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) b.setSample (c, i, gen (c, (int) (t + i)));
+            t += 512; p.processBlock (b, mb);
+        }
+    };
+    auto sine = [&] (double db, double f, double ph = 0) { const float a = juce::Decibels::decibelsToGain ((float) db); return [=] (int, int n) { return a * (float) std::sin (2 * juce::MathConstants<double>::pi * f * n / fs + ph); }; };
+    // EBU Tech 3341 caso 1: seno de 1 kHz a -23 dBFS en ambos canales = -23.0 LUFS
+    p.meter.reset(); run (sine (-23, 1000), 20);
+    std::printf ("LOUDMETER: seno 1 kHz -23 dBFS -> I %.2f LUFS  M %.2f  S %.2f\n", p.meter.integrated.load(), p.meter.momentary.load(), p.meter.shortTerm.load());
+    ok &= std::abs (p.meter.integrated.load() + 23.0f) < 0.1f;
+    // EBU Tech 3341 caso: -33 dBFS
+    p.meter.reset(); run (sine (-33, 1000), 20);
+    std::printf ("  seno 1 kHz -33 dBFS -> I %.2f LUFS\n", p.meter.integrated.load()); ok &= std::abs (p.meter.integrated.load() + 33.0f) < 0.1f;
+    // EBU Tech 3342 caso 1: 20 s a -20 y 20 s a -30 -> LRA 10 LU
+    p.meter.reset(); run (sine (-20, 1000), 20); run (sine (-30, 1000), 20);
+    std::printf ("  LRA (-20 / -30 dBFS, 20 s cada uno) -> %.2f LU (esperado 10)\n", p.meter.lra.load()); ok &= std::abs (p.meter.lra.load() - 10.0f) < 1.0f;
+    // compuerta: 20 s a -23 + 20 s de silencio -> sigue -23
+    p.meter.reset(); run (sine (-23, 1000), 20); run ([] (int, int) { return 0.0f; }, 20);
+    std::printf ("  con 20 s de silencio -> I %.2f LUFS (compuerta)\n", p.meter.integrated.load()); ok &= std::abs (p.meter.integrated.load() + 23.0f) < 0.15f;
+    // true peak: 12 kHz con fase de 45 grados a 0 dBFS (los samples marcan -3 dB)
+    p.meter.reset(); run (sine (0, 12000, juce::MathConstants<double>::pi / 4), 3);
+    std::printf ("  true peak 12 kHz desfasado: TP %.2f dBTP, sample peak %.2f dBFS\n", p.meter.tpMax.load(), p.meter.samplePeak.load());
+    ok &= p.meter.tpMax.load() > -0.6f && p.meter.samplePeak.load() < -2.5f;
+    // material tipo tema: ruido rosado modulado para las capturas
+    p.meter.reset();
+    juce::Random rnd (3); float b0 = 0, b1 = 0, b2 = 0;
+    run ([&] (int c, int n) { const float w = rnd.nextFloat() * 2 - 1; if (c == 0) { b0 = 0.99765f * b0 + w * 0.099f; b1 = 0.963f * b1 + w * 0.2965f; b2 = 0.57f * b2 + w * 1.0527f; }
+         const float env = 0.55f + 0.45f * (float) std::sin (n / fs * 0.9) * ((n / 24000) % 2 ? 1.0f : 0.7f);
+         return (b0 + b1 + b2 + w * 0.1848f) * 0.11f * env * (c ? 0.92f : 1.0f); }, 75);
+    std::printf ("  material de prueba: I %.1f  LRA %.1f  TP %.1f  correlacion %.2f\n", p.meter.integrated.load(), p.meter.lra.load(), p.meter.tpMax.load(), p.meter.correlation.load());
+    auto f = p.exportReport (nullptr); std::printf ("  reporte: %s\n", f.existsAsFile() ? "OK" : "FALLA"); ok &= f.existsAsFile();
+    shot (p, "loudmeter.png"); shot (p, "loudmeter_80.png", 0.8f);
+    return ok;
+}
+#endif
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI init;
-    bool ok = testHarmonizer();
+    bool ok = true;
+#ifdef HUSTLE_LOUD
+    ok &= testLoud();
+    if (getenv ("ONLY_LOUD")) { std::printf ("\n%s\n", ok ? "TODO OK" : "HAY FALLAS"); return ok ? 0 : 1; }
+#endif
+    ok &= testHarmonizer();
 #ifdef HUSTLE_A2M
     ok &= testA2M();
 #endif

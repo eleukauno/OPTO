@@ -36,7 +36,22 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 |---|---|
 | **HUSTLE ABYSS** *(instrumento)* | Sintetizador de dark trap de 3 capas (principal, atmósfera, sub). Cada capa puede ser analógica, de samples o híbrida. Trae 15 efectos reordenables, arpegiador, secuenciador de 16 pasos, 4 macros y **400 presets** |
 | **HUSTLE HARMONIZER** *(instrumento MIDI)* | Generador de progresiones de 2 a 8 acordes con teoría real: 10 estilos, 9 escalas, tensión, complejidad, emoción, voicings, inversiones y conducción de voces. Cada acorde se edita, se bloquea o se regenera; tiene piano roll y MIDI de verdad (salida, `.mid` y arrastre) |
+| **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.6.0 — ZF - LOUDMETER
+
+![ZF - LOUDMETER](capturas/loudmeter.png)
+
+Medidor de loudness tipo Youlean con más información. No toca el audio.
+- **Medición** según ITU-R BS.1770-4 / EBU R128: momentáneo (400 ms), short-term (3 s) e integrado con compuertas absoluta y relativa. También LRA (EBU Tech 3342), true peak con sobremuestreo ×4, sample peak, máximos, PLR y PSR.
+- **Verificado** con las señales de prueba EBU: seno de 1 kHz a −23 dBFS = −23.0 LUFS; −20/−30 dBFS = LRA de 10.0 LU; la compuerta ignora el silencio; el true peak detecta el pico entre samples que el sample peak no ve.
+- **Historia** de hasta 1 hora (short-term, momentáneo, integrado y marcas de pico sobre el techo) con zoom de 10 s a todo y lectura al pasar el mouse.
+- **Qué hace cada plataforma con tu tema:** Spotify, Apple Music, YouTube, Tidal, Amazon, Deezer, SoundCloud, Trap/Club, EBU R128, ATSC, Podcast y Netflix. Muestra cuánto te baja o sube cada una y si el pico se pasa. Hacé clic en una para usarla como objetivo. Son los valores publicados más usados; las plataformas los cambian cada tanto.
+- **Estéreo:** vectorscopio, correlación, correlación de los graves (< 150 Hz, para ver si el low end está en mono) y ancho. También mide solo el **Mid**, solo el **Side**, solo L o solo R.
+- **Distribución** del short-term con la franja del LRA marcada.
+- **Funciones:** medir siempre o solo con Play, reset automático al darle Play, pausa y unidades en LUFS o en LU respecto del objetivo. Tiene 5 colores.
+- **EXPORT** guarda un reporte `.txt` (valores, tabla de plataformas e historia segundo a segundo) y una captura `.png` en `Documentos/zerofive/LOUDMETER Reports`.
 
 ## Novedades v1.5.0 — línea HUSTLE
 
@@ -118,7 +133,7 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 
 **Por separado:** `https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZF-<Plugin>-Windows.zip` (por ejemplo `ZF-Satunique-Windows.zip`).
 
-**Línea HUSTLE:** `HUSTLE-Abyss-Windows.zip`, `HUSTLE-Harmonizer-Windows.zip`, `HUSTLE-AudioToMidi-Windows.zip` (trae el `.vst3` y la app standalone `.exe`) y `HUSTLE-Bundle-Windows.zip` con los tres.
+**Línea HUSTLE:** `HUSTLE-Abyss-Windows.zip`, `HUSTLE-Harmonizer-Windows.zip`, `HUSTLE-AudioToMidi-Windows.zip` (trae el `.vst3` y la app standalone `.exe`) y `HUSTLE-Bundle-Windows.zip` con los tres. Medidor: `ZF-LoudMeter-Windows.zip`.
 
 Por ahora solo se compila Windows.
 
