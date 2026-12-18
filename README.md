@@ -36,8 +36,24 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 |---|---|
 | **HUSTLE ABYSS** *(instrumento)* | Sintetizador de dark trap de 3 capas (principal, atmósfera, sub). Cada capa puede ser analógica, de samples o híbrida. Trae 15 efectos reordenables, arpegiador, secuenciador de 16 pasos, 4 macros y **400 presets** |
 | **HUSTLE HARMONIZER** *(instrumento MIDI)* | Generador de progresiones de 2 a 8 acordes con teoría real: 10 estilos, 9 escalas, tensión, complejidad, emoción, voicings, inversiones y conducción de voces. Cada acorde se edita, se bloquea o se regenera; tiene piano roll y MIDI de verdad (salida, `.mid` y arrastre) |
+| **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz con 47 procesadores (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.7.0 — ZF- VOCAL ENGINE
+
+![ZF- VOCAL ENGINE](capturas/vocal_engine.png)
+
+Rack de voz rojo y negro. Solo para voces.
+
+- **Rack modular de 12 ranuras**: agregar, quitar, duplicar, reemplazar, reordenar arrastrando, bypass por módulo, MIX y OUTPUT por módulo, controles avanzados y randomizar solo ese módulo. Cuando hay más módulos de los que entran, aparecen las flechas, la barra de posición y se desplaza con la rueda o el trackpad, sin achicar las tarjetas.
+- **47 procesadores con DSP propio**: 5 preamps, 5 EQ (paramétrico, pasivo vintage, quirúrgico, dinámico, filtros), 7 de dinámica (FET, óptico, VCA, bus, picos, nivelador, gate), 9 de color (saturación, válvula, cinta con wow y flutter, transformador, exciter, clippers, bitcrusher, lo-fi), 8 de voz (de-esser, enhancer, presencia, aire, formantes, afinación, doblador, armonizador), 9 de espacio (plate, hall, room, slap, cinta, ping pong, chorus, flanger, ancho) y 4 finales (limitador, control de picos, tono final, salida).
+- **72 presets de artistas** en 9 géneros (Trap, Boom Bap, Reggaetón, Drill, Plugg / PluggnB, Jerk, Hyperpop, Indie, Pop), cada uno con una cadena distinta. Están inspirados en rasgos sonoros públicos, no son las sesiones reales de cada artista.
+- **Nada clipea**: limitador de seguridad con anticipación que mide el pico real entre muestras. Probado con los 72 presets con la entrada 12 y 20 dB más caliente y la salida al máximo: la salida nunca pasó de -1.15 dBTP.
+- **Calibración de entrada**: la auto calibración lleva la voz al nivel de referencia de los presets sin aplastar la dinámica, y el panel ANÁLISIS mide loudness, picos, graves, barro, aspereza, eses, rango dinámico y mono/estéreo, con un botón CALIBRAR ENTRADA.
+- **Abajo**: PITCH (con tonalidad y escala), FORMANT, DELAY, REVERB, DOUBLER, WIDTH y DRY/WET.
+- **Master**: VU, medidores L/R con indicadores de pico, INPUT, OUTPUT, GAIN MATCH y POWER.
+- A/B, deshacer y rehacer, favoritos, recientes, buscador, presets de usuario, cadenas guardadas (`Documentos/zerofive/VOCAL ENGINE/Cadenas`), oversampling 2x / 4x para los módulos no lineales y ventana escalable.
 
 ## Novedades v1.6.0 — ZF - LOUDMETER
 
@@ -133,7 +149,7 @@ Medidor de loudness tipo Youlean con más información. No toca el audio.
 
 **Por separado:** `https://github.com/eleukauno/OPTO/raw/zerofive/descargas/ZF-<Plugin>-Windows.zip` (por ejemplo `ZF-Satunique-Windows.zip`).
 
-**Línea HUSTLE:** `HUSTLE-Abyss-Windows.zip`, `HUSTLE-Harmonizer-Windows.zip`, `HUSTLE-AudioToMidi-Windows.zip` (trae el `.vst3` y la app standalone `.exe`) y `HUSTLE-Bundle-Windows.zip` con los tres. Medidor: `ZF-LoudMeter-Windows.zip`.
+**Línea HUSTLE:** `HUSTLE-Abyss-Windows.zip`, `HUSTLE-Harmonizer-Windows.zip`, `HUSTLE-AudioToMidi-Windows.zip` (trae el `.vst3` y la app standalone `.exe`) y `HUSTLE-Bundle-Windows.zip` con los tres. Medidor: `ZF-LoudMeter-Windows.zip`. Rack de voz: `ZF-VocalEngine-Windows.zip`.
 
 Por ahora solo se compila Windows.
 

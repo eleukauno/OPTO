@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.6.0)
+project(ZEROFIVE VERSION 1.7.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -169,6 +169,7 @@ zf_add_hustle(HustleHarmonizer  Plugins/HustleHarmonizer  "HUSTLE HARMONIZER"   
 zf_add_hustle(HustleAudioToMidi Plugins/HustleAudioToMidi "HUSTLE AUDIO TO MIDI"   Ha2m fx FALSE TRUE)
 zf_add_hustle(HustleAbyss       Plugins/HustleAbyss       "HUSTLE ABYSS"           Haby synth FALSE FALSE)
 zf_add_hustle(LoudMeter         Plugins/LoudMeter         "ZF - LOUDMETER"         Ldm1 fx FALSE FALSE)
+zf_add_hustle(VocalEngine       Plugins/VocalEngine       "ZF- VOCAL ENGINE"       Vce1 fx FALSE FALSE)
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
 if(ZF_BUILD_TESTS)
@@ -185,4 +186,10 @@ if(ZF_BUILD_TESTS)
     target_compile_definitions(HustleTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
         JucePlugin_Name="HustleTest" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1 HUSTLE_A2M=1 HUSTLE_ABYSS=1 HUSTLE_LOUD=1)
     target_link_libraries(HustleTest PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
+    juce_add_console_app(VETest PRODUCT_NAME "VETest")
+    target_sources(VETest PRIVATE tests/ve_test.cpp)
+    target_include_directories(VETest PRIVATE Common)
+    target_compile_definitions(VETest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        JucePlugin_Name="VETest" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1)
+    target_link_libraries(VETest PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
 endif()

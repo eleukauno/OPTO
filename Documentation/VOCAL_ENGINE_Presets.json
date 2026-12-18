@@ -1,0 +1,1000 @@
+[
+ {
+  "genre": "TRAP",
+  "name": "Future - Dark Atmos",
+  "voice": "Oscura, nasal, con autotune marcado",
+  "chain": [
+   "ANALOG PREAMP",
+   "4-BAND PARAMETRIC EQ",
+   "OPTO COMPRESSOR",
+   "TAPE SATURATION",
+   "DE-ESSER",
+   "SLAP DELAY",
+   "VOCAL LEVELER"
+  ],
+  "description": "Voz oscura y envuelta: compresion optica lenta, cinta, eses controladas y un slap corto que la deja flotando."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Travis Scott - Psychedelic",
+  "voice": "Psicodelica, saturada y ancha",
+  "chain": [
+   "ANALOG PREAMP",
+   "TUBE SATURATION",
+   "4-BAND PARAMETRIC EQ",
+   "FET COMPRESSOR",
+   "FORMANT SHIFTER",
+   "ANALOG TAPE DELAY",
+   "VINTAGE PLATE REVERB",
+   "VOCAL DOUBLER"
+  ],
+  "description": "Valvula, compresion FET, formante apenas abajo, delay de cinta y plate grande con doblado estereo."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Playboi Carti - Opium",
+  "voice": "Aguda, rota y distorsionada",
+  "chain": [
+   "ANALOG PREAMP",
+   "FAST PEAK COMPRESSOR",
+   "HARD CLIPPER",
+   "4-BAND PARAMETRIC EQ",
+   "BIT CRUSHER",
+   "AIR GENERATOR",
+   "PING PONG DELAY"
+  ],
+  "description": "Preamp brillante, clipper duro, bitcrusher sutil, mucho aire y un ping pong corto. La voz al frente y sucia."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Don Toliver - Melodic",
+  "voice": "Melodica, suave y espaciosa",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "DYNAMIC EQ",
+   "VOCAL LEVELER",
+   "VCA COMPRESSOR",
+   "VOCAL ENHANCER",
+   "CHORUS",
+   "HALL REVERB"
+  ],
+  "description": "Consola calida, EQ dinamico en las durezas, nivelador, chorus leve y hall largo para las melodias."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Young Thug - Experimental",
+  "voice": "Elastica, nasal y cambiante",
+  "chain": [
+   "ANALOG PREAMP",
+   "FORMANT SHIFTER",
+   "ANALOG SATURATION",
+   "VCA COMPRESSOR",
+   "HARMONIZER",
+   "FLANGER",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Formante arriba, armonizador sutil, saturacion FET y flanger lento: una voz que se estira."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Lil Baby - Atlanta",
+  "voice": "Directa, seca y al frente",
+  "chain": [
+   "CLEAN PREAMP",
+   "4-BAND PARAMETRIC EQ",
+   "VCA COMPRESSOR",
+   "VOCAL PRESENCE",
+   "DE-ESSER",
+   "ROOM REVERB",
+   "PEAK CONTROLLER"
+  ],
+  "description": "Cadena seca de Atlanta: compresion fuerte, presencia, de-esser y apenas una sala chica."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Gunna - Wunna",
+  "voice": "Relajada, suave y brillante",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "VINTAGE BUS COMPRESSOR",
+   "AIR GENERATOR",
+   "DE-ESSER",
+   "ANALOG TAPE DELAY"
+  ],
+  "description": "Opto suave seguido de bus comp, aire generoso y delay de cinta al cuarto con pitch lento."
+ },
+ {
+  "genre": "TRAP",
+  "name": "21 Savage - Monotone",
+  "voice": "Grave, monotona y seca",
+  "chain": [
+   "TRANSFORMER COLOR",
+   "4-BAND PARAMETRIC EQ",
+   "FET COMPRESSOR",
+   "DE-ESSER",
+   "VOCAL LEVELER",
+   "ROOM REVERB"
+  ],
+  "description": "Hierro en los graves, compresion FET lenta, nada de brillo extra y un room chico casi imperceptible."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Lil Uzi Vert - Eternal",
+  "voice": "Aguda, energica y brillante",
+  "chain": [
+   "ANALOG PREAMP",
+   "HIGH-PASS / LOW-PASS",
+   "VCA COMPRESSOR",
+   "EXCITER",
+   "SOFT CLIPPER",
+   "PING PONG DELAY",
+   "STEREO WIDTH"
+  ],
+  "description": "Preamp brillante, exciter, clipper suave y ping pong rapido: todo hacia arriba y hacia los costados."
+ },
+ {
+  "genre": "TRAP",
+  "name": "Kodak Black - Florida",
+  "voice": "Ronca, cruda y con aire de calle",
+  "chain": [
+   "GATE / EXPANDER",
+   "VINTAGE CONSOLE PREAMP",
+   "TUBE SATURATION",
+   "FAST PEAK COMPRESSOR",
+   "SURGICAL EQ",
+   "SLAP DELAY"
+  ],
+  "description": "Cadena cruda: gate, preamp de consola, tubo, compresion de picos y un slap."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "J. Cole - Storyteller",
+  "voice": "Calida, clara y natural",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "OPTO COMPRESSOR",
+   "VINTAGE EQ",
+   "DE-ESSER",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Consola britanica, opto, vintage EQ con graves y aire suaves, plate corto. Natural y adelante."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "Kendrick Lamar - Versatile",
+  "voice": "Precisa, dinamica y con caracter",
+  "chain": [
+   "ANALOG PREAMP",
+   "SURGICAL EQ",
+   "FET COMPRESSOR",
+   "OPTO COMPRESSOR",
+   "VOCAL PRESENCE",
+   "PING PONG DELAY"
+  ],
+  "description": "Compresion en serie (FET y opto), EQ quirurgico, presencia y delay ping pong corto para las dobles."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "Westside Gunn - Grimy Rap",
+  "voice": "Sucia, nasal y con mucho medio",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "4-BAND PARAMETRIC EQ",
+   "FET COMPRESSOR",
+   "ANALOG SATURATION",
+   "TAPE SATURATION",
+   "ROOM REVERB"
+  ],
+  "description": "Preamp vintage, EQ al medio, FET, saturacion analogica, color de cinta y una sala corta."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "Freddie Gibbs - Gangsta Grit",
+  "voice": "Grave, firme y articulada",
+  "chain": [
+   "TUBE PREAMP",
+   "VINTAGE BUS COMPRESSOR",
+   "TRANSFORMER SATURATION",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
+   "SLAP DELAY"
+  ],
+  "description": "Valvula, bus comp, transformador en los graves y slap delay de los 90."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "MF DOOM - Villain Tape",
+  "voice": "Opaca, lo-fi y de cinta",
+  "chain": [
+   "ANALOG PREAMP",
+   "LO-FI PROCESSOR",
+   "VINTAGE BUS COMPRESSOR",
+   "TAPE SATURATION",
+   "HIGH-PASS / LOW-PASS",
+   "ROOM REVERB"
+  ],
+  "description": "Lo-fi de radio, cinta lenta, compresion de bus y un pasa bajos que oscurece todo."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "Nas - Illmatic",
+  "voice": "Clara, seca y clasica",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "VCA COMPRESSOR",
+   "VINTAGE EQ",
+   "DE-ESSER",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Cadena clasica de los 90: consola, compresion VCA rapida, EQ vintage y plate apenas audible."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "Joey Bada$$ - Golden Era",
+  "voice": "Calida, rimada y con punch",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "EXCITER",
+   "DE-ESSER",
+   "ANALOG TAPE DELAY"
+  ],
+  "description": "Tubo, opto, exciter suave y delay de cinta a la corchea."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "Tyler, The Creator - Eccentric",
+  "voice": "Grave, expresiva y teatral",
+  "chain": [
+   "ANALOG PREAMP",
+   "FORMANT SHIFTER",
+   "VCA COMPRESSOR",
+   "ANALOG SATURATION",
+   "CHORUS",
+   "ROOM REVERB"
+  ],
+  "description": "Formante grave, saturacion de cinta, chorus y room ancho. Mucho caracter."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "A$AP Rocky - Harlem Haze",
+  "voice": "Fluida, brumosa y estilizada",
+  "chain": [
+   "ANALOG PREAMP",
+   "VOCAL LEVELER",
+   "VCA COMPRESSOR",
+   "VOCAL PRESENCE",
+   "FLANGER",
+   "HALL REVERB"
+  ],
+  "description": "Preamp suave, nivelador, presencia, flanger lento y hall: estilo nublado."
+ },
+ {
+  "genre": "BOOM BAP",
+  "name": "Earl Sweatshirt - Lo-Fi Drift",
+  "voice": "Baja, densa y apagada",
+  "chain": [
+   "TRANSFORMER COLOR",
+   "DYNAMIC EQ",
+   "LO-FI PROCESSOR",
+   "VOCAL LEVELER",
+   "HIGH-PASS / LOW-PASS",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Muy oscura: transformador, EQ dinamico, lo-fi de cassette y un leveler lento."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Bad Bunny - Conejo",
+  "voice": "Grave, nasal y con autotune presente",
+  "chain": [
+   "ANALOG PREAMP",
+   "PITCH CORRECTION",
+   "VCA COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "TAPE SATURATION",
+   "DE-ESSER",
+   "PING PONG DELAY",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Autotune rapido, compresion VCA, saturacion de cinta, delay ping pong y plate: el sonido urbano latino."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Feid - Ferxxo Verde",
+  "voice": "Suave, cercana y melodica",
+  "chain": [
+   "CLEAN PREAMP",
+   "OPTO COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "AIR GENERATOR",
+   "VOCAL DOUBLER",
+   "HALL REVERB"
+  ],
+  "description": "Opto suave, aire, doblador y hall con pitch moderado."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Rauw Alejandro - R&B Latino",
+  "voice": "Aguda, limpia y con brillo",
+  "chain": [
+   "ANALOG PREAMP",
+   "DYNAMIC EQ",
+   "VINTAGE BUS COMPRESSOR",
+   "EXCITER",
+   "DE-ESSER",
+   "CHORUS",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Cadena pop latina: preamp claro, EQ dinamico, bus comp, exciter, chorus y plate."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "J Balvin - Colores",
+  "voice": "Limpia, alegre y redonda",
+  "chain": [
+   "CLEAN PREAMP",
+   "VOCAL LEVELER",
+   "VCA COMPRESSOR",
+   "VOCAL PRESENCE",
+   "DE-ESSER",
+   "SLAP DELAY",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Transparente y redonda: preamp limpio, leveler, compresion suave, presencia y slap."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Myke Towers - Young Kingz",
+  "voice": "Rapeada, grave y firme",
+  "chain": [
+   "TUBE PREAMP",
+   "FET COMPRESSOR",
+   "SURGICAL EQ",
+   "DE-ESSER",
+   "ANALOG TAPE DELAY"
+  ],
+  "description": "Rap latino: tubo, FET, EQ quirurgico, de-esser y delay de cinta suave."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Mora - Paraiso",
+  "voice": "Atmosferica, suave y aerea",
+  "chain": [
+   "ANALOG PREAMP",
+   "OPTO COMPRESSOR",
+   "AIR GENERATOR",
+   "FORMANT SHIFTER",
+   "HALL REVERB",
+   "VOCAL DOUBLER"
+  ],
+  "description": "Mucho espacio: opto, aire, formante sutil, hall largo y doblado amplio."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Anuel AA - Real Hasta",
+  "voice": "Grave, cavernosa y con autotune duro",
+  "chain": [
+   "TRANSFORMER COLOR",
+   "PITCH CORRECTION",
+   "FORMANT SHIFTER",
+   "VCA COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "HALL REVERB"
+  ],
+  "description": "Autotune rapido, formante abajo, hierro en los graves, compresion fuerte y hall oscuro."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Dei V - Trap Latino",
+  "voice": "Seca, directa y brillante",
+  "chain": [
+   "ANALOG PREAMP",
+   "FAST PEAK COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "SOFT CLIPPER",
+   "AIR GENERATOR",
+   "PING PONG DELAY"
+  ],
+  "description": "Trap latino moderno: preamp brillante, peak comp, clipper suave, aire y ping pong."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Quevedo - Columbia",
+  "voice": "Grave, calida y relajada",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "OPTO COMPRESSOR",
+   "VINTAGE EQ",
+   "TRANSFORMER SATURATION",
+   "DE-ESSER",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Grave y redonda: consola, opto lento, vintage EQ de graves y plate con delay a la negra."
+ },
+ {
+  "genre": "REGGAETON",
+  "name": "Duki - Rockstar",
+  "voice": "Rapida, aguda y con energia",
+  "chain": [
+   "ANALOG PREAMP",
+   "FET COMPRESSOR",
+   "ANALOG SATURATION",
+   "EXCITER",
+   "DE-ESSER",
+   "PING PONG DELAY",
+   "ROOM REVERB"
+  ],
+  "description": "Trap argentino: preamp C, FET, saturacion, exciter y ping pong rapido con autotune marcado."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Central Cee - London Flow",
+  "voice": "Rapida, clara y seca",
+  "chain": [
+   "CLEAN PREAMP",
+   "VCA COMPRESSOR",
+   "VOCAL PRESENCE",
+   "DE-ESSER",
+   "ROOM REVERB"
+  ],
+  "description": "Drill de Londres: preamp limpio, compresion VCA rapida, presencia y sala corta."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Pop Smoke - Woo",
+  "voice": "Muy grave, ronca y potente",
+  "chain": [
+   "TRANSFORMER COLOR",
+   "FORMANT SHIFTER",
+   "FET COMPRESSOR",
+   "TRANSFORMER SATURATION",
+   "4-BAND PARAMETRIC EQ",
+   "HALL REVERB"
+  ],
+  "description": "Formante grave, hierro, FET pesado, saturacion y hall oscuro: la voz de barritono que llena todo."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Sheff G - Brooklyn",
+  "voice": "Seca, marcada y agresiva",
+  "chain": [
+   "GATE / EXPANDER",
+   "VINTAGE CONSOLE PREAMP",
+   "FAST PEAK COMPRESSOR",
+   "ANALOG SATURATION",
+   "DE-ESSER",
+   "SLAP DELAY"
+  ],
+  "description": "Gate, preamp americano, peak comp y saturacion FET con slap."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Headie One - UK Smooth",
+  "voice": "Suave, grave y cercana",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "DYNAMIC EQ",
+   "DE-ESSER",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Tubo, opto, EQ dinamico y plate oscuro: drill melodico."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Fivio Foreign - Bronx Energy",
+  "voice": "Gritada, cruda y energica",
+  "chain": [
+   "ANALOG PREAMP",
+   "FAST PEAK COMPRESSOR",
+   "HARD CLIPPER",
+   "VOCAL PRESENCE",
+   "DE-ESSER",
+   "ROOM REVERB"
+  ],
+  "description": "Para gritos: peak comp, clipper duro, presencia y room. Aguanta mucho nivel sin romper la salida."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Digga D - West London",
+  "voice": "Seca, compacta y oscura",
+  "chain": [
+   "CLEAN PREAMP",
+   "VOCAL LEVELER",
+   "VINTAGE BUS COMPRESSOR",
+   "SURGICAL EQ",
+   "ANALOG TAPE DELAY"
+  ],
+  "description": "Compacta: leveler, bus comp, EQ quirurgico y tape delay a la corchea."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Dave - Poetic",
+  "voice": "Clara, intima y dinamica",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "OPTO COMPRESSOR",
+   "VINTAGE EQ",
+   "VINTAGE PLATE REVERB",
+   "VOCAL LEVELER"
+  ],
+  "description": "Natural e intima: consola britanica, opto suave, vintage EQ y plate largo con poca mezcla."
+ },
+ {
+  "genre": "DRILL",
+  "name": "Unknown T - Grave Bounce",
+  "voice": "Grave, ritmica y con presencia",
+  "chain": [
+   "TRANSFORMER SATURATION",
+   "FET COMPRESSOR",
+   "VOCAL PRESENCE",
+   "DE-ESSER",
+   "SLAP DELAY"
+  ],
+  "description": "Graves con hierro, FET rapido, presencia y slap corto."
+ },
+ {
+  "genre": "PLUGG / PLUGGNB",
+  "name": "Summrs - Dreamy Plugg",
+  "voice": "Aguda, suave y envuelta",
+  "chain": [
+   "ANALOG PREAMP",
+   "VCA COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "CHORUS",
+   "HALL REVERB",
+   "VOCAL DOUBLER"
+  ],
+  "description": "Pluggnb soñador: autotune rapido, chorus, hall grande y doblado."
+ },
+ {
+  "genre": "PLUGG / PLUGGNB",
+  "name": "Autumn! - Glow",
+  "voice": "Brillante, pegadiza y aerea",
+  "chain": [
+   "CLEAN PREAMP",
+   "OPTO COMPRESSOR",
+   "EXCITER",
+   "AIR GENERATOR",
+   "PING PONG DELAY",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Brillo fuerte: exciter, aire, ping pong y plate con autotune al maximo."
+ },
+ {
+  "genre": "PLUGG / PLUGGNB",
+  "name": "SoFaygo - Bounce",
+  "voice": "Melodica, liviana y rebotada",
+  "chain": [
+   "ANALOG PREAMP",
+   "VOCAL LEVELER",
+   "TAPE SATURATION",
+   "ANALOG TAPE DELAY",
+   "STEREO WIDTH"
+  ],
+  "description": "Liviana: preamp C, leveler, saturacion de cinta, delay de cinta y width."
+ },
+ {
+  "genre": "PLUGG / PLUGGNB",
+  "name": "KanKan - Plugg Rage",
+  "voice": "Distorsionada, oscura y repetitiva",
+  "chain": [
+   "TUBE PREAMP",
+   "BIT CRUSHER",
+   "HIGH-PASS / LOW-PASS",
+   "FAST PEAK COMPRESSOR",
+   "ANALOG TAPE DELAY"
+  ],
+  "description": "Saturacion de valvula fuerte, bitcrusher, filtros y delay de cinta oscuro."
+ },
+ {
+  "genre": "PLUGG / PLUGGNB",
+  "name": "Izaya Tiji - Pluggnb Silk",
+  "voice": "Suave, sedosa y cercana",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "VOCAL ENHANCER",
+   "HARMONIZER",
+   "HALL REVERB"
+  ],
+  "description": "Pluggnb de terciopelo: opto, enhancer, armonizador sutil y hall."
+ },
+ {
+  "genre": "JERK",
+  "name": "Xaviersobased - Based Jerk",
+  "voice": "Aguda, saturada y rapida",
+  "chain": [
+   "ANALOG PREAMP",
+   "FORMANT SHIFTER",
+   "SOFT CLIPPER",
+   "BIT CRUSHER",
+   "SLAP DELAY"
+  ],
+  "description": "Jerk: formante arriba, clipper suave fuerte, bitcrusher y slap."
+ },
+ {
+  "genre": "JERK",
+  "name": "Osamason - Blown Out",
+  "voice": "Rota, saturada y al limite",
+  "chain": [
+   "ANALOG PREAMP",
+   "FET COMPRESSOR",
+   "HARD CLIPPER",
+   "LO-FI PROCESSOR",
+   "VOCAL LIMITER"
+  ],
+  "description": "Saturacion extrema controlada: FET en ALL, clipper duro, lo-fi y limitador de voz."
+ },
+ {
+  "genre": "JERK",
+  "name": "Nettspend - Ethereal Jerk",
+  "voice": "Aerea, fina y lejana",
+  "chain": [
+   "CLEAN PREAMP",
+   "HIGH-PASS / LOW-PASS",
+   "FORMANT SHIFTER",
+   "VCA COMPRESSOR",
+   "CHORUS",
+   "HALL REVERB",
+   "STEREO WIDTH"
+  ],
+  "description": "Fina y lejana: filtros, formante arriba, chorus, hall grande y ancho extra."
+ },
+ {
+  "genre": "HYPERPOP",
+  "name": "Bladee - Drain Gang",
+  "voice": "Fragil, aguda y con autotune extremo",
+  "chain": [
+   "CLEAN PREAMP",
+   "PITCH CORRECTION",
+   "FORMANT SHIFTER",
+   "OPTO COMPRESSOR",
+   "CHORUS",
+   "HALL REVERB"
+  ],
+  "description": "Autotune instantaneo, formante arriba, chorus y hall enorme."
+ },
+ {
+  "genre": "HYPERPOP",
+  "name": "Ecco2k - Angelic",
+  "voice": "Angelical, suave y muy aerea",
+  "chain": [
+   "TUBE PREAMP",
+   "VCA COMPRESSOR",
+   "AIR GENERATOR",
+   "HARMONIZER",
+   "VINTAGE PLATE REVERB",
+   "VOCAL DOUBLER"
+  ],
+  "description": "Muy aerea: tubo, aire, armonias, plate largo y doblado de cuatro voces."
+ },
+ {
+  "genre": "HYPERPOP",
+  "name": "Charli XCX - Brat",
+  "voice": "Pop, brillante y comprimida",
+  "chain": [
+   "ANALOG PREAMP",
+   "VINTAGE BUS COMPRESSOR",
+   "SOFT CLIPPER",
+   "EXCITER",
+   "DE-ESSER",
+   "PING PONG DELAY"
+  ],
+  "description": "Pop agresivo: preamp brillante, bus comp, clipper suave, exciter y ping pong."
+ },
+ {
+  "genre": "HYPERPOP",
+  "name": "100 gecs - Overload",
+  "voice": "Caotica, aguda y destrozada",
+  "chain": [
+   "ANALOG PREAMP",
+   "FORMANT SHIFTER",
+   "BIT CRUSHER",
+   "HARD CLIPPER",
+   "FLANGER",
+   "VOCAL LIMITER"
+  ],
+  "description": "Formante muy arriba, bitcrusher, clipper duro, flanger y limitador: maximo caos sin clipear la salida."
+ },
+ {
+  "genre": "HYPERPOP",
+  "name": "glaive - Digicore",
+  "voice": "Emocional, aguda y procesada",
+  "chain": [
+   "ANALOG PREAMP",
+   "PITCH CORRECTION",
+   "ANALOG SATURATION",
+   "AIR GENERATOR",
+   "PING PONG DELAY",
+   "STEREO WIDTH"
+  ],
+  "description": "Digicore: autotune duro, saturacion de cinta, aire, ping pong y width."
+ },
+ {
+  "genre": "HYPERPOP",
+  "name": "ericdoa - Glitch Pop",
+  "voice": "Brillante, emotiva y moderna",
+  "chain": [
+   "CLEAN PREAMP",
+   "FAST PEAK COMPRESSOR",
+   "DYNAMIC EQ",
+   "EXCITER",
+   "CHORUS",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Pop digital: compresion de picos, EQ dinamico, exciter, chorus y plate."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Steve Lacy - Bedroom Funk",
+  "voice": "Suave, cercana y vintage",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "LO-FI PROCESSOR",
+   "CHORUS",
+   "ROOM REVERB"
+  ],
+  "description": "Grabacion de cuarto: tubo, opto, lo-fi de cassette suave, chorus y room."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Mac DeMarco - Wobbly Tape",
+  "voice": "Relajada, chueca y de cinta",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "VINTAGE BUS COMPRESSOR",
+   "TAPE SATURATION",
+   "CHORUS",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Cinta con mucho wow, chorus ancho, bus comp y plate."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Tame Impala - Psych Phaser",
+  "voice": "Lejana, psicodelica y doblada",
+  "chain": [
+   "ANALOG PREAMP",
+   "VCA COMPRESSOR",
+   "FLANGER",
+   "ANALOG TAPE DELAY",
+   "HALL REVERB",
+   "VOCAL DOUBLER"
+  ],
+  "description": "Psicodelia: compresion fuerte, flanger, delay de cinta y hall con doble voz."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Dominic Fike - Sunny Punk",
+  "voice": "Clara, ligera y espontanea",
+  "chain": [
+   "ANALOG PREAMP",
+   "FET COMPRESSOR",
+   "VOCAL PRESENCE",
+   "SLAP DELAY",
+   "ROOM REVERB"
+  ],
+  "description": "Liviana: preamp A, FET suave, presencia, slap y room."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Frank Ocean - Blonde",
+  "voice": "Intima, calida y con formantes jugados",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "OPTO COMPRESSOR",
+   "FORMANT SHIFTER",
+   "VINTAGE EQ",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Muy intima: consola, opto, formante, vintage EQ y plate largo."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Joji - Melancholy",
+  "voice": "Triste, oscura y espaciosa",
+  "chain": [
+   "TRANSFORMER COLOR",
+   "OPTO COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "LO-FI PROCESSOR",
+   "ANALOG TAPE DELAY",
+   "HALL REVERB"
+  ],
+  "description": "Oscura y lenta: transformador, opto, lo-fi suave, delay y hall enorme."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Clairo - Soft Bedroom",
+  "voice": "Suave, susurrada y cercana",
+  "chain": [
+   "CLEAN PREAMP",
+   "VOCAL LEVELER",
+   "VCA COMPRESSOR",
+   "VOCAL ENHANCER",
+   "ROOM REVERB"
+  ],
+  "description": "Susurrada: leveler, compresion suave, enhancer y room chico."
+ },
+ {
+  "genre": "INDIE",
+  "name": "The 1975 - Glossy Indie",
+  "voice": "Brillante, pop y comprimida",
+  "chain": [
+   "ANALOG PREAMP",
+   "VINTAGE BUS COMPRESSOR",
+   "EXCITER",
+   "CHORUS",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Indie pop brillante: bus comp, exciter, chorus y plate con delay."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Rex Orange County - Sweet Warm",
+  "voice": "Calida, dulce y natural",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "VINTAGE EQ",
+   "ROOM REVERB",
+   "DE-ESSER"
+  ],
+  "description": "Calidez: tubo, opto rapido, vintage EQ con aire y room."
+ },
+ {
+  "genre": "INDIE",
+  "name": "Omar Apollo - Velvet",
+  "voice": "Sedosa, aguda y sensual",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "VCA COMPRESSOR",
+   "AIR GENERATOR",
+   "HARMONIZER",
+   "HALL REVERB"
+  ],
+  "description": "Sedosa: consola, VCA suave, aire, armonias suaves y hall."
+ },
+ {
+  "genre": "POP",
+  "name": "The Weeknd - After Hours",
+  "voice": "Brillante, falsete y espaciosa",
+  "chain": [
+   "ANALOG PREAMP",
+   "FAST PEAK COMPRESSOR",
+   "OPTO COMPRESSOR",
+   "EXCITER",
+   "DE-ESSER",
+   "ANALOG TAPE DELAY",
+   "HALL REVERB"
+  ],
+  "description": "Pop de los 80: preamp claro, compresion en serie, exciter, delay al cuarto y hall grande."
+ },
+ {
+  "genre": "POP",
+  "name": "Justin Bieber - Clean Pop",
+  "voice": "Limpia, pareja y brillante",
+  "chain": [
+   "CLEAN PREAMP",
+   "DYNAMIC EQ",
+   "VOCAL LEVELER",
+   "VCA COMPRESSOR",
+   "AIR GENERATOR",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Pop moderno: EQ dinamico, leveler, VCA, aire y plate."
+ },
+ {
+  "genre": "POP",
+  "name": "Ariana Grande - Airy Stack",
+  "voice": "Aguda, aerea y apilada",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "AIR GENERATOR",
+   "DE-ESSER",
+   "VOCAL DOUBLER",
+   "HALL REVERB"
+  ],
+  "description": "Muy aerea: tubo, opto, aire fuerte, doblado de cuatro voces y hall."
+ },
+ {
+  "genre": "POP",
+  "name": "Billie Eilish - Whisper",
+  "voice": "Susurrada, intima y cercana",
+  "chain": [
+   "CLEAN PREAMP",
+   "OPTO COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
+   "ROOM REVERB"
+  ],
+  "description": "Susurro al frente: preamp limpio con ganancia, opto lento, EQ dinamico, room chico y graves con cuerpo."
+ },
+ {
+  "genre": "POP",
+  "name": "Sabrina Carpenter - Espresso",
+  "voice": "Dulce, brillante y juguetona",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "VINTAGE BUS COMPRESSOR",
+   "EXCITER",
+   "DE-ESSER",
+   "CHORUS",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Pop dulce: consola moderna, bus comp, exciter, chorus suave y plate."
+ },
+ {
+  "genre": "POP",
+  "name": "Dua Lipa - Disco Pop",
+  "voice": "Grave para el pop, firme y bailable",
+  "chain": [
+   "ANALOG PREAMP",
+   "FET COMPRESSOR",
+   "VOCAL PRESENCE",
+   "DE-ESSER",
+   "PING PONG DELAY",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Disco pop: preamp N, FET, presencia, ping pong a la corchea con punto y plate."
+ },
+ {
+  "genre": "POP",
+  "name": "Bruno Mars - Retro Soul",
+  "voice": "Potente, retro y con brillo",
+  "chain": [
+   "TUBE PREAMP",
+   "FET COMPRESSOR",
+   "VINTAGE EQ",
+   "TAPE SATURATION",
+   "SLAP DELAY",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Soul retro: tubo, FET, vintage EQ, cinta y slap con plate."
+ },
+ {
+  "genre": "POP",
+  "name": "Harry Styles - Vintage Rock",
+  "voice": "Calida, rockera y vintage",
+  "chain": [
+   "VINTAGE CONSOLE PREAMP",
+   "OPTO COMPRESSOR",
+   "TUBE SATURATION",
+   "CHORUS",
+   "ROOM REVERB"
+  ],
+  "description": "Rock pop vintage: consola, opto, saturacion de valvula, chorus y room grande."
+ },
+ {
+  "genre": "POP",
+  "name": "Post Malone - Rockstar Croon",
+  "voice": "Ronca, melodica y con autotune",
+  "chain": [
+   "TRANSFORMER COLOR",
+   "VCA COMPRESSOR",
+   "TAPE SATURATION",
+   "DE-ESSER",
+   "ANALOG TAPE DELAY",
+   "HALL REVERB"
+  ],
+  "description": "Ronca y melodica: transformador, VCA, saturacion de cinta, delay de cinta y hall."
+ },
+ {
+  "genre": "POP",
+  "name": "SZA - Neo Soul",
+  "voice": "Suave, flexible y con aire",
+  "chain": [
+   "TUBE PREAMP",
+   "OPTO COMPRESSOR",
+   "VOCAL ENHANCER",
+   "HARMONIZER",
+   "VINTAGE PLATE REVERB"
+  ],
+  "description": "Neo soul: tubo, opto, enhancer, armonias graves y plate largo."
+ }
+]
