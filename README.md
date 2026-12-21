@@ -36,9 +36,17 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 |---|---|
 | **HUSTLE ABYSS** *(instrumento)* | Sintetizador de dark trap de 3 capas (principal, atmósfera, sub). Cada capa puede ser analógica, de samples o híbrida. Trae 15 efectos reordenables, arpegiador, secuenciador de 16 pasos, 4 macros y **400 presets** |
 | **HUSTLE HARMONIZER** *(instrumento MIDI)* | Generador de progresiones de 2 a 8 acordes con teoría real: 10 estilos, 9 escalas, tensión, complejidad, emoción, voicings, inversiones y conducción de voces. Cada acorde se edita, se bloquea o se regenera; tiene piano roll y MIDI de verdad (salida, `.mid` y arrastre) |
-| **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz V2 con 55 procesadores (incluye multibanda, compresión paralela y generador de armónicos) (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
+| **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz V3 con asistente que escucha tu voz y arma un preset a medida, chat de ajustes, 55 procesadores (incluye multibanda, compresión paralela y generador de armónicos) (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.9.0 — ZF- VOCAL ENGINE V3
+
+- **Los 72 presets rehechos en limpio**: cada cadena sigue el orden de una voz de mix comercial (preamp → EQ sustractiva → compresión en 2 etapas → color sutil → EQ / aire → de-esser → espacio → limitador) y ya no satura ni distorsiona la voz. Distorsión medida (THD con tonos de 196 Hz y 988 Hz a nivel de voz nominal): **peor preset 2.35 %, la mayoría por debajo de 1.5 %** (en la V2 había presets de hasta 10 %).
+- **Color que depende del drive**: preamps, saturaciones, compresores y limitador solo agregan armónicos cuando se los empuja; en reposo quedan limpios. Los compresores usan detectores con retención de pico (no deforman las graves).
+- **Nivel parejo**: los 72 presets salen a -16 LUFS con picos debajo de -1 dBTP, sin pasar nunca el techo.
+- **ASISTENTE DE VOZ** (botón en la columna derecha): ESCUCHAR MI VOZ mide tu voz mientras cantás (loudness, rango dinámico, tono, barro, nasalidad, aspereza, eses y resonancias propias de tu voz) y CREAR PRESET PARA MI VOZ arma una cadena a medida en el estilo que elijas (trap, R&B, pop, drill, boom bap, reggaetón, hyperpop/plugg, soul, rock).
+- **Chat de ajustes** dentro del plugin: escribí cosas como "más brillo", "menos barro", "saca las eses", "más comprimida", "más seca", "mucho más cuerpo", "un poco menos de reverb", "pone autotune" o "deshacer", y la cadena se ajusta sola. Entiende "un poco" y "mucho".
 
 ## Novedades v1.8.0 — ZF- VOCAL ENGINE V2
 

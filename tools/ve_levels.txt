@@ -1,72 +1,72 @@
-Future - Dark Atmos	-3.01
-Travis Scott - Psychedelic	-3.65
-Playboi Carti - Opium	-4.32
-Don Toliver - Melodic	-3.96
-Young Thug - Experimental	-3.45
-Lil Baby - Atlanta	-2.13
-Gunna - Wunna	-3.26
-21 Savage - Monotone	-2.08
-Lil Uzi Vert - Eternal	-4.54
-Kodak Black - Florida	-3.91
-J. Cole - Storyteller	-2.89
-Kendrick Lamar - Versatile	-3.34
-Westside Gunn - Grimy Rap	-3.45
-Freddie Gibbs - Gangsta Grit	-3.46
-MF DOOM - Villain Tape	-2.94
-Nas - Illmatic	-2.74
-Joey Bada$$ - Golden Era	-3.26
-Tyler, The Creator - Eccentric	-3.53
-A$AP Rocky - Harlem Haze	-3.35
-Earl Sweatshirt - Lo-Fi Drift	-1.05
-Bad Bunny - Conejo	-2.95
-Feid - Ferxxo Verde	-3.28
-Rauw Alejandro - R&B Latino	-4.03
-J Balvin - Colores	-3.22
-Myke Towers - Young Kingz	-2.71
-Mora - Paraiso	-3.34
-Anuel AA - Real Hasta	-2.03
-Dei V - Trap Latino	-4.56
-Quevedo - Columbia	-3.91
-Duki - Rockstar	-3.58
-Central Cee - London Flow	-1.68
-Pop Smoke - Woo	-2.48
-Sheff G - Brooklyn	-3.60
-Headie One - UK Smooth	-2.77
-Fivio Foreign - Bronx Energy	-3.18
-Digga D - West London	-2.94
-Dave - Poetic	-3.00
-Unknown T - Grave Bounce	-1.93
-Summrs - Dreamy Plugg	-3.77
-Autumn! - Glow	-3.89
-SoFaygo - Bounce	-4.65
-KanKan - Plugg Rage	-3.15
-Izaya Tiji - Pluggnb Silk	-3.48
-Xaviersobased - Based Jerk	-5.38
-Osamason - Blown Out	-2.55
-Nettspend - Ethereal Jerk	-5.56
-Bladee - Drain Gang	-4.93
-Ecco2k - Angelic	-4.30
-Charli XCX - Brat	-5.11
-100 gecs - Overload	-5.86
-glaive - Digicore	-4.93
-ericdoa - Glitch Pop	-4.41
-Steve Lacy - Bedroom Funk	-3.64
-Mac DeMarco - Wobbly Tape	-4.18
-Tame Impala - Psych Phaser	-3.51
-Dominic Fike - Sunny Punk	-3.21
-Frank Ocean - Blonde	-3.04
-Joji - Melancholy	-2.27
-Clairo - Soft Bedroom	-3.43
-The 1975 - Glossy Indie	-4.31
-Rex Orange County - Sweet Warm	-2.53
-Omar Apollo - Velvet	-3.56
-The Weeknd - After Hours	-4.03
-Justin Bieber - Clean Pop	-3.33
-Ariana Grande - Airy Stack	-3.19
-Billie Eilish - Whisper	-3.16
-Sabrina Carpenter - Espresso	-3.67
-Dua Lipa - Disco Pop	-2.62
-Bruno Mars - Retro Soul	-3.56
-Harry Styles - Vintage Rock	-4.28
-Post Malone - Rockstar Croon	-3.36
-SZA - Neo Soul	-3.36
+Future - Dark Atmos	0.40
+Travis Scott - Psychedelic	0.48
+Playboi Carti - Opium	-0.09
+Don Toliver - Melodic	-0.85
+Young Thug - Experimental	3.22
+Lil Baby - Atlanta	2.64
+Gunna - Wunna	1.41
+21 Savage - Monotone	0.01
+Lil Uzi Vert - Eternal	0.91
+Kodak Black - Florida	-0.68
+J. Cole - Storyteller	-0.80
+Kendrick Lamar - Versatile	-0.76
+Westside Gunn - Grimy Rap	0.23
+Freddie Gibbs - Gangsta Grit	-0.17
+MF DOOM - Villain Tape	1.35
+Nas - Illmatic	1.13
+Joey Bada$$ - Golden Era	-1.52
+Tyler, The Creator - Eccentric	1.38
+A$AP Rocky - Harlem Haze	3.39
+Earl Sweatshirt - Lo-Fi Drift	-0.06
+Bad Bunny - Conejo	1.43
+Feid - Ferxxo Verde	1.44
+Rauw Alejandro - R&B Latino	0.14
+J Balvin - Colores	0.52
+Myke Towers - Young Kingz	1.56
+Mora - Paraiso	0.03
+Anuel AA - Real Hasta	2.78
+Dei V - Trap Latino	-0.07
+Quevedo - Columbia	-0.08
+Duki - Rockstar	0.90
+Central Cee - London Flow	4.19
+Pop Smoke - Woo	1.70
+Sheff G - Brooklyn	-2.58
+Headie One - UK Smooth	-1.01
+Fivio Foreign - Bronx Energy	-0.27
+Digga D - West London	0.80
+Dave - Poetic	-1.80
+Unknown T - Grave Bounce	2.44
+Summrs - Dreamy Plugg	3.16
+Autumn! - Glow	-1.39
+SoFaygo - Bounce	-0.58
+KanKan - Plugg Rage	-1.94
+Izaya Tiji - Pluggnb Silk	-0.53
+Xaviersobased - Based Jerk	-2.15
+Osamason - Blown Out	0.29
+Nettspend - Ethereal Jerk	0.74
+Bladee - Drain Gang	0.75
+Ecco2k - Angelic	0.59
+Charli XCX - Brat	1.26
+100 gecs - Overload	3.10
+glaive - Digicore	0.23
+ericdoa - Glitch Pop	-1.65
+Steve Lacy - Bedroom Funk	-1.48
+Mac DeMarco - Wobbly Tape	-1.36
+Tame Impala - Psych Phaser	5.30
+Dominic Fike - Sunny Punk	2.05
+Frank Ocean - Blonde	-0.82
+Joji - Melancholy	0.97
+Clairo - Soft Bedroom	-0.99
+The 1975 - Glossy Indie	0.38
+Rex Orange County - Sweet Warm	-2.21
+Omar Apollo - Velvet	0.28
+The Weeknd - After Hours	-0.54
+Justin Bieber - Clean Pop	0.18
+Ariana Grande - Airy Stack	-0.33
+Billie Eilish - Whisper	-0.46
+Sabrina Carpenter - Espresso	0.29
+Dua Lipa - Disco Pop	1.01
+Bruno Mars - Retro Soul	-0.60
+Harry Styles - Vintage Rock	-1.43
+Post Malone - Rockstar Croon	1.23
+SZA - Neo Soul	-0.80

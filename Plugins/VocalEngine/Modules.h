@@ -81,7 +81,7 @@ namespace ve
         void process (float* const* ch, int nch, int n, const float* v) noexcept override
         {
             if (changed (v)) { Biquad t; t.setHighPass (fs, v[3], 0.6); hp.copy (t); t.setPeak (fs, 260, v[4] * 0.45, 0.7); wm.copy (t); t.setHighShelf (fs, 12000, v[5], 0.6); air.copy (t); }
-            const float g = dbToGain (v[0]), dr = v[1] / 10.0f, k = 1.0f + dr * dr * 6.0f, comp = satComp (k), b = 0.05f + v[2] / 10.0f * 0.45f;
+            const float g = dbToGain (v[0]), dr = v[1] / 10.0f, k = 1.0f + dr * dr * 6.0f, comp = satComp (k), b = (0.05f + v[2] / 10.0f * 0.45f) * juce::jmin (1.0f, dr * 1.4f);
             for (int c = 0; c < nch; ++c)
             {
                 float* x = ch[c];
@@ -117,7 +117,7 @@ namespace ve
                 for (int i = 0; i < n; ++i)
                 {
                     float s = hp.b[c].process (x[i] * g);
-                    if (con == 0) s = dc.d[c].process (shape (satTube, s * k, 0.08f) * comp);
+                    if (con == 0) s = dc.d[c].process (shape (satTube, s * k, 0.08f * dr) * comp);
                     else if (con == 1) { const float u = s * k; s = (u - 0.18f * u * u * u / (1.0f + std::abs (u * u * u) * 0.18f)) ; s = clampTanh (s) * comp; }
                     else s = shape (satTanh, s * k) * comp;
                     x[i] = lo.b[c].process (pr.b[c].process (s));
@@ -205,7 +205,7 @@ namespace ve
                 for (int i = 0; i < n; ++i)
                 {
                     float s = ha.b[c].process (hb.b[c].process (la.b[c].process (lb.b[c].process (x[i]))));
-                    x[i] = dc.d[c].process (shape (satTube, s * 1.15f, 0.05f) / 1.15f);
+                    x[i] = dc.d[c].process (shape (satTube, s * 1.04f, 0.015f) / 1.04f);
                 }
             }
         }
@@ -299,6 +299,9 @@ namespace ve
 
     // ============================================================== DINAMICA
     // nucleo de compresion: suaviza la reduccion en dB
+    // detector de pico con retencion: evita que la reduccion siga la forma de onda (distorsion en graves)
+    struct PeakDet { float v = 0, r = 0; void set (double fs, double ms) { r = coef (ms, fs); } inline float process (float x) noexcept { v = x > v ? x : x + r * (v - x); return v; } };
+
     struct GRSmooth
     {
         float gr = 0, a = 0, r = 0;
@@ -308,11 +311,12 @@ namespace ve
 
     struct FETComp : Module   // INPUT RATIO ATTACK RELEASE OUTPUT
     {
-        GRSmooth s; DC2 dc;
-        void reset() override { s.gr = 0; dc.prepare (fs); forceUpdate(); }
+        GRSmooth s; DC2 dc; PeakDet pd;
+        void reset() override { s.gr = 0; pd.v = 0; dc.prepare (fs); forceUpdate(); }
         void process (float* const* ch, int nch, int n, const float* v) noexcept override
         {
             const int r = (int) v[1]; const bool all = r == 4;
+            pd.set (fs, 60.0);
             static const float ratios[5] = { 4, 8, 12, 20, 20 };
             if (changed (v))
             {
@@ -326,14 +330,15 @@ namespace ve
             {
                 float lvl = 0;
                 for (int c = 0; c < nch; ++c) lvl = juce::jmax (lvl, std::abs (ch[c][i] * gin));
+                lvl = pd.process (lvl);
                 const float target = grDb (lin2db (lvl), thr, ratios[r], all ? 0.0f : 3.0f) * (all ? 1.15f : 1.0f);
                 const float gr = s.process (target); mx = juce::jmax (mx, gr);
                 const float g = dbToGain (-gr) * gin;
-                const float drive = all ? 1.6f : 1.1f;
+                const float drive = all ? 1.5f : 1.0f + juce::jmin (0.15f, gr * 0.008f);
                 for (int c = 0; c < nch; ++c)
                 {
                     float y = ch[c][i] * g;
-                    y = dc.d[c].process (shape (satTube, y * drive, 0.04f) / drive);
+                    y = dc.d[c].process (shape (satTube, y * drive, all ? 0.04f : 0.01f) / drive);
                     ch[c][i] = y * post;
                 }
             }
@@ -369,7 +374,7 @@ namespace ve
                 gr = target + (target > gr ? atk : rel) * (gr - target);
                 mx = juce::jmax (mx, gr);
                 const float g = dbToGain (-gr) * post;
-                for (int c = 0; c < nch; ++c) { const float y = ch[c][i] * g; ch[c][i] = shape (satTanh, y * 1.05f) / 1.05f; }
+                for (int c = 0; c < nch; ++c) ch[c][i] *= g;
             }
             meter = mx;
         }
@@ -377,8 +382,8 @@ namespace ve
 
     struct VCAComp : Module   // THRESH RATIO ATTACK RELEASE AUTO KNEE SCHPF MAKEUP
     {
-        Biquad sc[2]; GRSmooth s; float mem = 0, fastR = 0, slowR = 0, memC = 0;
-        void reset() override { sc[0].reset(); sc[1].reset(); s.gr = 0; mem = 0; forceUpdate(); }
+        Biquad sc[2]; GRSmooth s; PeakDet pd; float mem = 0, fastR = 0, slowR = 0, memC = 0;
+        void reset() override { sc[0].reset(); sc[1].reset(); s.gr = 0; pd.v = 0; pd.set (fs, 20.0); mem = 0; forceUpdate(); }
         void process (float* const* ch, int nch, int n, const float* v) noexcept override
         {
             const bool autoR = v[4] > 0.5f;
@@ -395,6 +400,7 @@ namespace ve
             {
                 float lvl = 0;
                 for (int c = 0; c < nch; ++c) lvl = juce::jmax (lvl, std::abs (sc[c].process (ch[c][i])));
+                lvl = pd.process (lvl);
                 const float target = grDb (lin2db (lvl), v[0], ratio, v[5]);
                 if (autoR)
                 {
@@ -411,8 +417,8 @@ namespace ve
 
     struct BusComp : Module   // THRESH RATIO ATTACK RELEASE MAKEUP
     {
-        Biquad sc[2]; GRSmooth s; float mem = 0, fastR = 0, slowR = 0, memC = 0; bool autoR = false;
-        void reset() override { sc[0].reset(); sc[1].reset(); s.gr = 0; mem = 0; forceUpdate(); }
+        Biquad sc[2]; GRSmooth s; PeakDet pd; float mem = 0, fastR = 0, slowR = 0, memC = 0; bool autoR = false;
+        void reset() override { sc[0].reset(); sc[1].reset(); s.gr = 0; pd.v = 0; pd.set (fs, 25.0); mem = 0; forceUpdate(); }
         void process (float* const* ch, int nch, int n, const float* v) noexcept override
         {
             static const float ratios[3] = { 2, 4, 10 }, atks[6] = { 0.1f, 0.3f, 1, 3, 10, 30 }, rels[5] = { 100, 300, 600, 1200, 0 };
@@ -431,6 +437,7 @@ namespace ve
             {
                 float lvl = 0;
                 for (int c = 0; c < nch; ++c) lvl = juce::jmax (lvl, std::abs (sc[c].process (ch[c][i])));
+                lvl = pd.process (lvl);
                 const float target = grDb (lin2db (lvl), v[0], ratio, 4.0f);
                 if (autoR) { mem = (s.gr > 1.5f ? 1.0f : 0.0f) + memC * (mem - (s.gr > 1.5f ? 1.0f : 0.0f)); s.r = fastR + (slowR - fastR) * mem; }
                 const float gr = s.process (target); mx = juce::jmax (mx, gr);
@@ -538,7 +545,7 @@ namespace ve
                 for (int i = 0; i < n; ++i)
                 {
                     float s = em.b[c].process (x[i]);
-                    s = shape (mode, s * k, ty == 0 ? 0.15f : 0.0f) * comp;
+                    s = shape (mode, s * k, ty == 0 ? 0.15f * juce::jmin (1.0f, v[0] / 5.0f) : 0.0f) * comp;
                     if (ty == 0) s = dc.d[c].process (s);
                     s = de.b[c].process (s);
                     x[i] = tilt.p (c, x[i] + (s - x[i]) * mix) * out;
@@ -554,7 +561,7 @@ namespace ve
         void process (float* const* ch, int nch, int n, const float* v) noexcept override
         {
             if (changed (v)) tilt.set (fs, v[2]);
-            const float k = dbToGain (v[0] * 2.2f), comp = satComp (k), b = v[1] / 10.0f * 0.6f, mix = v[3] / 100.0f, out = dbToGain (v[4]);
+            const float k = dbToGain (v[0] * 2.2f), comp = satComp (k), b = v[1] / 10.0f * 0.6f * juce::jmin (1.0f, v[0] / 5.0f), mix = v[3] / 100.0f, out = dbToGain (v[4]);
             for (int c = 0; c < nch; ++c)
             {
                 float* x = ch[c];
@@ -1238,7 +1245,7 @@ namespace ve
             for (int i = 0; i < n; ++i)
             {
                 float l = ch[0][i] * g, r = (nch > 1 ? ch[1][i] : ch[0][i]) * g;
-                if (chr == 1) { l = shape (satTube, l * 1.3f, 0.05f) / 1.3f; r = shape (satTube, r * 1.3f, 0.05f) / 1.3f; }
+                if (chr == 1) { l = shape (satTube, l * 1.1f, 0.02f) / 1.1f; r = shape (satTube, r * 1.1f, 0.02f) / 1.1f; }
                 else if (chr == 2) { const float k = c0 * 1.25f; l = k * clampTanh (l / k); r = k * clampTanh (r / k); }
                 const float pk = juce::jmax (std::abs (l), std::abs (r));
                 mn = juce::jmin (mn, lim.process (l, r, pk, c0));
@@ -1313,8 +1320,8 @@ namespace ve
     // ============================================================== V2
     struct MBComp : Module   // THRESH RATIO LOWTRIM LOWXO HIGHTRIM HIGHXO ATTACK RELEASE
     {
-        Biquad l1[2], l2[2], m1[2], m2[2]; GRSmooth s[3];
-        void reset() override { for (auto* b : { l1, l2, m1, m2 }) { b[0].reset(); b[1].reset(); } for (auto& x : s) x.gr = 0; forceUpdate(); }
+        Biquad l1[2], l2[2], m1[2], m2[2]; GRSmooth s[3]; PeakDet pd[3];
+        void reset() override { for (auto* b : { l1, l2, m1, m2 }) { b[0].reset(); b[1].reset(); } for (auto& x : s) x.gr = 0; for (auto& d : pd) d.v = 0; pd[0].set (fs, 140.0); pd[1].set (fs, 45.0); pd[2].set (fs, 15.0); forceUpdate(); }
         void process (float* const* ch, int nch, int n, const float* v) noexcept override
         {
             if (changed (v))
@@ -1339,7 +1346,7 @@ namespace ve
                     for (int k = 0; k < 3; ++k) lv[k] = juce::jmax (lv[k], std::abs (b[k][c]));
                 }
                 float g[3];
-                for (int k = 0; k < 3; ++k) { const float gr = s[k].process (grDb (lin2db (lv[k]), thr[k], r, 6.0f)); mx = juce::jmax (mx, gr); g[k] = dbToGain (-gr) * trim[k]; }
+                for (int k = 0; k < 3; ++k) { const float gr = s[k].process (grDb (lin2db (pd[k].process (lv[k])), thr[k], r, 6.0f)); mx = juce::jmax (mx, gr); g[k] = dbToGain (-gr) * trim[k]; }
                 for (int c = 0; c < nch; ++c) ch[c][i] = b[0][c] * g[0] + b[1][c] * g[1] + b[2][c] * g[2];
             }
             meter = mx;
@@ -1348,8 +1355,8 @@ namespace ve
 
     struct ParallelComp : Module   // THRESH RATIO ATTACK RELEASE BLEND DRIVE TONE
     {
-        GRSmooth s; Tilt tilt; DC2 dc;
-        void reset() override { s.gr = 0; tilt.reset(); dc.prepare (fs); forceUpdate(); }
+        GRSmooth s; Tilt tilt; DC2 dc; PeakDet pd;
+        void reset() override { s.gr = 0; pd.v = 0; pd.set (fs, 40.0); tilt.reset(); dc.prepare (fs); forceUpdate(); }
         void process (float* const* ch, int nch, int n, const float* v) noexcept override
         {
             if (changed (v)) { s.set (fs, v[2], v[3]); tilt.set (fs, v[6]); }
@@ -1359,6 +1366,7 @@ namespace ve
             for (int i = 0; i < n; ++i)
             {
                 float lvl = 0; for (int c = 0; c < nch; ++c) lvl = juce::jmax (lvl, std::abs (ch[c][i]));
+                lvl = pd.process (lvl);
                 const float gr = s.process (grDb (lin2db (lvl), v[0], v[1], 3.0f)); mx = juce::jmax (mx, gr);
                 const float g = dbToGain (-gr) * mk;
                 for (int c = 0; c < nch; ++c)

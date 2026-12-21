@@ -69,7 +69,7 @@ namespace ve
         switch (mode)
         {
             case satTube: return clampTanh (x + bias) - clampTanh (bias);
-            case satTape: { const float t = clampTanh (x); return 0.6f * t + 0.4f * x / (1.0f + std::abs (x)); }
+            case satTape: { const float t = clampTanh (x); return 0.8f * t + 0.2f * x / std::sqrt (1.0f + x * x); }
             case satFet:  { const float a = std::abs (x); return x / std::pow (1.0f + a * a * a * a, 0.25f); }
             case satHard: return juce::jlimit (-1.0f, 1.0f, x);
             default: return clampTanh (x);

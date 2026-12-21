@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <chrono>
 #include "../Plugins/VocalEngine/Processor.cpp"
+#include "../Plugins/VocalEngine/Assistant.h"
 
 static const double FS = 48000.0;
 
@@ -68,7 +69,31 @@ static std::vector<float> makeVocal (double secs)
     return out;
 }
 
-struct Result { float lufs = -200, peak = -200, tp = -200; bool finite = true; double ms = 0; };
+
+static float thdPercent (VocalEngineProcessor& p, double f0, float peakDb)
+{
+    p.setParam ("autocal", 0.0f); p.setParam ("input", 0.0f);
+    p.prepareToPlay (FS, 512);
+    const int N = (int) (FS * 2.5); const float a = juce::Decibels::decibelsToGain (peakDb);
+    juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer mb; std::vector<float> out;
+    for (int s = 0; s < N; s += 512)
+    {
+        for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) b.setSample (c, i, a * (float) std::sin (2 * juce::MathConstants<double>::pi * f0 * (s + i) / FS));
+        p.processBlock (b, mb);
+        for (int i = 0; i < 512; ++i) out.push_back (b.getSample (0, i));
+    }
+    p.setParam ("autocal", 1.0f);
+    constexpr int ord = 15, L = 1 << ord;
+    juce::dsp::FFT fft (ord); std::vector<float> w ((size_t) L * 2, 0.0f);
+    for (int i = 0; i < L; ++i) w[(size_t) i] = out[out.size() - L + (size_t) i] * (0.5f - 0.5f * std::cos (6.2831853f * i / L));
+    fft.performFrequencyOnlyForwardTransform (w.data());
+    auto band = [&] (double f) { const int k = (int) std::round (f * L / FS); double e = 0; for (int j = k - 3; j <= k + 3; ++j) if (j > 0 && j < L / 2) e += (double) w[(size_t) j] * w[(size_t) j]; return e; };
+    const double fund = band (f0); double h = 0;
+    for (int n = 2; n <= 12; ++n) if (f0 * n < FS * 0.45) h += band (f0 * n);
+    return fund > 0 ? (float) (100.0 * std::sqrt (h / fund)) : 0.0f;
+}
+
+struct Result { float lufs = -200, peak = -200, tp = -200; bool finite = true; double ms = 0; float limMax = 0, limPct = 0; };
 
 static Result render (VocalEngineProcessor& p, const std::vector<float>& in, float gainDb, juce::AudioBuffer<float>* keep = nullptr)
 {
@@ -92,8 +117,10 @@ static Result render (VocalEngineProcessor& p, const std::vector<float>& in, flo
                 pk = juce::jmax (pk, std::abs (v)); tpk = juce::jmax (tpk, tp[c].process (v));
             }
         m.process (b.getReadPointer (0), b.getReadPointer (1), 512, 0, -1);
+        { const float lg = p.limGr.load(); r.limMax = juce::jmax (r.limMax, lg); if (lg > 1.0f) r.limPct += 1.0f; }
         if (keep) for (int c = 0; c < 2; ++c) keep->copyFrom (c, (int) s, b, c, 0, 512);
     }
+    r.limPct = 100.0f * r.limPct / (float) juce::jmax<size_t> (1, in.size() / 512);
     r.ms = std::chrono::duration<double, std::milli> (std::chrono::high_resolution_clock::now() - t0).count();
     r.lufs = m.integrated.load(); r.peak = juce::Decibels::gainToDecibels (pk, -200.0f); r.tp = juce::Decibels::gainToDecibels ((float) tpk, -200.0f);
     return r;
@@ -128,6 +155,38 @@ int main()
 
 
 
+
+
+
+    if (getenv ("VE_MODTHD"))
+    {
+        for (int t = 1; t < ve::T_COUNT; ++t)
+        {
+            p.writeChain ({ VocalEngineProcessor::defaultState (t) });
+            for (auto id : { "fx_pon", "fx_don", "fx_ron", "fx_bon" }) p.setParam (id, 0); p.setParam ("fx_form", 0); p.setParam ("fx_width", 100); p.setParam ("output", 0);
+            std::printf ("%-26s THD 196Hz %.2f%%  988Hz %.2f%%\n", ve::kMods[t].name, thdPercent (p, 196.0, -18.0f), thdPercent (p, 987.77, -18.0f));
+        }
+        return 0;
+    }
+
+    if (auto* diag = getenv ("VE_DIAG"))
+    {
+        juce::StringArray names; names.addTokens (diag, ";", "");
+        for (auto& nm : names)
+        {
+            p.loadPreset (p.findPreset (nm));
+            std::printf ("%s: THD total %.2f%% (limitador de seguridad %.1f dB)\n", nm.toRawUTF8(), thdPercent (p, 196.0, -18.0f), p.limGr.load());
+            const auto chain = p.readChain();
+            for (size_t k = 0; k < chain.size(); ++k)
+            {
+                p.loadPreset (p.findPreset (nm));
+                const int sl = p.slotIndexOf ((int) k);
+                p.setParam (p.pid (sl, "on"), 0.0f);
+                std::printf ("   sin %-26s %.2f%%\n", ve::kMods[chain[k].type].name, thdPercent (p, 196.0, -18.0f));
+            }
+        }
+        return 0;
+    }
 
     if (getenv ("VE_HARMCHECK"))
     {
@@ -246,7 +305,8 @@ int main()
     // -------------------------------------------------- 2) presets de artistas
     std::printf ("\n== PRESETS DE ARTISTAS ==\n");
     juce::String levels;
-    float worstPk = -100, worstTp = -100, worstTail = -300, worstFloor = -300; double worstMs = 0;
+    float worstPk = -100, worstTp = -100, worstTail = -300, worstFloor = -300, worstThd = 0; double worstMs = 0;
+    const float thdMax = getenv ("VE_THDMAX") ? (float) atof (getenv ("VE_THDMAX")) : 3.0f;
     const bool doLevels = getenv ("VE_LEVELS") != nullptr;
     for (int i = 0; i < (int) p.factory.size(); ++i)
     {
@@ -279,20 +339,23 @@ int main()
             }
             floorDb = 10.0f * std::log10 ((float) (e / juce::jmax (1, cnt)) + 1e-20f);
         }
-        const bool bad = ! r.finite || ! h.finite || ! x.finite || juce::jmax (r.peak, h.peak, x.peak) > ceilDb + 0.01f || tailDb > -80.0f || floorDb > -66.0f;
+        const float thdLo = thdPercent (p, 196.0, -18.0f), thdHi = thdPercent (p, 987.77, -18.0f);
+        worstThd = juce::jmax (worstThd, thdLo, thdHi);
+        const bool bad = ! r.finite || ! h.finite || ! x.finite || juce::jmax (r.peak, h.peak, x.peak) > ceilDb + 0.01f || tailDb > -80.0f || floorDb > -66.0f || juce::jmax (thdLo, thdHi) > thdMax;
         worstTail = juce::jmax (worstTail, tailDb); worstFloor = juce::jmax (worstFloor, floorDb);
         worstPk = juce::jmax (worstPk, r.peak, h.peak, x.peak); worstTp = juce::jmax (worstTp, r.tp, h.tp, x.tp); worstMs = juce::jmax (worstMs, r.ms);
-        std::printf ("%-34s %-16s LUFS %6.1f  pico %6.2f TP %6.2f | +12: pico %6.2f TP %6.2f | +20 out+6: pico %6.2f TP %6.2f | cola %6.1f piso %6.1f | %4.0f ms%s\n",
-                     p.factory[(size_t) i].name.toRawUTF8(), p.factory[(size_t) i].category.toRawUTF8(), r.lufs, r.peak, r.tp, h.peak, h.tp, x.peak, x.tp, tailDb, floorDb, r.ms, bad ? "  <== FALLA" : "");
+        std::printf ("%-34s %-16s LUFS %6.1f  pico %6.2f TP %6.2f | +12: pico %6.2f TP %6.2f | +20 out+6: pico %6.2f TP %6.2f | cola %6.1f piso %6.1f | THD %4.2f%% %4.2f%% | SAFE max %4.1f dB %3.0f%% | %4.0f ms%s\n",
+                     p.factory[(size_t) i].name.toRawUTF8(), p.factory[(size_t) i].category.toRawUTF8(), r.lufs, r.peak, r.tp, h.peak, h.tp, x.peak, x.tp, tailDb, floorDb, thdLo, thdHi, r.limMax, r.limPct, r.ms, bad ? "  <== FALLA" : "");
         ok &= ! bad;
         if (doLevels)
         {
             float old = 0;
             for (auto& [k, v] : p.factory[(size_t) i].values) if (k == "output") old = v;
-            levels << p.factory[(size_t) i].name << "\t" << juce::String (juce::jlimit (-24.0f, 6.0f, old + (-14.0f - r.lufs)), 2) << "\n";
+            levels << p.factory[(size_t) i].name << "\t" << juce::String (juce::jlimit (-24.0f, 6.0f, old + (-16.0f - r.lufs)), 2) << "\n";
         }
     }
     std::printf ("peor pico %.2f dBFS, peor true peak %.2f dBTP, CPU peor preset %.0f ms por 12 s de audio\n", worstPk, worstTp, worstMs);
+    std::printf ("distorsion: peor THD %.2f%% (tono de 196 Hz y 988 Hz a -18 dBFS de pico (nivel de voz nominal), limite %.1f%%)\n", worstThd, thdMax);
     std::printf ("silencio: peor cola a los 8-11 s %.1f dBFS, peor salida con piso de ruido de -80 dBFS %.1f dBFS\n", worstTail, worstFloor);
     if (doLevels) { juce::File (getenv ("VE_LEVELS")).replaceWithText (levels); std::printf ("niveles escritos en %s\n", getenv ("VE_LEVELS")); }
 
@@ -339,6 +402,40 @@ int main()
         ok &= fin && mx <= juce::Decibels::decibelsToGain (ceilDb) + 1.0e-4f;
     }
 
+
+    // -------------------------------------------------- 3c) asistente: escuchar, crear preset y chat
+    {
+        p.setNonRealtime (true);
+        p.loadPreset (0); p.prepareToPlay (FS, 512);
+        veai::Listener li (p); li.start();
+        juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer mb;
+        for (size_t s0 = 0; s0 + 512 <= vocal.size(); s0 += 512)
+        {
+            for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) b.setSample (c, i, vocal[s0 + (size_t) i] * 0.5f);
+            p.processBlock (b, mb);
+            if ((s0 / 512) % 8 == 0) li.pull();
+        }
+        li.stop();
+        std::printf ("\nASISTENTE: voz analizada %.1f s, valida %d, f0 %.0f Hz, rango %.1f dB, eses %.0f Hz\n", li.prof.voicedSec, (int) li.prof.valid, li.prof.f0med, li.prof.dr, li.prof.sibFreq);
+        ok &= li.prof.valid;
+        for (int st : { 0, 8 })
+        {
+            const auto rep = veai::buildPreset (p, li.prof, st);
+            std::printf ("%s\n", rep.toRawUTF8());
+            p.prepareToPlay (FS, 512);
+            auto r = render (p, vocal, -6.0f);
+            const float thd = thdPercent (p, 196.0, -18.0f);
+            std::printf ("   -> %d modulos, LUFS %.1f, pico %.2f, THD %.2f%%\n", (int) p.readChain().size(), r.lufs, r.peak, thd);
+            ok &= r.finite && r.peak <= ceilDb + 0.01f && thd < 2.5f;
+        }
+        const char* cmds[] = { "mas brillo", "un poco menos de reverb", "mas comprimida", "saca las eses", "menos barro", "esta muy aspera", "mas seca", "menos saturacion", "mucho mas cuerpo", "mas ancho", "pone autotune", "sin autotune", "deshacer", "hola que tal" };
+        for (auto* c : cmds) std::printf ("CHAT> %s\n   %s\n", c, veai::applyCommand (p, c).toRawUTF8());
+        p.prepareToPlay (FS, 512);
+        auto r = render (p, vocal, -6.0f);
+        std::printf ("   despues del chat: %d modulos, LUFS %.1f, pico %.2f\n", (int) p.readChain().size(), r.lufs, r.peak);
+        ok &= r.finite && r.peak <= ceilDb + 0.01f;
+    }
+
     // -------------------------------------------------- 4) capturas
     p.setNonRealtime (false);
     p.loadPreset (p.findPreset ("Travis Scott - Psychedelic")); p.prepareToPlay (FS, 512);
@@ -354,7 +451,9 @@ int main()
         ve->rack.target = ve->rack.scroll = 0; ve->rack.layoutStrip();
         ve->openAdvanced (3); shot (*ed, "vocal_engine_advanced.png");
         ve->advanced.setVisible (false);
-        ve->openAnalysis(); p.analyse(); shot (*ed, "vocal_engine_analysis.png");
+        ve->openAnalysis(); p.analyse();
+        ve->analysis.log.push_back ({ true, "mas brillo" }); ve->analysis.log.push_back ({ false, "Subi el brillo: agudos 2.5 dB y aire 4.0 en FINAL TONE." });
+        shot (*ed, "vocal_engine_analysis.png");
         ve->analysis.setVisible (false);
         // galeria de todas las tarjetas
         for (int gi = 0; gi < 5; ++gi)

@@ -74,6 +74,16 @@ public:
     double sampleRate() const { return fs; }
 
     juce::StringArray recent;       // presets usados hace poco (nombres)
+    // copia las muestras nuevas de la entrada (mono) desde lastPos; devuelve cuantas copio
+    int readAnalysis (float* dst, int maxN, int& lastPos) const
+    {
+        const int sz = (int) anRing.size(), w = anPos.load();
+        if (lastPos < 0) { lastPos = w; return 0; }
+        int n = (w - lastPos + sz) % sz; n = juce::jmin (n, maxN);
+        for (int i = 0; i < n; ++i) dst[i] = anRing[(size_t) ((lastPos + i) % sz)];
+        lastPos = (lastPos + n) % sz;
+        return n;
+    }
     void serviceModules() { timerCallback(); }   // lo mismo que hace el timer (tambien lo usa el test)
     int installedType (int slot) const { return rack[slot].curType.load(); }
 

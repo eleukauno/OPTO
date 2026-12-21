@@ -2,87 +2,75 @@
  {
   "genre": "TRAP",
   "name": "Future - Dark Atmos",
-  "voice": "Oscura, nasal, con autotune marcado",
+  "voice": "Oscura, nasal y envuelta",
   "chain": [
-   "ANALOG PREAMP",
+   "TUBE PREAMP",
    "4-BAND PARAMETRIC EQ",
+   "FET COMPRESSOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "TAPE SATURATION",
-   "HARMONIC GENERATOR",
+   "DYNAMIC EQ",
    "DE-ESSER",
+   "TAPE SATURATION",
    "MULTIBAND COMPRESSOR",
-   "SLAP DELAY",
-   "VOCAL LEVELER",
    "DUCKING DELAY",
-   "FINAL TONE",
+   "HALL REVERB",
    "VOCAL LIMITER"
   ],
-  "description": "Voz oscura y envuelta: compresion optica lenta, cinta, eses controladas y un slap corto que la deja flotando."
+  "description": "Valvula suave, cuerpo oscuro, FET + optico para que quede pareja y un delay que solo aparece en los huecos."
  },
  {
   "genre": "TRAP",
   "name": "Travis Scott - Psychedelic",
-  "voice": "Psicodelica, saturada y ancha",
+  "voice": "Grave, ancha y psicodelica",
   "chain": [
    "ANALOG PREAMP",
+   "SURGICAL EQ",
+   "VCA COMPRESSOR",
    "TUBE SATURATION",
-   "HARMONIC GENERATOR",
    "4-BAND PARAMETRIC EQ",
-   "FET COMPRESSOR",
+   "DE-ESSER",
    "PARALLEL COMPRESSOR",
-   "FORMANT SHIFTER",
-   "MULTIBAND COMPRESSOR",
    "ANALOG TAPE DELAY",
    "VINTAGE PLATE REVERB",
    "VOCAL DOUBLER",
-   "SHIMMER REVERB",
-   "FINAL TONE",
+   "STEREO WIDTH",
    "VOCAL LIMITER"
   ],
-  "description": "Valvula, compresion FET, formante apenas abajo, delay de cinta y plate grande con doblado estereo."
+  "description": "Preamp con transformador, VCA, color de valvula sutil, delay de cinta a la negra y plate grande con doble voz por los costados."
  },
  {
   "genre": "TRAP",
   "name": "Playboi Carti - Opium",
-  "voice": "Aguda, rota y distorsionada",
+  "voice": "Aguda, brillante y al frente",
   "chain": [
-   "ANALOG PREAMP",
-   "FAST PEAK COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "HARD CLIPPER",
-   "HARMONIC GENERATOR",
+   "CLEAN PREAMP",
    "4-BAND PARAMETRIC EQ",
-   "BIT CRUSHER",
+   "FAST PEAK COMPRESSOR",
+   "VCA COMPRESSOR",
+   "EXCITER",
    "AIR GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "PING PONG DELAY",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Preamp brillante, clipper duro, bitcrusher sutil, mucho aire y un ping pong corto. La voz al frente y sucia."
+  "description": "Mucho brillo y aire, compresion rapida para que cada palabra golpee, sin distorsion; ping pong corto."
  },
  {
   "genre": "TRAP",
   "name": "Don Toliver - Melodic",
-  "voice": "Melodica, suave y espaciosa",
+  "voice": "Suave, melodica y espaciosa",
   "chain": [
    "VINTAGE CONSOLE PREAMP",
-   "HARMONIC GENERATOR",
    "DYNAMIC EQ",
    "VOCAL LEVELER",
-   "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
+   "OPTO COMPRESSOR",
    "VOCAL ENHANCER",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "CHORUS",
    "HALL REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Consola calida, EQ dinamico en las durezas, nivelador, chorus leve y hall largo para las melodias."
+  "description": "Consola calida, EQ dinamico en la dureza, nivelador y optico; chorus suave y hall largo para las melodias."
  },
  {
   "genre": "TRAP",
@@ -91,19 +79,16 @@
   "chain": [
    "ANALOG PREAMP",
    "FORMANT SHIFTER",
-   "ANALOG SATURATION",
-   "HARMONIC GENERATOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "MULTIBAND COMPRESSOR",
+   "ANALOG SATURATION",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
    "HARMONIZER",
    "FLANGER",
    "VINTAGE PLATE REVERB",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Formante arriba, armonizador sutil, saturacion FET y flanger lento: una voz que se estira."
+  "description": "Preamp brillante, formantes apenas arriba, VCA rapido, saturacion FET muy leve y flanger lento de fondo."
  },
  {
   "genre": "TRAP",
@@ -111,20 +96,15 @@
   "voice": "Directa, seca y al frente",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "4-BAND PARAMETRIC EQ",
+   "FET COMPRESSOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ROOM REVERB",
-   "MULTI-TAP DELAY",
-   "PEAK CONTROLLER",
-   "FINAL TONE",
-   "VOCAL LIMITER"
+   "PEAK CONTROLLER"
   ],
-  "description": "Cadena seca de Atlanta: compresion fuerte, presencia, de-esser y apenas una sala chica."
+  "description": "Seca de Atlanta: FET + VCA, presencia, eses controladas y una sala muy chica."
  },
  {
   "genre": "TRAP",
@@ -132,19 +112,15 @@
   "voice": "Relajada, suave y brillante",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "AIR GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ANALOG TAPE DELAY",
-   "DUCKING DELAY",
-   "FINAL TONE",
+   "MULTIBAND COMPRESSOR",
    "VOCAL LIMITER"
   ],
-  "description": "Opto suave seguido de bus comp, aire generoso y delay de cinta al cuarto con pitch lento."
+  "description": "Valvula, optico lento y bus comp que la pega; aire alto y delay de cinta a la negra con punto."
  },
  {
   "genre": "TRAP",
@@ -152,19 +128,14 @@
   "voice": "Grave, monotona y seca",
   "chain": [
    "TRANSFORMER COLOR",
-   "HARMONIC GENERATOR",
    "4-BAND PARAMETRIC EQ",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "DE-ESSER",
    "VOCAL LEVELER",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "ROOM REVERB",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Hierro en los graves, compresion FET lenta, nada de brillo extra y un room chico casi imperceptible."
+  "description": "Hierro sutil en los graves, FET lento, sin brillo exagerado y una sala minima."
  },
  {
   "genre": "TRAP",
@@ -174,38 +145,30 @@
    "ANALOG PREAMP",
    "HIGH-PASS / LOW-PASS",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "EXCITER",
-   "SOFT CLIPPER",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "AIR GENERATOR",
+   "DE-ESSER",
    "PING PONG DELAY",
    "STEREO WIDTH",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Preamp brillante, exciter, clipper suave y ping pong rapido: todo hacia arriba y hacia los costados."
+  "description": "Filtro de graves firme, VCA rapido, excitador suave, aire y ping pong; abierto al estereo."
  },
  {
   "genre": "TRAP",
   "name": "Kodak Black - Florida",
-  "voice": "Ronca, cruda y con aire de calle",
+  "voice": "Ronca, cruda y con calle",
   "chain": [
    "GATE / EXPANDER",
    "VINTAGE CONSOLE PREAMP",
    "TUBE SATURATION",
-   "HARMONIC GENERATOR",
    "FAST PEAK COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "SURGICAL EQ",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "SLAP DELAY",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Cadena cruda: gate, preamp de consola, tubo, compresion de picos y un slap."
+  "description": "Gate suave, consola americana, valvula leve, control de picos, cortes finos y slap."
  },
  {
   "genre": "BOOM BAP",
@@ -213,18 +176,13 @@
   "voice": "Calida, clara y natural",
   "chain": [
    "VINTAGE CONSOLE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VINTAGE EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "VINTAGE PLATE REVERB",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Consola britanica, opto, vintage EQ con graves y aire suaves, plate corto. Natural y adelante."
+  "description": "Consola britanica, optico, EQ pasivo con graves y aire suaves; plate corto casi invisible."
  },
  {
   "genre": "BOOM BAP",
@@ -232,39 +190,30 @@
   "voice": "Precisa, dinamica y con caracter",
   "chain": [
    "ANALOG PREAMP",
-   "HARMONIC GENERATOR",
    "SURGICAL EQ",
    "FET COMPRESSOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "PING PONG DELAY",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Compresion en serie (FET y opto), EQ quirurgico, presencia y delay ping pong corto para las dobles."
+  "description": "FET + optico en serie, cortes finos, presencia y ping pong corto para las dobles."
  },
  {
   "genre": "BOOM BAP",
   "name": "Westside Gunn - Grimy Rap",
-  "voice": "Sucia, nasal y con mucho medio",
+  "voice": "Nasal, con mucho medio y textura",
   "chain": [
    "VINTAGE CONSOLE PREAMP",
    "4-BAND PARAMETRIC EQ",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "ANALOG SATURATION",
    "TAPE SATURATION",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "ROOM REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Preamp vintage, EQ al medio, FET, saturacion analogica, color de cinta y una sala corta."
+  "description": "Consola americana, EQ al medio, FET, cinta lenta y una sala corta. Color sucio pero sin romper."
  },
  {
   "genre": "BOOM BAP",
@@ -273,38 +222,28 @@
   "chain": [
    "TUBE PREAMP",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "TRANSFORMER SATURATION",
-   "HARMONIC GENERATOR",
    "4-BAND PARAMETRIC EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "SLAP DELAY",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Valvula, bus comp, transformador en los graves y slap delay de los 90."
+  "description": "Valvula, bus comp de los 90, hierro sutil en los graves y slap delay."
  },
  {
   "genre": "BOOM BAP",
   "name": "MF DOOM - Villain Tape",
-  "voice": "Opaca, lo-fi y de cinta",
+  "voice": "Opaca, de cinta y radio",
   "chain": [
    "ANALOG PREAMP",
-   "LO-FI PROCESSOR",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
+   "LO-FI PROCESSOR",
    "TAPE SATURATION",
-   "HARMONIC GENERATOR",
    "HIGH-PASS / LOW-PASS",
-   "MULTIBAND COMPRESSOR",
    "ROOM REVERB",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Lo-fi de radio, cinta lenta, compresion de bus y un pasa bajos que oscurece todo."
+  "description": "Radio lo-fi en paralelo (poco), cinta lenta, bus comp y pasa bajos que oscurece; la voz sigue entendiendose."
  },
  {
   "genre": "BOOM BAP",
@@ -312,18 +251,13 @@
   "voice": "Clara, seca y clasica",
   "chain": [
    "VINTAGE CONSOLE PREAMP",
-   "HARMONIC GENERATOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VINTAGE EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "VINTAGE PLATE REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
-   "VOCAL LIMITER"
+   "PEAK CONTROLLER"
   ],
-  "description": "Cadena clasica de los 90: consola, compresion VCA rapida, EQ vintage y plate apenas audible."
+  "description": "Consola, VCA rapido, EQ vintage y un plate apenas audible."
  },
  {
   "genre": "BOOM BAP",
@@ -332,17 +266,12 @@
   "chain": [
    "TUBE PREAMP",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "EXCITER",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ANALOG TAPE DELAY",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Tubo, opto, exciter suave y delay de cinta a la corchea."
+  "description": "Valvula, optico rapido, excitador suave y delay de cinta a la corchea."
  },
  {
   "genre": "BOOM BAP",
@@ -350,19 +279,15 @@
   "voice": "Grave, expresiva y teatral",
   "chain": [
    "ANALOG PREAMP",
-   "FORMANT SHIFTER",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "ANALOG SATURATION",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "TAPE SATURATION",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
    "CHORUS",
    "ROOM REVERB",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Formante grave, saturacion de cinta, chorus y room ancho. Mucho caracter."
+  "description": "Preamp con cuerpo, VCA, cinta, chorus leve y room ancho."
  },
  {
   "genre": "BOOM BAP",
@@ -370,19 +295,15 @@
   "voice": "Fluida, brumosa y estilizada",
   "chain": [
    "ANALOG PREAMP",
-   "HARMONIC GENERATOR",
    "VOCAL LEVELER",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "FLANGER",
    "HALL REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Preamp suave, nivelador, presencia, flanger lento y hall: estilo nublado."
+  "description": "Nivelador, VCA con liberacion automatica, presencia, flanger muy leve y hall."
  },
  {
   "genre": "BOOM BAP",
@@ -392,39 +313,30 @@
    "TRANSFORMER COLOR",
    "DYNAMIC EQ",
    "LO-FI PROCESSOR",
-   "HARMONIC GENERATOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL LEVELER",
    "HIGH-PASS / LOW-PASS",
-   "MULTIBAND COMPRESSOR",
    "VINTAGE PLATE REVERB",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Muy oscura: transformador, EQ dinamico, lo-fi de cassette y un leveler lento."
+  "description": "Transformador, EQ dinamico, cassette muy suave en paralelo, nivelador lento y plate oscuro."
  },
  {
   "genre": "REGGAETON",
   "name": "Bad Bunny - Conejo",
-  "voice": "Grave, nasal y con autotune presente",
+  "voice": "Grave, nasal y presente",
   "chain": [
    "ANALOG PREAMP",
    "PITCH CORRECTION",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "4-BAND PARAMETRIC EQ",
    "TAPE SATURATION",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
    "MULTIBAND COMPRESSOR",
    "PING PONG DELAY",
    "VINTAGE PLATE REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Autotune rapido, compresion VCA, saturacion de cinta, delay ping pong y plate: el sonido urbano latino."
+  "description": "Afinacion cargada (apagada), VCA, EQ con aire, cinta sutil, ping pong y plate: urbano latino moderno."
  },
  {
   "genre": "REGGAETON",
@@ -432,19 +344,15 @@
   "voice": "Suave, cercana y melodica",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "4-BAND PARAMETRIC EQ",
    "AIR GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "VOCAL DOUBLER",
    "HALL REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Opto suave, aire, doblador y hall con pitch moderado."
+  "description": "Optico lento, EQ brillante, aire y un doble muy suave con hall."
  },
  {
   "genre": "REGGAETON",
@@ -454,18 +362,13 @@
    "ANALOG PREAMP",
    "DYNAMIC EQ",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "EXCITER",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "CHORUS",
    "VINTAGE PLATE REVERB",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Cadena pop latina: preamp claro, EQ dinamico, bus comp, exciter, chorus y plate."
+  "description": "Preamp brillante, EQ dinamico, bus comp, excitador limpio, chorus leve y plate."
  },
  {
   "genre": "REGGAETON",
@@ -473,20 +376,15 @@
   "voice": "Limpia, alegre y redonda",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "VOCAL LEVELER",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "SLAP DELAY",
    "VINTAGE PLATE REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Transparente y redonda: preamp limpio, leveler, compresion suave, presencia y slap."
+  "description": "Transparente: nivelador, VCA suave, presencia, slap y plate."
  },
  {
   "genre": "REGGAETON",
@@ -494,18 +392,13 @@
   "voice": "Rapeada, grave y firme",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "SURGICAL EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ANALOG TAPE DELAY",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Rap latino: tubo, FET, EQ quirurgico, de-esser y delay de cinta suave."
+  "description": "Valvula, FET, cortes finos, de-esser y delay de cinta suave."
  },
  {
   "genre": "REGGAETON",
@@ -513,39 +406,30 @@
   "voice": "Atmosferica, suave y aerea",
   "chain": [
    "ANALOG PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "AIR GENERATOR",
    "FORMANT SHIFTER",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "HALL REVERB",
    "VOCAL DOUBLER",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Mucho espacio: opto, aire, formante sutil, hall largo y doblado amplio."
+  "description": "Optico, aire alto, formantes apenas arriba, hall largo y doble de cuatro voces bajo."
  },
  {
   "genre": "REGGAETON",
   "name": "Anuel AA - Real Hasta",
-  "voice": "Grave, cavernosa y con autotune duro",
+  "voice": "Grave, cavernosa y comprimida",
   "chain": [
    "TRANSFORMER COLOR",
-   "HARMONIC GENERATOR",
    "PITCH CORRECTION",
-   "FORMANT SHIFTER",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "4-BAND PARAMETRIC EQ",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "HALL REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Autotune rapido, formante abajo, hierro en los graves, compresion fuerte y hall oscuro."
+  "description": "Hierro sutil, afinacion cargada (apagada), VCA firme, EQ grave y hall oscuro."
  },
  {
   "genre": "REGGAETON",
@@ -554,18 +438,13 @@
   "chain": [
    "ANALOG PREAMP",
    "FAST PEAK COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "4-BAND PARAMETRIC EQ",
-   "SOFT CLIPPER",
-   "HARMONIC GENERATOR",
    "AIR GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "PING PONG DELAY",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Trap latino moderno: preamp brillante, peak comp, clipper suave, aire y ping pong."
+  "description": "Control de picos, EQ brillante, aire y ping pong; trap latino moderno sin saturar."
  },
  {
   "genre": "REGGAETON",
@@ -574,18 +453,13 @@
   "chain": [
    "VINTAGE CONSOLE PREAMP",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VINTAGE EQ",
    "TRANSFORMER SATURATION",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "VINTAGE PLATE REVERB",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Grave y redonda: consola, opto lento, vintage EQ de graves y plate con delay a la negra."
+  "description": "Consola, optico lento, EQ vintage de graves, hierro suave y plate con delay a la negra."
  },
  {
   "genre": "REGGAETON",
@@ -594,19 +468,14 @@
   "chain": [
    "ANALOG PREAMP",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "ANALOG SATURATION",
+   "TUBE SATURATION",
    "EXCITER",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "PING PONG DELAY",
    "ROOM REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Trap argentino: preamp C, FET, saturacion, exciter y ping pong rapido con autotune marcado."
+  "description": "Preamp brillante, FET, valvula leve, excitador, ping pong rapido y sala."
  },
  {
   "genre": "DRILL",
@@ -614,18 +483,13 @@
   "voice": "Rapida, clara y seca",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ROOM REVERB",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
-   "VOCAL LIMITER"
+   "PEAK CONTROLLER"
   ],
-  "description": "Drill de Londres: preamp limpio, compresion VCA rapida, presencia y sala corta."
+  "description": "Limpia y rapida: VCA, presencia, de-esser y sala corta."
  },
  {
   "genre": "DRILL",
@@ -633,19 +497,14 @@
   "voice": "Muy grave, ronca y potente",
   "chain": [
    "TRANSFORMER COLOR",
-   "FORMANT SHIFTER",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "TRANSFORMER SATURATION",
-   "HARMONIC GENERATOR",
    "4-BAND PARAMETRIC EQ",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "HALL REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Formante grave, hierro, FET pesado, saturacion y hall oscuro: la voz de barritono que llena todo."
+  "description": "Transformador, FET, hierro suave en los graves, EQ con peso y hall oscuro. Formantes sin tocar."
  },
  {
   "genre": "DRILL",
@@ -655,17 +514,12 @@
    "GATE / EXPANDER",
    "VINTAGE CONSOLE PREAMP",
    "FAST PEAK COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "ANALOG SATURATION",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "SLAP DELAY",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Gate, preamp americano, peak comp y saturacion FET con slap."
+  "description": "Gate, consola americana, control de picos, saturacion FET leve y slap."
  },
  {
   "genre": "DRILL",
@@ -673,18 +527,13 @@
   "voice": "Suave, grave y cercana",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "DYNAMIC EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "VINTAGE PLATE REVERB",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Tubo, opto, EQ dinamico y plate oscuro: drill melodico."
+  "description": "Valvula, optico, EQ dinamico y plate oscuro."
  },
  {
   "genre": "DRILL",
@@ -693,18 +542,13 @@
   "chain": [
    "ANALOG PREAMP",
    "FAST PEAK COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "HARD CLIPPER",
-   "HARMONIC GENERATOR",
+   "SOFT CLIPPER",
    "VOCAL PRESENCE",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ROOM REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Para gritos: peak comp, clipper duro, presencia y room. Aguanta mucho nivel sin romper la salida."
+  "description": "Para gritos: control de picos fuerte, clipper suave con muy poco recorte, presencia y room."
  },
  {
   "genre": "DRILL",
@@ -712,18 +556,14 @@
   "voice": "Seca, compacta y oscura",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "VOCAL LEVELER",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "SURGICAL EQ",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "ANALOG TAPE DELAY",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Compacta: leveler, bus comp, EQ quirurgico y tape delay a la corchea."
+  "description": "Nivelador rapido, bus comp, cortes finos y delay de cinta a la corchea."
  },
  {
   "genre": "DRILL",
@@ -731,18 +571,13 @@
   "voice": "Clara, intima y dinamica",
   "chain": [
    "VINTAGE CONSOLE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VINTAGE EQ",
-   "MULTIBAND COMPRESSOR",
    "VINTAGE PLATE REVERB",
    "VOCAL LEVELER",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Natural e intima: consola britanica, opto suave, vintage EQ y plate largo con poca mezcla."
+  "description": "Natural e intima: consola britanica, optico suave, EQ vintage y plate largo con poca mezcla."
  },
  {
   "genre": "DRILL",
@@ -750,18 +585,13 @@
   "voice": "Grave, ritmica y con presencia",
   "chain": [
    "TRANSFORMER SATURATION",
-   "HARMONIC GENERATOR",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "SLAP DELAY",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Graves con hierro, FET rapido, presencia y slap corto."
+  "description": "Hierro sutil, FET rapido, presencia y slap corto."
  },
  {
   "genre": "PLUGG / PLUGGNB",
@@ -769,19 +599,15 @@
   "voice": "Aguda, suave y envuelta",
   "chain": [
    "ANALOG PREAMP",
-   "HARMONIC GENERATOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "4-BAND PARAMETRIC EQ",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "CHORUS",
    "HALL REVERB",
    "VOCAL DOUBLER",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Pluggnb soñador: autotune rapido, chorus, hall grande y doblado."
+  "description": "VCA, EQ brillante, chorus, hall grande y doble de cuatro voces bajo."
  },
  {
   "genre": "PLUGG / PLUGGNB",
@@ -790,18 +616,14 @@
   "chain": [
    "CLEAN PREAMP",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "EXCITER",
-   "HARMONIC GENERATOR",
    "AIR GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "PING PONG DELAY",
    "VINTAGE PLATE REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Brillo fuerte: exciter, aire, ping pong y plate con autotune al maximo."
+  "description": "Optico rapido, excitador limpio, aire, ping pong y plate."
  },
  {
   "genre": "PLUGG / PLUGGNB",
@@ -811,35 +633,28 @@
    "ANALOG PREAMP",
    "VOCAL LEVELER",
    "TAPE SATURATION",
-   "HARMONIC GENERATOR",
-   "PARALLEL COMPRESSOR",
-   "MULTIBAND COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
    "ANALOG TAPE DELAY",
    "STEREO WIDTH",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Liviana: preamp C, leveler, saturacion de cinta, delay de cinta y width."
+  "description": "Preamp brillante, nivelador, cinta rapida, delay de cinta y ancho."
  },
  {
   "genre": "PLUGG / PLUGGNB",
   "name": "KanKan - Plugg Rage",
-  "voice": "Distorsionada, oscura y repetitiva",
+  "voice": "Oscura, repetitiva y con textura",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "BIT CRUSHER",
    "HIGH-PASS / LOW-PASS",
    "FAST PEAK COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "ANALOG TAPE DELAY",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Saturacion de valvula fuerte, bitcrusher, filtros y delay de cinta oscuro."
+  "description": "Valvula, bitcrusher muy bajo en paralelo, filtros, control de picos y delay de cinta oscuro."
  },
  {
   "genre": "PLUGG / PLUGGNB",
@@ -847,55 +662,44 @@
   "voice": "Suave, sedosa y cercana",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL ENHANCER",
-   "MULTIBAND COMPRESSOR",
    "HARMONIZER",
+   "DE-ESSER",
    "HALL REVERB",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Pluggnb de terciopelo: opto, enhancer, armonizador sutil y hall."
+  "description": "Valvula, optico lento, enhancer, armonia suave y hall."
  },
  {
   "genre": "JERK",
   "name": "Xaviersobased - Based Jerk",
-  "voice": "Aguda, saturada y rapida",
+  "voice": "Aguda, rapida y con brillo",
   "chain": [
    "ANALOG PREAMP",
    "FORMANT SHIFTER",
-   "SOFT CLIPPER",
-   "HARMONIC GENERATOR",
-   "PARALLEL COMPRESSOR",
-   "BIT CRUSHER",
-   "MULTIBAND COMPRESSOR",
+   "FAST PEAK COMPRESSOR",
+   "AIR GENERATOR",
+   "DE-ESSER",
    "SLAP DELAY",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Jerk: formante arriba, clipper suave fuerte, bitcrusher y slap."
+  "description": "Preamp brillante, formantes apenas arriba, control de picos firme, aire y slap."
  },
  {
   "genre": "JERK",
   "name": "Osamason - Blown Out",
-  "voice": "Rota, saturada y al limite",
+  "voice": "Densa, cargada y al limite",
   "chain": [
    "ANALOG PREAMP",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "HARD CLIPPER",
-   "LO-FI PROCESSOR",
-   "HARMONIC GENERATOR",
-   "SHIMMER REVERB",
-   "VOCAL LIMITER",
-   "MULTIBAND COMPRESSOR",
-   "FINAL TONE"
+   "SOFT CLIPPER",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
+   "ROOM REVERB",
+   "VOCAL LIMITER"
   ],
-  "description": "Saturacion extrema controlada: FET en ALL, clipper duro, lo-fi y limitador de voz."
+  "description": "FET en modo todos los botones con poca entrada, clipper suave muy leve y limitador: densa pero sin romper."
  },
  {
   "genre": "JERK",
@@ -903,40 +707,33 @@
   "voice": "Aerea, fina y lejana",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "HIGH-PASS / LOW-PASS",
    "FORMANT SHIFTER",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "CHORUS",
    "HALL REVERB",
    "STEREO WIDTH",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Fina y lejana: filtros, formante arriba, chorus, hall grande y ancho extra."
+  "description": "Filtros, formantes suaves, VCA, chorus, hall grande y ancho extra."
  },
  {
   "genre": "HYPERPOP",
   "name": "Bladee - Drain Gang",
-  "voice": "Fragil, aguda y con autotune extremo",
+  "voice": "Fragil, aguda y procesada",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "PITCH CORRECTION",
    "FORMANT SHIFTER",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "MULTIBAND COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
    "CHORUS",
    "HALL REVERB",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Autotune instantaneo, formante arriba, chorus y hall enorme."
+  "description": "Afinacion cargada (apagada), formantes arriba, optico, chorus y hall enorme."
  },
  {
   "genre": "HYPERPOP",
@@ -944,19 +741,15 @@
   "voice": "Angelical, suave y muy aerea",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "AIR GENERATOR",
-   "MULTIBAND COMPRESSOR",
    "HARMONIZER",
-   "VINTAGE PLATE REVERB",
+   "DE-ESSER",
+   "SHIMMER REVERB",
    "VOCAL DOUBLER",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Muy aerea: tubo, aire, armonias, plate largo y doblado de cuatro voces."
+  "description": "Valvula, VCA, mucho aire, armonias suaves, shimmer y doble de cuatro voces."
  },
  {
   "genre": "HYPERPOP",
@@ -965,37 +758,29 @@
   "chain": [
    "ANALOG PREAMP",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "SOFT CLIPPER",
    "EXCITER",
-   "HARMONIC GENERATOR",
+   "4-BAND PARAMETRIC EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "PING PONG DELAY",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Pop agresivo: preamp brillante, bus comp, clipper suave, exciter y ping pong."
+  "description": "Preamp brillante, bus comp firme, excitador, de-esser y ping pong."
  },
  {
   "genre": "HYPERPOP",
   "name": "100 gecs - Overload",
-  "voice": "Caotica, aguda y destrozada",
+  "voice": "Aguda, caotica y brillante",
   "chain": [
    "ANALOG PREAMP",
    "FORMANT SHIFTER",
    "BIT CRUSHER",
-   "HARD CLIPPER",
-   "HARMONIC GENERATOR",
-   "PARALLEL COMPRESSOR",
-   "MULTIBAND COMPRESSOR",
+   "VCA COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
    "FLANGER",
-   "SHIMMER REVERB",
-   "VOCAL LIMITER",
-   "FINAL TONE"
+   "VOCAL LIMITER"
   ],
-  "description": "Formante muy arriba, bitcrusher, clipper duro, flanger y limitador: maximo caos sin clipear la salida."
+  "description": "Formantes arriba, bitcrusher bajo en paralelo, flanger y limitador: caos controlado, sin romper la voz."
  },
  {
   "genre": "HYPERPOP",
@@ -1005,17 +790,13 @@
    "ANALOG PREAMP",
    "PITCH CORRECTION",
    "ANALOG SATURATION",
-   "HARMONIC GENERATOR",
-   "PARALLEL COMPRESSOR",
    "AIR GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "PING PONG DELAY",
    "STEREO WIDTH",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Digicore: autotune duro, saturacion de cinta, aire, ping pong y width."
+  "description": "Afinacion cargada (apagada), cinta leve, aire, ping pong y ancho."
  },
  {
   "genre": "HYPERPOP",
@@ -1024,18 +805,14 @@
   "chain": [
    "CLEAN PREAMP",
    "FAST PEAK COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "DYNAMIC EQ",
    "EXCITER",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "CHORUS",
    "VINTAGE PLATE REVERB",
-   "MULTI-TAP DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Pop digital: compresion de picos, EQ dinamico, exciter, chorus y plate."
+  "description": "Control de picos, EQ dinamico, excitador limpio, chorus y plate."
  },
  {
   "genre": "INDIE",
@@ -1044,17 +821,12 @@
   "chain": [
    "TUBE PREAMP",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "LO-FI PROCESSOR",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
    "CHORUS",
    "ROOM REVERB",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Grabacion de cuarto: tubo, opto, lo-fi de cassette suave, chorus y room."
+  "description": "Valvula, optico, cassette muy leve en paralelo, chorus y room."
  },
  {
   "genre": "INDIE",
@@ -1063,17 +835,12 @@
   "chain": [
    "VINTAGE CONSOLE PREAMP",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "TAPE SATURATION",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
    "CHORUS",
    "VINTAGE PLATE REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Cinta con mucho wow, chorus ancho, bus comp y plate."
+  "description": "Consola, bus comp, cinta con mucho wow, chorus ancho y plate."
  },
  {
   "genre": "INDIE",
@@ -1081,19 +848,16 @@
   "voice": "Lejana, psicodelica y doblada",
   "chain": [
    "ANALOG PREAMP",
-   "HARMONIC GENERATOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
-   "MULTIBAND COMPRESSOR",
+   "4-BAND PARAMETRIC EQ",
+   "DE-ESSER",
    "FLANGER",
    "ANALOG TAPE DELAY",
    "HALL REVERB",
    "VOCAL DOUBLER",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Psicodelia: compresion fuerte, flanger, delay de cinta y hall con doble voz."
+  "description": "VCA firme, flanger, delay de cinta, hall y doble voz."
  },
  {
   "genre": "INDIE",
@@ -1101,37 +865,29 @@
   "voice": "Clara, ligera y espontanea",
   "chain": [
    "ANALOG PREAMP",
-   "HARMONIC GENERATOR",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "SLAP DELAY",
    "ROOM REVERB",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Liviana: preamp A, FET suave, presencia, slap y room."
+  "description": "Preamp A, FET suave, presencia, slap y room."
  },
  {
   "genre": "INDIE",
   "name": "Frank Ocean - Blonde",
-  "voice": "Intima, calida y con formantes jugados",
+  "voice": "Intima, calida y aireada",
   "chain": [
    "VINTAGE CONSOLE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "FORMANT SHIFTER",
    "VINTAGE EQ",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "VINTAGE PLATE REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Muy intima: consola, opto, formante, vintage EQ y plate largo."
+  "description": "Consola, optico lento, EQ vintage con aire de 16k, formantes casi sin tocar y plate largo."
  },
  {
   "genre": "INDIE",
@@ -1140,18 +896,13 @@
   "chain": [
    "TRANSFORMER COLOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "4-BAND PARAMETRIC EQ",
    "LO-FI PROCESSOR",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
    "ANALOG TAPE DELAY",
    "HALL REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Oscura y lenta: transformador, opto, lo-fi suave, delay y hall enorme."
+  "description": "Transformador, optico, EQ oscuro, vinilo muy leve, delay y hall enorme."
  },
  {
   "genre": "INDIE",
@@ -1159,18 +910,14 @@
   "voice": "Suave, susurrada y cercana",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "VOCAL LEVELER",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL ENHANCER",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "ROOM REVERB",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Susurrada: leveler, compresion suave, enhancer y room chico."
+  "description": "Nivelador, compresion suave, enhancer y room chico."
  },
  {
   "genre": "INDIE",
@@ -1179,17 +926,13 @@
   "chain": [
    "ANALOG PREAMP",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "EXCITER",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "CHORUS",
    "VINTAGE PLATE REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Indie pop brillante: bus comp, exciter, chorus y plate con delay."
+  "description": "Bus comp, excitador de cinta, chorus y plate con delay."
  },
  {
   "genre": "INDIE",
@@ -1197,18 +940,13 @@
   "voice": "Calida, dulce y natural",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VINTAGE EQ",
-   "MULTIBAND COMPRESSOR",
    "ROOM REVERB",
    "DE-ESSER",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Calidez: tubo, opto rapido, vintage EQ con aire y room."
+  "description": "Valvula, optico rapido, EQ vintage con aire y room."
  },
  {
   "genre": "INDIE",
@@ -1216,18 +954,14 @@
   "voice": "Sedosa, aguda y sensual",
   "chain": [
    "VINTAGE CONSOLE PREAMP",
-   "HARMONIC GENERATOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "AIR GENERATOR",
-   "MULTIBAND COMPRESSOR",
    "HARMONIZER",
+   "DE-ESSER",
    "HALL REVERB",
-   "SPRING REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Sedosa: consola, VCA suave, aire, armonias suaves y hall."
+  "description": "Consola moderna, VCA suave, aire, armonia suave y hall."
  },
  {
   "genre": "POP",
@@ -1237,18 +971,14 @@
    "ANALOG PREAMP",
    "FAST PEAK COMPRESSOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "EXCITER",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
    "MULTIBAND COMPRESSOR",
    "ANALOG TAPE DELAY",
    "HALL REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Pop de los 80: preamp claro, compresion en serie, exciter, delay al cuarto y hall grande."
+  "description": "Pop de los 80: control de picos, optico, excitador limpio, delay de cinta a la negra y hall grande."
  },
  {
   "genre": "POP",
@@ -1256,19 +986,16 @@
   "voice": "Limpia, pareja y brillante",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "DYNAMIC EQ",
    "VOCAL LEVELER",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "AIR GENERATOR",
+   "DE-ESSER",
    "MULTIBAND COMPRESSOR",
    "VINTAGE PLATE REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Pop moderno: EQ dinamico, leveler, VCA, aire y plate."
+  "description": "Pop moderno: EQ dinamico, nivelador, VCA, aire y plate."
  },
  {
   "genre": "POP",
@@ -1276,19 +1003,14 @@
   "voice": "Aguda, aerea y apilada",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "AIR GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "VOCAL DOUBLER",
    "HALL REVERB",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Muy aerea: tubo, opto, aire fuerte, doblado de cuatro voces y hall."
+  "description": "Valvula, optico, mucho aire, doble de cuatro voces y hall."
  },
  {
   "genre": "POP",
@@ -1296,18 +1018,13 @@
   "voice": "Susurrada, intima y cercana",
   "chain": [
    "CLEAN PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "4-BAND PARAMETRIC EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ROOM REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Susurro al frente: preamp limpio con ganancia, opto lento, EQ dinamico, room chico y graves con cuerpo."
+  "description": "Susurro al frente: preamp limpio, optico lento, graves con cuerpo, aire medido y room chico."
  },
  {
   "genre": "POP",
@@ -1316,18 +1033,13 @@
   "chain": [
    "VINTAGE CONSOLE PREAMP",
    "VINTAGE BUS COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "EXCITER",
-   "HARMONIC GENERATOR",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "CHORUS",
    "VINTAGE PLATE REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Pop dulce: consola moderna, bus comp, exciter, chorus suave y plate."
+  "description": "Consola moderna, bus comp, excitador limpio, chorus suave y plate."
  },
  {
   "genre": "POP",
@@ -1335,19 +1047,15 @@
   "voice": "Grave para el pop, firme y bailable",
   "chain": [
    "ANALOG PREAMP",
-   "HARMONIC GENERATOR",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL PRESENCE",
    "DE-ESSER",
    "MULTIBAND COMPRESSOR",
    "PING PONG DELAY",
    "VINTAGE PLATE REVERB",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Disco pop: preamp N, FET, presencia, ping pong a la corchea con punto y plate."
+  "description": "Preamp N, FET, presencia, ping pong a la corchea con punto y plate."
  },
  {
   "genre": "POP",
@@ -1356,18 +1064,13 @@
   "chain": [
    "TUBE PREAMP",
    "FET COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VINTAGE EQ",
    "TAPE SATURATION",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
    "SLAP DELAY",
    "VINTAGE PLATE REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Soul retro: tubo, FET, vintage EQ, cinta y slap con plate."
+  "description": "Valvula, FET, EQ vintage, cinta rapida, slap y plate."
  },
  {
   "genre": "POP",
@@ -1376,37 +1079,29 @@
   "chain": [
    "VINTAGE CONSOLE PREAMP",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "TUBE SATURATION",
-   "HARMONIC GENERATOR",
-   "MULTIBAND COMPRESSOR",
+   "DE-ESSER",
    "CHORUS",
    "ROOM REVERB",
-   "CHAMBER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Rock pop vintage: consola, opto, saturacion de valvula, chorus y room grande."
+  "description": "Consola, optico, valvula leve, chorus suave y room grande."
  },
  {
   "genre": "POP",
   "name": "Post Malone - Rockstar Croon",
-  "voice": "Ronca, melodica y con autotune",
+  "voice": "Ronca, melodica y comprimida",
   "chain": [
    "TRANSFORMER COLOR",
    "VCA COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "TAPE SATURATION",
-   "HARMONIC GENERATOR",
+   "4-BAND PARAMETRIC EQ",
    "DE-ESSER",
-   "MULTIBAND COMPRESSOR",
    "ANALOG TAPE DELAY",
    "HALL REVERB",
-   "SHIMMER REVERB",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Ronca y melodica: transformador, VCA, saturacion de cinta, delay de cinta y hall."
+  "description": "Transformador, VCA, cinta leve, delay de cinta y hall."
  },
  {
   "genre": "POP",
@@ -1414,17 +1109,13 @@
   "voice": "Suave, flexible y con aire",
   "chain": [
    "TUBE PREAMP",
-   "HARMONIC GENERATOR",
    "OPTO COMPRESSOR",
-   "PARALLEL COMPRESSOR",
    "VOCAL ENHANCER",
-   "MULTIBAND COMPRESSOR",
    "HARMONIZER",
+   "DE-ESSER",
    "VINTAGE PLATE REVERB",
-   "DUCKING DELAY",
-   "FINAL TONE",
    "VOCAL LIMITER"
   ],
-  "description": "Neo soul: tubo, opto, enhancer, armonias graves y plate largo."
+  "description": "Valvula, optico lento, enhancer, armonias suaves y plate largo."
  }
 ]

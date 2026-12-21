@@ -1,6 +1,7 @@
 #pragma once
 #include "Processor.h"
 #include "HustleKit.h"
+#include "Assistant.h"
 #include <set>
 
 // =====================================================================================
@@ -585,10 +586,20 @@ public:
     AnalysisPanel (VocalEngineEditor& e, VocalEngineProcessor& p);
     void paint (juce::Graphics& g) override;
     void resized() override;
-    void visibilityChanged() override { if (isVisible()) startTimerHz (6); else stopTimer(); }
-    hk::Btn closeB, calB; std::unique_ptr<LedToggle> autoT;
+    void visibilityChanged() override { if (isVisible()) startTimerHz (20); else { stopTimer(); if (listener.active) listener.stop(); } }
+    void mouseUp (const juce::MouseEvent& e) override;
+    void send (const juce::String& text);
+    hk::Btn closeB, calB, listenB, createB, styleB, sendB; std::unique_ptr<LedToggle> autoT;
+    juce::TextEditor input;
+    veai::Listener listener;
+    int style = 0;
+    struct Msg { bool user; juce::String text; };
+    std::vector<Msg> log;
 private:
-    void timerCallback() override { proc.analyse(); repaint(); }
+    void timerCallback() override;
+    juce::Rectangle<float> logArea() const { return { 500.0f, 150.0f, (float) getWidth() - 530.0f, (float) getHeight() - 290.0f }; }
+    std::vector<std::pair<juce::Rectangle<float>, juce::String>> chips;
+    int tick = 0;
     VocalEngineEditor& editor; VocalEngineProcessor& proc;
 };
 
@@ -1023,25 +1034,96 @@ inline void AdvancedPanel::paint (juce::Graphics& g)
 }
 
 // ------------------------------------------------------------------ panel de analisis
-inline AnalysisPanel::AnalysisPanel (VocalEngineEditor& e, VocalEngineProcessor& p) : editor (e), proc (p)
+inline AnalysisPanel::AnalysisPanel (VocalEngineEditor& e, VocalEngineProcessor& p) : listener (p), editor (e), proc (p)
 {
-    auto btn = [this] (hk::Btn& b, const juce::String& t, bool accent)
+    auto btn = [this] (hk::Btn& b, std::function<juce::String()> label, std::function<bool()> accent)
     {
-        b.draw = [t, accent] (juce::Graphics& g, juce::Rectangle<float> r, bool h, bool) { g.setColour (accent ? veui::redDeep : juce::Colour (0xff050404)); g.fillRoundedRectangle (r, 4); g.setColour (h || accent ? veui::redHi : juce::Colour (0xff4a4442)); g.drawRoundedRectangle (r.reduced (0.5f), 4, 1.2f); g.setColour (veui::text); g.setFont (veui::serif (16.0f, true)); g.drawText (t, r, juce::Justification::centred); };
+        b.draw = [label, accent] (juce::Graphics& g, juce::Rectangle<float> r, bool h, bool)
+        {
+            const bool a = accent ? accent() : false;
+            g.setColour (a ? veui::redDeep : juce::Colour (0xff050404)); g.fillRoundedRectangle (r, 4);
+            g.setColour (h || a ? veui::redHi : juce::Colour (0xff4a4442)); g.drawRoundedRectangle (r.reduced (0.5f), 4, 1.2f);
+            g.setColour (veui::text); g.setFont (veui::serif (15.5f, true)); g.drawFittedText (label(), r.reduced (6, 0).toNearestInt(), juce::Justification::centred, 1);
+        };
         addAndMakeVisible (b);
     };
-    btn (closeB, "CERRAR", false); btn (calB, "CALIBRAR ENTRADA", true);
+    btn (closeB, [] { return juce::String ("CERRAR"); }, {});
+    btn (calB, [] { return juce::String ("CALIBRAR ENTRADA"); }, {});
+    btn (listenB, [this] { return listener.active ? juce::String ("DETENER  (") + juce::String (listener.listened(), 0) + " s)" : juce::String ("ESCUCHAR MI VOZ"); }, [this] { return listener.active; });
+    btn (createB, [] { return juce::String ("CREAR PRESET PARA MI VOZ"); }, [this] { return listener.prof.valid && ! listener.active; });
+    btn (styleB, [this] { return "ESTILO: " + veai::styles()[style]; }, {});
+    btn (sendB, [] { return juce::String ("ENVIAR"); }, {});
     closeB.onClick = [this] { setVisible (false); };
-    calB.onClick = [this] { proc.calibrateInput(); repaint(); };
-    autoT = std::make_unique<LedToggle> (p, "autocal", "AUTO CALIBRACION"); addAndMakeVisible (*autoT);
+    calB.onClick = [this] { proc.calibrateInput(); log.push_back ({ false, "Ajuste la ganancia de entrada para que la voz llegue a -18 LUFS." }); repaint(); };
+    listenB.onClick = [this]
+    {
+        if (listener.active)
+        {
+            listener.stop();
+            const auto& v = listener.prof;
+            log.push_back ({ false, v.valid ? "Escuche " + juce::String (v.voicedSec, 1) + " s de voz. Elegi el estilo y toca CREAR PRESET PARA MI VOZ."
+                                            : juce::String ("No llego suficiente voz. Revisa que la pista suene y que el VST este en ella, y canta unos segundos.") });
+        }
+        else { listener.start(); log.push_back ({ false, "Escuchando... canta o reproduci la voz (10 a 30 s es ideal). Toca DETENER al terminar." }); }
+        repaint();
+    };
+    createB.onClick = [this]
+    {
+        if (listener.active) listener.stop();
+        log.push_back ({ false, veai::buildPreset (proc, listener.prof, style) });
+        editor.presetChanged();
+        repaint();
+    };
+    styleB.onClick = [this]
+    {
+        juce::PopupMenu m;
+        for (int i = 0; i < veai::styles().size(); ++i) m.addItem (i + 1, veai::styles()[i], true, i == style);
+        juce::Component::SafePointer<AnalysisPanel> sp (this);
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&styleB), [sp] (int r) { if (sp != nullptr && r > 0) { sp->style = r - 1; sp->repaint(); } });
+    };
+    sendB.onClick = [this] { send (input.getText()); };
+    input.setFont (veui::serif (17.0f, false));
+    input.setTextToShowWhenEmpty ("Escribi un ajuste: mas brillo, menos reverb, saca las eses...", veui::dim);
+    input.setIndents (10, 8);
+    input.onReturnKey = [this] { send (input.getText()); };
+    addAndMakeVisible (input);
+    autoT = std::make_unique<LedToggle> (p, "autocal", "AUTO CALIBRACION", 15.0f); addAndMakeVisible (*autoT);
+    log.push_back ({ false, "Hola. Puedo escuchar tu voz y armarte un preset a medida, o ajustar el preset actual. Escribime lo que queres cambiar." });
+}
+
+inline void AnalysisPanel::send (const juce::String& text)
+{
+    if (text.trim().isEmpty()) return;
+    log.push_back ({ true, text.trim() });
+    log.push_back ({ false, veai::applyCommand (proc, text) });
+    while (log.size() > 40) log.erase (log.begin());
+    input.clear();
+    editor.rebuildRack();
+    repaint();
+}
+
+inline void AnalysisPanel::timerCallback()
+{
+    listener.pull();
+    if (++tick % 4 == 0) proc.analyse();
+    repaint (0, 0, 490, getHeight());
+    listenB.repaint(); createB.repaint();
 }
 
 inline void AnalysisPanel::resized()
 {
-    auto r = getLocalBounds().reduced (30);
-    calB.setBounds (r.getX(), r.getBottom() - 42, 230, 42);
-    autoT->setBounds (r.getX() + 250, r.getBottom() - 40, 260, 38);
-    closeB.setBounds (r.getRight() - 140, r.getBottom() - 42, 140, 42);
+    listenB.setBounds (36, 130, 210, 40); styleB.setBounds (254, 130, 200, 40);
+    createB.setBounds (36, 178, 418, 40);
+    calB.setBounds (36, getHeight() - 74, 200, 36); autoT->setBounds (250, getHeight() - 72, 210, 32);
+    const auto la = logArea();
+    input.setBounds ((int) la.getX(), (int) la.getBottom() + 52, (int) la.getWidth() - 110, 36);
+    sendB.setBounds ((int) la.getRight() - 100, (int) la.getBottom() + 52, 100, 36);
+    closeB.setBounds (getWidth() - 150, 28, 116, 34);
+}
+
+inline void AnalysisPanel::mouseUp (const juce::MouseEvent& e)
+{
+    for (auto& [r, t] : chips) if (r.contains (e.position)) { send (t); return; }
 }
 
 inline void AnalysisPanel::paint (juce::Graphics& g)
@@ -1051,52 +1133,94 @@ inline void AnalysisPanel::paint (juce::Graphics& g)
     g.setColour (juce::Colours::black.withAlpha (0.6f)); g.fillRect (r);
     metalPanel (g, r.reduced (8), 8.0f);
     g.setColour (red.withAlpha (0.6f)); g.drawRoundedRectangle (r.reduced (8.5f), 8, 1.2f);
-    g.setColour (text); g.setFont (serif (30.0f, true, 0.06f)); g.drawText ("ANALISIS DE LA VOZ", juce::Rectangle<float> (40, 30, 600, 40), juce::Justification::centredLeft);
-    g.setColour (warm.withAlpha (0.8f)); g.setFont (serif (16.0f, false));
-    g.drawText ("Canta o reproduci la voz unos segundos. Los presets estan calibrados para una entrada cerca de -18 LUFS.", juce::Rectangle<float> (40, 70, r.getWidth() - 80, 24), juce::Justification::centredLeft);
-    engraved (g, 36, r.getWidth() - 36, 104);
-    const auto& a = proc.an;
-    // espectro
-    auto sp = juce::Rectangle<float> (40, 124, 520, 250);
-    g.setColour (juce::Colour (0xff050404)); g.fillRoundedRectangle (sp, 5);
-    for (int b = 0; b < 24; ++b)
+    g.setColour (text); g.setFont (serif (28.0f, true, 0.06f)); g.drawText ("ASISTENTE DE VOZ", juce::Rectangle<float> (36, 26, 500, 40), juce::Justification::centredLeft);
+    g.setColour (warm.withAlpha (0.8f)); g.setFont (serif (15.0f, false));
+    g.drawText ("1. Escucha tu voz   2. Elegi el estilo   3. Crea el preset   4. Pedi ajustes por chat", juce::Rectangle<float> (36, 66, 700, 22), juce::Justification::centredLeft);
+    engraved (g, 30, r.getWidth() - 30, 100);
+    g.setColour (juce::Colours::white.withAlpha (0.07f)); g.drawLine (480, 116, 480, r.getHeight() - 30, 1.0f);
+    // nivel mientras escucha
     {
-        const float v = juce::jlimit (0.0f, 1.0f, (a.bands[b] + 40.0f) / 36.0f);
-        auto bar = juce::Rectangle<float> (sp.getX() + 10 + b * 20.8f, sp.getBottom() - 26 - v * (sp.getHeight() - 40), 15, v * (sp.getHeight() - 40));
-        g.setGradientFill (juce::ColourGradient (redHi, 0, bar.getY(), redDeep, 0, sp.getBottom(), false)); g.fillRect (bar);
+        auto lb = juce::Rectangle<float> (36, 228, 418, 6);
+        g.setColour (juce::Colour (0xff2a0a0b)); g.fillRoundedRectangle (lb, 3);
+        const float il = proc.inMeter.momentary.load();
+        g.setColour (listener.active ? redHi : red); g.fillRoundedRectangle (lb.withWidth (lb.getWidth() * juce::jlimit (0.0f, 1.0f, (il + 60.0f) / 60.0f)), 3);
     }
-    g.setColour (dim); g.setFont (cond (12.0f));
-    const char* fl[] = { "60", "250", "1k", "4k", "16k" };
-    for (int i = 0; i < 5; ++i) g.drawText (fl[i], juce::Rectangle<float> (sp.getX() + 10 + i * 5.4f * 20.8f - 6, sp.getBottom() - 20, 40, 14), juce::Justification::centredLeft);
-    // metricas
-    auto m = juce::Rectangle<float> (590, 124, r.getWidth() - 630, 250);
-    auto row = [&] (const juce::String& name, const juce::String& val, float warnAmt)
+    // perfil de la voz (o el analisis en vivo)
+    const auto& v = listener.prof;
+    const auto& a = proc.an;
+    auto m = juce::Rectangle<float> (36, 246, 418, 26 * 9);
+    auto row = [&] (const juce::String& name, const juce::String& val, bool warn)
     {
-        auto rr = m.removeFromTop (30);
-        g.setColour (warm); g.setFont (serif (17.0f, false)); g.drawText (name, rr, juce::Justification::centredLeft);
-        g.setColour (warnAmt > 0.5f ? redHi : text); g.setFont (cond (17.0f, true)); g.drawText (val, rr, juce::Justification::centredRight);
+        auto rr = m.removeFromTop (26);
+        g.setColour (warm); g.setFont (serif (15.5f, false)); g.drawText (name, rr, juce::Justification::centredLeft);
+        g.setColour (warn ? redHi : text); g.setFont (cond (15.5f, true)); g.drawText (val, rr, juce::Justification::centredRight);
         g.setColour (juce::Colours::white.withAlpha (0.06f)); g.drawLine (rr.getX(), rr.getBottom(), rr.getRight(), rr.getBottom(), 1.0f);
     };
-    auto db = [] (float v) { return v <= -99.0f ? juce::String ("--") : juce::String (v, 1); };
-    row ("Loudness de entrada (short-term)", db (a.lufs) + " LUFS", a.lufs < -30 || a.lufs > -10 ? 1.0f : 0.0f);
-    row ("Pico", db (a.peak) + " dBFS", a.peak > -1.0f ? 1.0f : 0.0f);
-    row ("Graves (40-150 Hz)", juce::String (a.low, 1) + " dB", a.low > -9 ? 1.0f : 0.0f);
-    row ("Barro (200-500 Hz)", juce::String (a.mud, 1) + " dB", a.mud > -2.5f ? 1.0f : 0.0f);
-    row ("Aspereza (2-5 kHz)", juce::String (a.harsh, 1) + " dB", a.harsh > -9 ? 1.0f : 0.0f);
-    row ("Sibilancia (5-10 kHz)", juce::String (a.sib, 1) + " dB", a.sib > -13 ? 1.0f : 0.0f);
-    row ("Rango dinamico", juce::String (a.dr, 1) + " LU", a.dr > 14 ? 1.0f : 0.0f);
-    row ("Mono / estereo", a.corr > 0.98f ? juce::String ("Mono") : "Estereo (corr " + juce::String (a.corr, 2) + ")", a.corr < 0.3f ? 1.0f : 0.0f);
-    // notas
-    auto n = juce::Rectangle<float> (40, 392, r.getWidth() - 80, 150);
-    g.setColour (text); g.setFont (serif (19.0f, true)); g.drawText ("SUGERENCIAS", n.removeFromTop (28), juce::Justification::centredLeft);
-    g.setFont (serif (16.5f, false));
-    for (auto& s : a.notes) { g.setColour (redHi); g.fillEllipse (n.getX() + 2, n.getY() + 9, 6, 6); g.setColour (warm); g.drawText (s, n.removeFromTop (24).withTrimmedLeft (16), juce::Justification::centredLeft); }
-    if (a.valid)
+    auto db = [] (float x) { return x <= -99.0f ? juce::String ("--") : juce::String (x, 1); };
+    if (v.valid)
     {
-        g.setColour (dim); g.setFont (cond (15.0f));
-        g.drawText ("Ganancia sugerida: " + juce::String (a.suggestIn, 1) + " dB   |   Auto calibracion: " + juce::String (proc.agcDb.load(), 1) + " dB",
-                    juce::Rectangle<float> (40, r.getHeight() - 110, r.getWidth() - 80, 24), juce::Justification::centredLeft);
+        g.setColour (text); g.setFont (serif (17.0f, true)); g.drawText ("TU VOZ (" + juce::String (v.voicedSec, 1) + " s analizados)", m.removeFromTop (26), juce::Justification::centredLeft);
+        row ("Loudness / pico", db (v.lufs) + " LUFS / " + db (v.peak) + " dBFS", v.peak > -1.0f);
+        row ("Nota media (rango)", v.f0med > 0 ? juce::String (juce::roundToInt (v.f0med)) + " Hz (" + juce::String (juce::roundToInt (v.f0lo)) + "-" + juce::String (juce::roundToInt (v.f0hi)) + ")" : juce::String ("--"), false);
+        row ("Rango dinamico", juce::String (v.dr, 1) + " dB", v.dr > 12.0f);
+        row ("Graves / barro", juce::String (v.bands[0] - veai::targetDb (0), 1) + " / " + juce::String (v.bands[4] - veai::targetDb (4), 1) + " dB", v.bands[4] - veai::targetDb (4) > 2.0f);
+        row ("Presencia / aire", juce::String (v.bands[14] - veai::targetDb (14), 1) + " / " + juce::String (v.bands[19] - veai::targetDb (19), 1) + " dB", false);
+        row ("Eses", juce::String (juce::roundToInt (v.sibFreq)) + " Hz, +" + juce::String (v.sibExcess, 1) + " dB", v.sibExcess > 8.0f);
+        row ("Resonancias", v.res.empty() ? juce::String ("ninguna marcada") : juce::String (juce::roundToInt (v.res[0].first)) + " Hz" + (v.res.size() > 1 ? ", " + juce::String (juce::roundToInt (v.res[1].first)) + " Hz" : juce::String()), ! v.res.empty());
+        row ("Piso de ruido", db (v.noise) + " dBFS", v.noise > -55.0f);
     }
+    else
+    {
+        g.setColour (text); g.setFont (serif (17.0f, true)); g.drawText ("ENTRADA EN VIVO", m.removeFromTop (26), juce::Justification::centredLeft);
+        row ("Loudness (short-term)", db (a.lufs) + " LUFS", a.lufs < -30 || a.lufs > -10);
+        row ("Pico", db (a.peak) + " dBFS", a.peak > -1.0f);
+        row ("Barro (200-500 Hz)", juce::String (a.mud, 1) + " dB", a.mud > -2.5f);
+        row ("Aspereza (2-5 kHz)", juce::String (a.harsh, 1) + " dB", a.harsh > -9.0f);
+        row ("Sibilancia (5-10 kHz)", juce::String (a.sib, 1) + " dB", a.sib > -13.0f);
+        row ("Mono / estereo", a.corr > 0.98f ? juce::String ("Mono") : "Estereo (" + juce::String (a.corr, 2) + ")", a.corr < 0.3f);
+        g.setColour (dim); g.setFont (serif (14.5f, false));
+        g.drawFittedText ("Toca ESCUCHAR MI VOZ y canta unos segundos: el asistente mide tu voz y arma un preset limpio a medida.", m.removeFromTop (44).toNearestInt(), juce::Justification::topLeft, 2);
+    }
+    // chat
+    g.setColour (text); g.setFont (serif (19.0f, true)); g.drawText ("AJUSTES POR CHAT", juce::Rectangle<float> (500, 116, 300, 26), juce::Justification::centredLeft);
+    const auto la = logArea();
+    g.setColour (juce::Colour (0xff050404)); g.fillRoundedRectangle (la, 5); g.setColour (juce::Colour (0xff2e2a28)); g.drawRoundedRectangle (la, 5, 1.0f);
+    {
+        juce::Graphics::ScopedSaveState ss (g); g.reduceClipRegion (la.reduced (2).toNearestInt());
+        float y = la.getBottom() - 8;
+        const float w = la.getWidth() - 28;
+        for (int i = (int) log.size() - 1; i >= 0 && y > la.getY(); --i)
+        {
+            const auto& msg = log[(size_t) i];
+            juce::AttributedString as; as.setJustification (juce::Justification::topLeft); as.setWordWrap (juce::AttributedString::byWord);
+            as.append (msg.text, serif (15.0f, msg.user), msg.user ? juce::Colours::white : warm);
+            juce::TextLayout tl; tl.createLayout (as, w - 20);
+            const float h = tl.getHeight() + 14;
+            y -= h + 6;
+            auto bub = juce::Rectangle<float> (msg.user ? la.getX() + 60 : la.getX() + 10, y, w - 50, h);
+            g.setColour (msg.user ? juce::Colour (0xff4a0a0e) : juce::Colour (0xff151211)); g.fillRoundedRectangle (bub, 6);
+            g.setColour (msg.user ? red.withAlpha (0.6f) : juce::Colour (0xff2e2a28)); g.drawRoundedRectangle (bub, 6, 1.0f);
+            tl.draw (g, bub.reduced (10, 7));
+        }
+    }
+    // atajos
+    chips.clear();
+    const char* sugg[] = { "mas brillo", "menos reverb", "mas comprimida", "saca las eses", "menos barro", "mas seca", "menos saturacion", "mas cuerpo" };
+    float x = la.getX(), yy = la.getBottom() + 10;
+    g.setFont (cond (13.5f, true));
+    for (auto* t : sugg)
+    {
+        const float tw = juce::GlyphArrangement::getStringWidth (cond (13.5f, true), t) + 18;
+        if (x + tw > la.getRight()) break;
+        auto cr = juce::Rectangle<float> (x, yy, tw, 26);
+        g.setColour (juce::Colour (0xff0c0a0a)); g.fillRoundedRectangle (cr, 13); g.setColour (red.withAlpha (0.55f)); g.drawRoundedRectangle (cr, 13, 1.0f);
+        g.setColour (warm); g.drawText (t, cr, juce::Justification::centred);
+        chips.push_back ({ cr, t });
+        x += tw + 6;
+    }
+    auto ib = input.getBounds().toFloat();
+    g.setColour (juce::Colour (0xff050404)); g.fillRoundedRectangle (ib, 5);
+    g.setColour (input.hasKeyboardFocus (true) ? red : juce::Colour (0xff4a4442)); g.drawRoundedRectangle (ib.reduced (0.5f), 5, 1.2f);
 }
 
 // ------------------------------------------------------------------ editor
@@ -1155,7 +1279,7 @@ inline VocalEngineEditor::VocalEngineEditor (VocalEngineProcessor& p) : hk::Scal
             g.setColour (veui::text); g.setFont (veui::cond (14.0f, true)); g.drawText (t, r, juce::Justification::centred);
         };
     };
-    iconBtn (anaB, small ("ANALISIS", [this] { return analysis.isVisible(); }), [this] { if (analysis.isVisible()) analysis.setVisible (false); else openAnalysis(); }, "Analisis de la voz y calibracion");
+    iconBtn (anaB, small ("ASISTENTE DE VOZ", [this] { return analysis.isVisible(); }), [this] { if (analysis.isVisible()) analysis.setVisible (false); else openAnalysis(); }, "Escuchar la voz, crear un preset a medida y ajustar por chat");
     iconBtn (gmB, small ("GAIN MATCH", [this] { return proc.apvts.getRawParameterValue ("gm")->load() > 0.5f; }), [this]
     {
         auto* prm = proc.apvts.getParameter ("gm"); prm->beginChangeGesture(); prm->setValueNotifyingHost (prm->getValue() > 0.5f ? 0.0f : 1.0f); prm->endChangeGesture(); repaint();
@@ -1363,7 +1487,7 @@ inline void VocalEngineEditor::showSettings()
     m.addItem (30, "Auto calibracion de entrada", true, proc.apvts.getRawParameterValue ("autocal")->load() > 0.5f);
     m.addItem (31, "Gain match", true, proc.apvts.getRawParameterValue ("gm")->load() > 0.5f);
     m.addItem (37, "Guardia de ruido (corta el hiss de la interfaz)", true, proc.apvts.getRawParameterValue ("nguard")->load() > 0.5f);
-    m.addItem (32, "Analisis de la voz...");
+    m.addItem (32, "Asistente de voz...");
     m.addSeparator();
     m.addItem (33, "Guardar cadena del rack...");
     m.addSubMenu ("Cargar cadena", load);
@@ -1467,7 +1591,7 @@ inline void VocalEngineEditor::drawHeader (juce::Graphics& g)
     g.setColour (text.withAlpha (0.7f)); g.fillRect (136, 14, 2, 64);
     g.setColour (text); g.setFont (serif (38.0f, true)); g.drawText ("ZF- VOCAL ENGINE", juce::Rectangle<float> (160, 12, 380, 44), juce::Justification::centredLeft);
     g.setColour (warm); g.setFont (serif (15.5f, false, 0.32f)); g.drawText ("VOCAL PROCESSOR SUITE", juce::Rectangle<float> (164, 54, 380, 22), juce::Justification::centredLeft);
-    { auto vb = juce::Rectangle<float> (466, 22, 44, 26); g.setColour (red); g.fillRoundedRectangle (vb, 4); g.setColour (text); g.setFont (serif (17.0f, true)); g.drawText ("V2", vb, juce::Justification::centred); }
+    { auto vb = juce::Rectangle<float> (466, 22, 44, 26); g.setColour (red); g.fillRoundedRectangle (vb, 4); g.setColour (text); g.setFont (serif (17.0f, true)); g.drawText ("V3", vb, juce::Justification::centred); }
     // visor del preset
     auto pb = juce::Rectangle<float> (536, 14, 480, 62);
     g.setColour (juce::Colour (0xff0b0a09)); g.fillRoundedRectangle (pb, 6);
