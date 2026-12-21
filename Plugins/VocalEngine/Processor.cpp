@@ -58,6 +58,11 @@ Layout VocalEngineProcessor::layout (std::shared_ptr<TypeRef> ref)
     l.add (pBool ("fx_bon", "Doubler On", false));
     l.add (pFloat ("fx_bamt", "Doubler Amount", { 0.0f, 100.0f, 0.1f }, 40.0f, "%", 0));
     l.add (pFloat ("fx_width", "Stereo Width", { 0.0f, 200.0f, 0.1f }, 100.0f, "%", 0));
+    l.add (pChoice ("fx_dtype", "Delay Type", { "Tape", "Ping Pong", "Duck", "Multi-Tap" }, 0));
+    l.add (pChoice ("fx_rtype", "Reverb Type", { "Plate", "Hall", "Room", "Chamber", "Spring", "Shimmer" }, 0));
+    l.add (pFloat ("fx_dtone", "Delay Tone", rangeSkew (800.0f, 12000.0f, 3000.0f), 4500.0f, "Hz", 0));
+    l.add (pFloat ("fx_rpre", "Reverb Predelay", { 0.0f, 150.0f, 0.1f }, 20.0f, "ms", 0));
+    l.add (pFloat ("fx_rdamp", "Reverb Damp", { 0.0f, 10.0f, 0.01f }, 4.0f, "", 1));
     l.add (pFloat ("input", "Input", { -24.0f, 24.0f, 0.1f }, 0.0f, "dB", 1));
     l.add (pBool ("autocal", "Auto Calibration", true));
     l.add (pFloat ("output", "Output", rangeSkew (-60.0f, 6.0f, -10.0f), 0.0f, "dB", 1));
@@ -65,6 +70,7 @@ Layout VocalEngineProcessor::layout (std::shared_ptr<TypeRef> ref)
     l.add (pBool ("power", "Power", true));
     l.add (pBool ("gm", "Gain Match", false));
     l.add (pChoice ("os", "Oversampling", { "Off", "2x", "4x" }, 1));
+    l.add (pBool ("nguard", "Noise Guard", true));
     l.add (pFloat ("ceiling", "Safety Ceiling", { -3.0f, -0.1f, 0.1f }, -1.0f, "dBTP", 1));
     return l;
 }
@@ -74,7 +80,7 @@ VocalEngineProcessor::VocalEngineProcessor (std::shared_ptr<TypeRef> ref)
       typeRef (ref)
 {
     uiScale = 0.8f;
-    keepOnPreset = { "power", "os", "ceiling", "autocal", "gm" };
+    keepOnPreset = { "power", "os", "ceiling", "autocal", "gm", "nguard" };
     for (int s = 0; s < ve::kSlots; ++s)
     {
         pType[s] = apvts.getRawParameterValue (pid (s, "type")); pOn[s] = apvts.getRawParameterValue (pid (s, "on"));
@@ -82,9 +88,9 @@ VocalEngineProcessor::VocalEngineProcessor (std::shared_ptr<TypeRef> ref)
         for (int k = 0; k < ve::kParams; ++k) pP[s][k] = apvts.getRawParameterValue ("s" + juce::String (s) + "_p" + juce::String (k + 1));
     }
     auto P = [this] (const char* id) { return apvts.getRawParameterValue (id); };
-    pIn = P ("input"); pAuto = P ("autocal"); pOut = P ("output"); pMixAll = P ("mix"); pPower = P ("power"); pGm = P ("gm"); pOs = P ("os"); pCeil = P ("ceiling");
+    pIn = P ("input"); pAuto = P ("autocal"); pOut = P ("output"); pMixAll = P ("mix"); pPower = P ("power"); pGm = P ("gm"); pOs = P ("os"); pCeil = P ("ceiling"); pNg = P ("nguard");
     fPon = P ("fx_pon"); fPamt = P ("fx_pamt"); fKey = P ("fx_key"); fScale = P ("fx_scale"); fForm = P ("fx_form"); fDon = P ("fx_don"); fDtime = P ("fx_dtime");
-    fDfb = P ("fx_dfb"); fDmix = P ("fx_dmix"); fRon = P ("fx_ron"); fRsize = P ("fx_rsize"); fRmix = P ("fx_rmix"); fBon = P ("fx_bon"); fBamt = P ("fx_bamt"); fWidth = P ("fx_width");
+    fDfb = P ("fx_dfb"); fDmix = P ("fx_dmix"); fRon = P ("fx_ron"); fRsize = P ("fx_rsize"); fRmix = P ("fx_rmix"); fBon = P ("fx_bon"); fBamt = P ("fx_bamt"); fWidth = P ("fx_width"); fDtype = P ("fx_dtype"); fRtype = P ("fx_rtype"); fDtone = P ("fx_dtone"); fRpre = P ("fx_rpre"); fRdamp = P ("fx_rdamp");
 
     for (auto& pr : presetInfo())
     {
@@ -299,6 +305,21 @@ void VocalEngineProcessor::randomizeModule (int pos)
 }
 
 // ------------------------------------------------------------------ modulos (creacion fuera del audio)
+int VocalEngineProcessor::bottomType (int i) const
+{
+    static const int dt[4] = { ve::T_ANALOG_TAPE_DELAY, ve::T_PING_PONG_DELAY, ve::T_DUCKING_DELAY, ve::T_MULTI_TAP_DELAY };
+    static const int rt[6] = { ve::T_VINTAGE_PLATE_REVERB, ve::T_HALL_REVERB, ve::T_ROOM_REVERB, ve::T_CHAMBER_REVERB, ve::T_SPRING_REVERB, ve::T_SHIMMER_REVERB };
+    switch (i)
+    {
+        case 0: return ve::T_PITCH_CORRECTION;
+        case 1: return ve::T_FORMANT_SHIFTER;
+        case 2: return ve::T_VOCAL_DOUBLER;
+        case 3: return dt[juce::jlimit (0, 3, (int) std::lround (fDtype->load()))];
+        case 4: return rt[juce::jlimit (0, 5, (int) std::lround (fRtype->load()))];
+        default: return ve::T_STEREO_WIDTH;
+    }
+}
+
 ve::Module* VocalEngineProcessor::makeModule (int type, int osIdx)
 {
     auto m = ve::create (type);
@@ -350,7 +371,15 @@ void VocalEngineProcessor::syncModules (bool immediate)
         s.pendMod = makeModule (t, o); s.pendType = t; s.pendOs = o;
         s.hasPending.store (true, std::memory_order_release);
     }
-    for (auto& s : bottom) delete s.retired.exchange (nullptr);
+    for (int i = 0; i < 6; ++i)
+    {
+        auto& s = bottom[i];
+        delete s.retired.exchange (nullptr);
+        const int t = bottomType (i);
+        if (immediate || s.hasPending.load (std::memory_order_acquire) || s.curType.load() == t) continue;
+        s.pendMod = makeModule (t, 0); s.pendType = t; s.pendOs = 0;
+        s.hasPending.store (true, std::memory_order_release);
+    }
 }
 
 void VocalEngineProcessor::timerCallback()
@@ -392,14 +421,14 @@ void VocalEngineProcessor::prepareToPlay (double s, int block)
             sl.curType = -1; sl.mod.reset();
         }
     syncModules (true);
-    for (int i = 0; i < 6; ++i) install (bottom[i], makeModule (bottomTypes[i], 0), bottomTypes[i], 0);
+    for (int i = 0; i < 6; ++i) install (bottom[i], makeModule (bottomType (i), 0), bottomType (i), 0);
     for (int c = 0; c < 2; ++c) { rawRing[c].assign ((size_t) ringSize, 0.0f); dryRing[c].assign ((size_t) ringSize, 0.0f); lm::kWeighting (fs, kPreA[c], kRlbA[c]); lm::kWeighting (fs, kPreB[c], kRlbB[c]); kPreA[c].reset(); kRlbA[c].reset(); kPreB[c].reset(); kRlbB[c].reset(); tp[c].init(); }
     ringPos = 0;
     safety.prepare (fs, 2.0); safety.setRelease (fs, 60.0);
     inMeter.prepare (fs); outMeter.prepare (fs);
     work.setSize (2, juce::jmax (block, 32), false, true, true);
     inG = dbToGain (pIn->load()); outG = dbToGain (pOut->load()); mixG = pMixAll->load() / 100.0f; powerG = pPower->load() > 0.5f ? 1.0f : 0.0f;
-    agcG = 1; gmG = 1; agcLvl = preLvl = postLvl = 0; gmCorr = 0; vuState = 0;
+    agcG = 1; gmG = 1; silentSamples = 0; idleG = 1.0f; agcLvl = preLvl = postLvl = 0; gmCorr = 0; vuState = 0;
     latencyNow = totalChainLatency() + safety.latency();
     updateHostLatency();
 }
@@ -498,6 +527,8 @@ void VocalEngineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             auto& s = rack[i];
             if ((s.curType != t || s.curOs != o) && ! s.hasPending) install (s, makeModule (t, o), t, o);
         }
+    if (isNonRealtime())
+        for (int i = 3; i <= 4; ++i) if (bottom[i].curType != bottomType (i) && ! bottom[i].hasPending) install (bottom[i], makeModule (bottomType (i), 0), bottomType (i), 0);
 
     // valores por bloque
     float tgt[ve::kSlots][ve::kParams];
@@ -520,12 +551,31 @@ void VocalEngineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         bon[2] = fBon->load() > 0.5f;
         const float dv[5] = { fBamt->load(), 10.0f, 18.0f, 100.0f, 0.0f };
         for (int k = 0; k < 5; ++k) bt[2][k] = N (ve::T_VOCAL_DOUBLER, k, dv[k]);
+        // delay y reverb de abajo: se mapean por etiqueta al tipo elegido
+        auto fill = [] (int type, float* out, std::initializer_list<std::pair<const char*, float>> vals)
+        {
+            const auto& d = ve::def (type);
+            for (int k = 0; k < ve::kParams; ++k) out[k] = k < d.n ? d.p[k].def : 0.5f;
+            for (auto& [lab, real] : vals)
+                for (int k = 0; k < d.n; ++k) if (juce::String (d.p[k].label) == lab) out[k] = ve::toNorm (d.p[k], real);
+        };
         bon[3] = fDon->load() > 0.5f;
-        const float tv[7] = { (float) kDtimeToSync[juce::jlimit (0, 7, (int) std::lround (fDtime->load()))], 375.0f, fDfb->load(), 2.0f, 3.0f, 4000.0f, fDmix->load() };
-        for (int k = 0; k < 7; ++k) bt[3][k] = N (ve::T_ANALOG_TAPE_DELAY, k, tv[k]);
+        {
+            const int t = bottom[3].curType.load();
+            if (t > 0) fill (t, bt[3], { { "SYNC", (float) kDtimeToSync[juce::jlimit (0, 7, (int) std::lround (fDtime->load()))] }, { "FEEDBACK", fDfb->load() }, { "MIX", fDmix->load() },
+                                        { "TONE", fDtone->load() }, { "WOW", 2.0f }, { "SAT", 3.0f }, { "DUCK", 70.0f }, { "PATTERN", 1.0f } });
+        }
         bon[4] = fRon->load() > 0.5f;
-        const float rv[6] = { 0.4f * std::pow (12.5f, fRsize->load() / 100.0f), fRmix->load(), 18.0f, 4.0f, 220.0f, 100.0f };
-        for (int k = 0; k < 6; ++k) bt[4][k] = N (ve::T_VINTAGE_PLATE_REVERB, k, rv[k]);
+        {
+            const int t = bottom[4].curType.load();
+            if (t > 0)
+            {
+                const auto& d = ve::def (t); float dec = 1.5f;
+                for (int k = 0; k < d.n; ++k) if (juce::String (d.p[k].label) == "DECAY") dec = d.p[k].a * std::pow (d.p[k].b / d.p[k].a, fRsize->load() / 100.0f);
+                fill (t, bt[4], { { "DECAY", dec }, { "SIZE", fRsize->load() * 0.1f }, { "MIX", fRmix->load() }, { "PREDELAY", fRpre->load() }, { "LOW CUT", 220.0f },
+                                  { "DAMP", fRdamp->load() }, { "TONE", 8000.0f * std::pow (0.2f, fRdamp->load() / 10.0f) } });
+            }
+        }
         const float wv = fWidth->load(); bon[5] = std::abs (wv - 100.0f) > 0.5f;
         const float wv4[4] = { wv, wv > 100.0f ? 140.0f : 20.0f, 0.0f, 0.0f };
         for (int k = 0; k < 4; ++k) bt[5][k] = N (ve::T_STEREO_WIDTH, k, wv4[k]);
@@ -536,6 +586,9 @@ void VocalEngineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     const bool autoCal = pAuto->load() > 0.5f, gm = pGm->load() > 0.5f;
     const float ceil = dbToGain (pCeil->load());
     const float sm = 1.0f - std::exp (-1.0f / (float) (0.02 * fs));
+    const bool ngOn = pNg->load() > 0.5f;
+    const float ngA = coef (0.5, fs), ngR = coef (60.0, fs), ngOpen = coef (1.5, fs), ngClose = coef (180.0, fs), ngHoldS = (float) (0.12 * fs);
+    auto lin2dbF = [] (float g) { return g > 1.0e-7f ? 20.0f * std::log10 (g) : -140.0f; };
     const float momC = coef (400.0, fs), agcC = coef (3000.0, fs), agcS = coef (2500.0, fs), gmC = coef (3000.0, fs), gmS = coef (800.0, fs);
     const float vuC = coef (300.0, fs), pkDecay = std::exp (-1.0f / (float) (0.35 * fs));
 
@@ -554,6 +607,12 @@ void VocalEngineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             int ap = anPos.load (std::memory_order_relaxed); anRing[(size_t) ap] = mono / (float) nch; anPos.store ((ap + 1) & ((int) anRing.size() - 1), std::memory_order_relaxed);
         }
         inMeter.process (ch[0], ch[nch > 1 ? 1 : 0], n, 0, -1.0f);
+        {   // si la entrada queda en silencio digital mas de 12 s (transporte parado) la salida se apaga sola
+            float a = 0; for (int c = 0; c < nch; ++c) for (int i = 0; i < n; ++i) a = juce::jmax (a, std::abs (ch[c][i]));
+            silentSamples = a < 1.0e-5f ? silentSamples + n : 0.0;
+            const float it = silentSamples > fs * 12.0 ? 0.0f : 1.0f;
+            idleG = it > idleG ? 1.0f : juce::jmax (it, idleG - (float) n / (float) (0.25 * fs));
+        }
         // entrada + calibracion automatica
         for (int i = 0; i < n; ++i)
         {
@@ -567,9 +626,21 @@ void VocalEngineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             float tg = 1.0f;
             if (autoCal) { if (l > -50.0f) { const float t = dbToGain (juce::jlimit (-9.0f, 9.0f, -20.3f - l)); agcG = t + agcS * (agcG - t); } tg = agcG; }
             else { agcG = 1.0f + agcS * (agcG - 1.0f); tg = agcG; }
+            // guardia de piso de ruido: el hiss de la interfaz (por debajo de -60 dBFS) no entra a la cadena,
+            // asi los compresores y la saturacion no lo levantan cuando no se canta o el transporte esta parado
+            float pk = 0; for (int c = 0; c < nch; ++c) pk = juce::jmax (pk, std::abs (ch[c][i] * tg));
+            ngEnv = pk + (pk > ngEnv ? ngA : ngR) * (ngEnv - pk);
+            float ngT = 1.0f;
+            if (ngOn)
+            {
+                const float l2 = lin2dbF (ngEnv);
+                if (l2 > -60.0f) ngHold = ngHoldS; else if (ngHold > 0) ngHold -= 1.0f;
+                if (l2 < -60.0f && ngHold <= 0) ngT = dbToGain (-juce::jmin (72.0f, (-60.0f - l2) * 3.0f));
+            }
+            ngG = ngT + (ngT > ngG ? ngOpen : ngClose) * (ngG - ngT);
             for (int c = 0; c < nch; ++c)
             {
-                ch[c][i] *= tg;
+                ch[c][i] *= tg * ngG;
                 dryRing[c][(size_t) ((ringPos + i) & (ringSize - 1))] = ch[c][i];
                 inPk = juce::jmax (inPk, std::abs (ch[c][i])); inSq += ch[c][i] * ch[c][i];
             }
@@ -616,6 +687,7 @@ void VocalEngineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             const int rp = (ringPos + i - chainLat - safety.latency() + ringSize * 4) & (ringSize - 1);
             const float rl = rawRing[0][(size_t) rp], rr = rawRing[nch > 1 ? 1 : 0][(size_t) rp];
             l = rl + (l - rl) * powerG; r = rr + (r - rr) * powerG;
+            l *= idleG; r *= idleG;
             ch[0][i] = l; if (nch > 1) ch[1][i] = r;
             oPkL = juce::jmax (oPkL, std::abs (l)); oPkR = juce::jmax (oPkR, std::abs (r));
             if (std::abs (l) >= ceil * 0.989f || std::abs (r) >= ceil * 0.989f) hit = true;

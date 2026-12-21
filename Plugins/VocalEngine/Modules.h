@@ -1046,11 +1046,12 @@ namespace ve
             float decay, mixv, pred, damp, lowcut = 120, width = 1.0f, scale;
             if (kind == 0) { decay = v[0]; mixv = v[1]; pred = v[2]; damp = v[3]; lowcut = v[4]; width = v[5] / 100.0f; scale = 0.62f; }
             else if (kind == 1) { decay = v[0]; mixv = v[1]; pred = v[2]; damp = v[3]; lowcut = v[4]; scale = 0.9f + v[5] / 10.0f * 0.9f; }
-            else { scale = 0.22f + v[0] / 10.0f * 0.45f; decay = v[1]; mixv = v[2]; pred = v[3]; damp = v[4]; width = v[5] / 100.0f; }
+            else if (kind == 2) { scale = 0.22f + v[0] / 10.0f * 0.45f; decay = v[1]; mixv = v[2]; pred = v[3]; damp = v[4]; width = v[5] / 100.0f; }
+            else { decay = v[0]; mixv = v[1]; pred = v[2]; damp = v[3]; lowcut = v[4]; scale = 0.35f + v[5] / 10.0f * 0.4f; }
             if (changed (v))
-                fdn.set (scale, decay, 16000.0f * std::pow (0.12f, damp / 10.0f) + 1500.0f, lowcut, kind == 0 ? 0.8f : (kind == 1 ? 1.4f : 0.6f), kind == 0 ? 0.6f : 1.0f);
+                fdn.set (scale, decay, (kind == 3 ? 9000.0f : 16000.0f) * std::pow (0.12f, damp / 10.0f) + 1500.0f, lowcut, kind == 0 ? 0.8f : (kind == 1 ? 1.4f : (kind == 3 ? 1.0f : 0.6f)), kind == 0 ? 0.6f : 1.0f);
             float dry, wet; wetDry (mixv / 100.0f, dry, wet);
-            wet *= kind == 2 ? 0.8f : 0.6f;
+            wet *= kind == 2 ? 0.8f : (kind == 3 ? 0.7f : 0.6f);
             const float pd = pred * 0.001f * (float) fs;
             for (int i = 0; i < n; ++i)
             {
@@ -1308,6 +1309,217 @@ namespace ve
         }
     };
 
+
+    // ============================================================== V2
+    struct MBComp : Module   // THRESH RATIO LOWTRIM LOWXO HIGHTRIM HIGHXO ATTACK RELEASE
+    {
+        Biquad l1[2], l2[2], m1[2], m2[2]; GRSmooth s[3];
+        void reset() override { for (auto* b : { l1, l2, m1, m2 }) { b[0].reset(); b[1].reset(); } for (auto& x : s) x.gr = 0; forceUpdate(); }
+        void process (float* const* ch, int nch, int n, const float* v) noexcept override
+        {
+            if (changed (v))
+            {
+                for (int c = 0; c < 2; ++c) { l1[c].setLowPass (fs, v[3], 0.7071); l2[c].copyCoefs (l1[c]); m1[c].setLowPass (fs, v[5], 0.7071); m2[c].copyCoefs (m1[c]); }
+                s[0].set (fs, v[6] * 1.6f, v[7] * 1.4f); s[1].set (fs, v[6], v[7]); s[2].set (fs, v[6] * 0.5f, v[7] * 0.7f);
+            }
+            const float r = v[1];
+            const float mk = juce::jmin (8.0f, 0.36f * -v[0] * (1.0f - 1.0f / r));
+            const float trim[3] = { dbToGain (v[2] + mk), dbToGain (mk), dbToGain (v[4] + mk) };
+            const float thr[3] = { v[0] + 2.0f, v[0], v[0] - 2.0f };
+            float mx = 0;
+            for (int i = 0; i < n; ++i)
+            {
+                float b[3][2] {}; float lv[3] {};
+                for (int c = 0; c < nch; ++c)
+                {
+                    const float x = ch[c][i];
+                    const float lo = l2[c].process (l1[c].process (x)), rest = x - lo;
+                    const float mid = m2[c].process (m1[c].process (rest)), hi = rest - mid;
+                    b[0][c] = lo; b[1][c] = mid; b[2][c] = hi;
+                    for (int k = 0; k < 3; ++k) lv[k] = juce::jmax (lv[k], std::abs (b[k][c]));
+                }
+                float g[3];
+                for (int k = 0; k < 3; ++k) { const float gr = s[k].process (grDb (lin2db (lv[k]), thr[k], r, 6.0f)); mx = juce::jmax (mx, gr); g[k] = dbToGain (-gr) * trim[k]; }
+                for (int c = 0; c < nch; ++c) ch[c][i] = b[0][c] * g[0] + b[1][c] * g[1] + b[2][c] * g[2];
+            }
+            meter = mx;
+        }
+    };
+
+    struct ParallelComp : Module   // THRESH RATIO ATTACK RELEASE BLEND DRIVE TONE
+    {
+        GRSmooth s; Tilt tilt; DC2 dc;
+        void reset() override { s.gr = 0; tilt.reset(); dc.prepare (fs); forceUpdate(); }
+        void process (float* const* ch, int nch, int n, const float* v) noexcept override
+        {
+            if (changed (v)) { s.set (fs, v[2], v[3]); tilt.set (fs, v[6]); }
+            const float mk = dbToGain (juce::jmin (24.0f, 0.75f * -v[0] * (1.0f - 1.0f / v[1])));
+            const float blend = v[4] / 100.0f * 0.75f, k = 1.0f + v[5] * 0.5f, comp = satComp (k);
+            float mx = 0;
+            for (int i = 0; i < n; ++i)
+            {
+                float lvl = 0; for (int c = 0; c < nch; ++c) lvl = juce::jmax (lvl, std::abs (ch[c][i]));
+                const float gr = s.process (grDb (lin2db (lvl), v[0], v[1], 3.0f)); mx = juce::jmax (mx, gr);
+                const float g = dbToGain (-gr) * mk;
+                for (int c = 0; c < nch; ++c)
+                {
+                    float w = ch[c][i] * g;
+                    w = dc.d[c].process (shape (satTube, w * k, 0.1f) * comp);
+                    ch[c][i] += tilt.p (c, w) * blend;
+                }
+            }
+            meter = mx;
+        }
+    };
+
+    // armonicos reales: la banda se normaliza por su envolvente y pasa por polinomios de Chebyshev
+    // (T_n(cos t) = cos(n t): cada orden genera exactamente su armonico)
+    struct Harmonics : Module   // AMOUNT 2ND 3RD 4TH 5TH HIGH FOCUS MIX
+    {
+        BQ2 hp, hp2; Env env[2]; DC2 dc;
+        void reset() override { hp.reset(); hp2.reset(); env[0].v = env[1].v = 0; dc.prepare (fs); forceUpdate(); }
+        void process (float* const* ch, int nch, int n, const float* v) noexcept override
+        {
+            if (changed (v)) { Biquad t; t.setHighPass (fs, v[6], 0.7071); hp.copy (t); t.setHighPass (fs, v[6] * 1.6f, 0.7071); hp2.copy (t); env[0].set (fs, 0.05, 15.0); env[1].set (fs, 0.05, 15.0); }
+            const float amt = v[0] / 10.0f * 0.55f, mix = v[7] / 100.0f;
+            float a[9] {};
+            a[2] = v[1] / 100.0f; a[3] = v[2] / 100.0f; a[4] = v[3] / 100.0f * 0.8f; a[5] = v[4] / 100.0f * 0.7f;
+            a[6] = v[5] / 100.0f * 0.9f; a[7] = v[5] / 100.0f * 0.75f; a[8] = v[5] / 100.0f * 0.6f;
+            for (int c = 0; c < nch; ++c)
+            {
+                float* x = ch[c];
+                for (int i = 0; i < n; ++i)
+                {
+                    const float b = hp.b[c].process (x[i]);
+                    const float e = env[c].process (std::abs (b)) + 1.0e-5f;
+                    const float u = juce::jlimit (-1.0f, 1.0f, b / e);
+                    float t0 = 1.0f, t1 = u, h = 0.0f;
+                    for (int k = 2; k <= 8; ++k) { const float t2 = 2.0f * u * t1 - t0; h += a[k] * t2; t0 = t1; t1 = t2; }
+                    const float gen = hp2.b[c].process (dc.d[c].process (h * e));
+                    x[i] += gen * amt * mix;
+                }
+            }
+        }
+    };
+
+    struct SpringReverb : Module   // DECAY MIX TENSION TONE DRIP WIDTH
+    {
+        static constexpr int AP = 14;
+        DLine d[2], d2[2]; float apx[2][AP] {}, apy[2][AP] {}; BQ2 lp, hp; float len[2] {}, len2[2] {}, fbS[2] {};
+        void alloc() override { for (auto& x : d) x.prepare ((int) (fs * 0.12)); for (auto& x : d2) x.prepare ((int) (fs * 0.06)); }
+        void reset() override { for (auto& x : d) x.clear(); for (auto& x : d2) x.clear(); for (auto& a : apx) for (auto& v : a) v = 0; for (auto& a : apy) for (auto& v : a) v = 0; lp.reset(); hp.reset(); forceUpdate(); }
+        void process (float* const* ch, int nch, int n, const float* v) noexcept override
+        {
+            if (changed (v))
+            {
+                Biquad t; t.setLowPass (fs, v[3], 0.7071); lp.copy (t); t.setHighPass (fs, 180, 0.7071); hp.copy (t);
+                const float base = (float) ((0.030 + v[2] * 0.003) * fs);
+                len[0] = base; len[1] = base * 1.13f; len2[0] = base * 0.37f; len2[1] = base * 0.41f;
+                for (int c = 0; c < 2; ++c) fbS[c] = std::pow (10.0f, -3.0f * (len[c] / (float) fs) / juce::jmax (0.2f, v[0]));
+            }
+            const float apc = 0.5f + v[2] * 0.035f, drip = v[4] / 10.0f, w = v[5] / 100.0f;
+            float dry, wet; wetDry (v[1] / 100.0f, dry, wet); wet *= 0.8f;
+            for (int i = 0; i < n; ++i)
+            {
+                float mono = 0; for (int c = 0; c < nch; ++c) mono += ch[c][i]; mono /= (float) nch;
+                float o[2];
+                for (int c = 0; c < 2; ++c)
+                {
+                    float sgl = hp.b[c].process (mono) + d[c].tap (len[c]) * fbS[c];
+                    for (int k = 0; k < AP; ++k) { const float y = -apc * sgl + apx[c][k] + apc * apy[c][k]; apx[c][k] = sgl; apy[c][k] = y; sgl = y; }
+                    sgl = lp.b[c].process (sgl);
+                    d[c].push (clampTanh (sgl));
+                    d2[c].push (sgl);
+                    o[c] = sgl + d2[c].tap (len2[c]) * drip * 0.6f;
+                }
+                const float m = 0.5f * (o[0] + o[1]), sd = 0.5f * (o[0] - o[1]) * w;
+                if (nch == 1) ch[0][i] = ch[0][i] * dry + m * wet;
+                else { ch[0][i] = ch[0][i] * dry + (m + sd) * wet; ch[1][i] = ch[1][i] * dry + (m - sd) * wet; }
+            }
+        }
+    };
+
+    struct ShimmerReverb : Module   // DECAY MIX SHIMMER INTERVAL DAMP PREDELAY
+    {
+        FDN fdn; Shifter sh; Biquad hp; float fbPrev = 0;
+        void alloc() override { fdn.prepare (fs); sh.prepare (fs); sh.setWindow (fs, 45.0); }
+        void reset() override { fdn.clear(); sh.clear(); hp.reset(); fbPrev = 0; forceUpdate(); }
+        void process (float* const* ch, int nch, int n, const float* v) noexcept override
+        {
+            if (changed (v)) { fdn.set (1.3f, v[0], 14000.0f * std::pow (0.15f, v[4] / 10.0f) + 1500.0f, 250.0f, 1.3f, 1.0f); hp.setHighPass (fs, 300, 0.7071); }
+            static const float ratios[4] = { 2.0f, 1.4983f, 2.9966f, 0.5f };
+            const float ratio = ratios[juce::jlimit (0, 3, (int) v[3])], shim = v[2] / 100.0f * 0.55f, pd = v[5] * 0.001f * (float) fs;
+            float dry, wet; wetDry (v[1] / 100.0f, dry, wet); wet *= 0.6f;
+            for (int i = 0; i < n; ++i)
+            {
+                float mono = 0; for (int c = 0; c < nch; ++c) mono += ch[c][i]; mono /= (float) nch;
+                const float up = hp.process (sh.process (fbPrev, ratio, 4.0f));
+                float l, r; fdn.process (mono + clampTanh (up * shim * 1.6f) * 0.6f, pd, l, r);
+                fbPrev = 0.5f * (l + r);
+                if (nch == 1) ch[0][i] = ch[0][i] * dry + fbPrev * wet;
+                else { ch[0][i] = ch[0][i] * dry + l * wet; ch[1][i] = ch[1][i] * dry + r * wet; }
+            }
+        }
+    };
+
+    struct DuckDelay : Module   // SYNC TIME FEEDBACK DUCK RELEASE TONE WIDTH MIX
+    {
+        DLine d[2]; BQ2 lp, hp; float tsm = 0, env = 0, duckG = 1;
+        void alloc() override { for (auto& x : d) x.prepare ((int) (fs * 2.2)); }
+        void reset() override { for (auto& x : d) x.clear(); lp.reset(); hp.reset(); tsm = 0; env = 0; duckG = 1; forceUpdate(); }
+        void process (float* const* ch, int nch, int n, const float* v) noexcept override
+        {
+            if (changed (v)) { Biquad t; t.setLowPass (fs, v[5], 0.7071); lp.copy (t); t.setHighPass (fs, 150, 0.7071); hp.copy (t); }
+            const int sync = (int) v[0];
+            const double ms = sync == 0 ? v[1] : syncMs (sync, sh != nullptr ? sh->bpm.load() : 120.0);
+            const float target = (float) juce::jmin (2.0 * fs, ms * 0.001 * fs);
+            const float fb = v[2] / 100.0f, duck = v[3] / 100.0f, w = v[6] / 100.0f;
+            const float ea = coef (5.0, fs), er = coef (v[4], fs), gs = coef (20.0, fs);
+            float dry, wet; wetDry (v[7] / 100.0f, dry, wet);
+            for (int i = 0; i < n; ++i)
+            {
+                tsm = target + 0.9997f * (tsm - target); if (tsm < 1) tsm = target;
+                float mono = 0; for (int c = 0; c < nch; ++c) mono += ch[c][i]; mono /= (float) nch;
+                const float a = std::abs (mono); env = a + (a > env ? ea : er) * (env - a);
+                const float dg = 1.0f - duck * juce::jlimit (0.0f, 1.0f, (lin2db (env) + 42.0f) / 24.0f);
+                duckG = dg + gs * (duckG - dg);
+                const float yl = d[0].tap (tsm * (1.0f - 0.04f * w)), yr = d[1].tap (tsm * (1.0f + 0.04f * w));
+                d[0].push (lp.b[0].process (hp.b[0].process (mono + yl * fb)));
+                d[1].push (lp.b[1].process (hp.b[1].process (mono + yr * fb)));
+                if (nch == 1) ch[0][i] = ch[0][i] * dry + 0.5f * (yl + yr) * wet * duckG;
+                else { ch[0][i] = ch[0][i] * dry + yl * wet * duckG; ch[1][i] = ch[1][i] * dry + yr * wet * duckG; }
+            }
+            meter = -lin2db (duckG);
+        }
+    };
+
+    struct MultiTap : Module   // SYNC TIME PATTERN FEEDBACK SPREAD TONE MIX
+    {
+        DLine d; Biquad lp, hp; float tsm = 0;
+        void alloc() override { d.prepare ((int) (fs * 4.6)); }
+        void reset() override { d.clear(); lp.reset(); hp.reset(); tsm = 0; forceUpdate(); }
+        void process (float* const* ch, int nch, int n, const float* v) noexcept override
+        {
+            if (changed (v)) { lp.setLowPass (fs, v[5], 0.7071); hp.setHighPass (fs, 150, 0.7071); }
+            const int sync = (int) v[0];
+            const double ms = sync == 0 ? v[1] : syncMs (sync, sh != nullptr ? sh->bpm.load() : 120.0);
+            const float target = (float) juce::jmin (1.5 * fs, ms * 0.001 * fs);
+            static const float pat[4][3] = { { 1, 2, 3 }, { 0.75f, 1.5f, 2.25f }, { 0.6667f, 1.3333f, 2.0f }, { 1.0f, 1.6667f, 3.0f } };
+            const int pi = juce::jlimit (0, 3, (int) v[2]);
+            const float fb = v[3] / 100.0f, sp = v[4] / 100.0f; float dry, wet; wetDry (v[6] / 100.0f, dry, wet);
+            for (int i = 0; i < n; ++i)
+            {
+                tsm = target + 0.9997f * (tsm - target); if (tsm < 1) tsm = target;
+                float mono = 0; for (int c = 0; c < nch; ++c) mono += ch[c][i]; mono /= (float) nch;
+                const float t1 = d.tap (tsm * pat[pi][0]), t2 = d.tap (tsm * pat[pi][1]) * 0.75f, t3 = d.tap (tsm * pat[pi][2]) * 0.55f;
+                d.push (lp.process (hp.process (mono + t3 * fb * 1.6f)));
+                const float L = t1 * (0.5f + 0.5f * sp) + t2 * (0.5f - 0.5f * sp) + t3 * 0.5f, R = t1 * (0.5f - 0.5f * sp) + t2 * (0.5f + 0.5f * sp) + t3 * 0.5f;
+                if (nch == 1) ch[0][i] = ch[0][i] * dry + 0.5f * (L + R) * wet;
+                else { ch[0][i] = ch[0][i] * dry + L * wet; ch[1][i] = ch[1][i] * dry + R * wet; }
+            }
+        }
+    };
+
     // ============================================================== fabrica
     inline std::unique_ptr<Module> create (int type)
     {
@@ -1360,6 +1572,14 @@ namespace ve
             case T_PEAK_CONTROLLER: return std::make_unique<PeakController>();
             case T_FINAL_TONE: return std::make_unique<FinalTone>();
             case T_OUTPUT_GAIN: return std::make_unique<OutputGain>();
+            case T_MULTIBAND_COMPRESSOR: return std::make_unique<MBComp>();
+            case T_PARALLEL_COMPRESSOR: return std::make_unique<ParallelComp>();
+            case T_HARMONIC_GENERATOR: return std::make_unique<Harmonics>();
+            case T_CHAMBER_REVERB: return std::make_unique<Reverb> (3);
+            case T_SPRING_REVERB: return std::make_unique<SpringReverb>();
+            case T_SHIMMER_REVERB: return std::make_unique<ShimmerReverb>();
+            case T_DUCKING_DELAY: return std::make_unique<DuckDelay>();
+            case T_MULTI_TAP_DELAY: return std::make_unique<MultiTap>();
             default: return {};
         }
     }

@@ -128,6 +128,26 @@ int main()
 
 
 
+
+    if (getenv ("VE_HARMCHECK"))
+    {
+        ve::Harmonics h; h.prepare (FS, 512);
+        const auto& d = ve::def (ve::T_HARMONIC_GENERATOR);
+        float v[8]; for (int k = 0; k < 8; ++k) v[k] = ve::toReal (d.p[k], d.p[k].def);
+        v[0] = 6; v[6] = 100;
+        const int N = 1 << 15; std::vector<float> x (N); for (int i = 0; i < N; ++i) x[i] = 0.3f * (float) std::sin (2 * juce::MathConstants<double>::pi * 220.0 * i / FS);
+        float* chp[1] = { x.data() }; for (int i = 0; i < N; i += 32) { float* c[1] = { x.data() + i }; h.process (c, 1, 32, v); }
+        juce::dsp::FFT fft (14); std::vector<float> b (1 << 15, 0.0f);
+        for (int i = 0; i < (1 << 14); ++i) b[(size_t) i] = x[(size_t) (N - (1 << 14) + i)] * (0.5f - 0.5f * std::cos (6.2831853f * i / (1 << 14)));
+        fft.performFrequencyOnlyForwardTransform (b.data());
+        auto at = [&] (double f) { const int k = (int) std::round (f * (1 << 14) / FS); float m = 0; for (int j = k - 2; j <= k + 2; ++j) m = juce::jmax (m, b[(size_t) j]); return m; };
+        const float f0 = at (220);
+        std::printf ("ARMONICOS (seno 220 Hz):");
+        for (int n = 2; n <= 8; ++n) std::printf ("  H%d %.1f dB", n, juce::Decibels::gainToDecibels (at (220.0 * n) / f0));
+        std::printf ("\n"); (void) chp;
+        return 0;
+    }
+
     if (getenv ("VE_FDEBUG"))
     {
         std::vector<float> nz (vocal.size()); { juce::Random r (2); zf::Biquad bp; bp.setBandPass (FS, 1000, 4); for (auto& v : nz) v = bp.process (r.nextFloat() * 2 - 1) * 0.3f; }
@@ -226,7 +246,7 @@ int main()
     // -------------------------------------------------- 2) presets de artistas
     std::printf ("\n== PRESETS DE ARTISTAS ==\n");
     juce::String levels;
-    float worstPk = -100, worstTp = -100; double worstMs = 0;
+    float worstPk = -100, worstTp = -100, worstTail = -300, worstFloor = -300; double worstMs = 0;
     const bool doLevels = getenv ("VE_LEVELS") != nullptr;
     for (int i = 0; i < (int) p.factory.size(); ++i)
     {
@@ -239,19 +259,41 @@ int main()
         p.prepareToPlay (FS, 512);
         auto x = render (p, vocal, 20.0f);            // +20 dB, sin auto calibracion y salida al maximo
         p.setParam ("autocal", 1.0f);
-        const bool bad = ! r.finite || ! h.finite || ! x.finite || juce::jmax (r.peak, h.peak, x.peak) > ceilDb + 0.01f;
+        // silencio despues de cantar: las colas deben morir y nada debe autooscilar (ruido con el transporte parado)
+        float tailDb = -200, floorDb = -200;
+        {
+            juce::AudioBuffer<float> z (2, 512); juce::MidiBuffer mb2; double e = 0; int cnt = 0;
+            for (int blk = 0; blk < (int) (11.0 * FS / 512); ++blk)
+            {
+                z.clear(); p.processBlock (z, mb2);
+                if (blk * 512 > 8.0 * FS) for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) { e += z.getSample (c, i) * z.getSample (c, i); ++cnt; }
+            }
+            tailDb = 10.0f * std::log10 ((float) (e / juce::jmax (1, cnt)) + 1e-20f);
+            // piso de ruido de -80 dBFS (interfaz prendida sin cantar)
+            juce::Random rn (3); e = 0; cnt = 0;
+            for (int blk = 0; blk < (int) (6.0 * FS / 512); ++blk)
+            {
+                for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) z.setSample (c, i, (rn.nextFloat() * 2 - 1) * 1.7e-4f);
+                p.processBlock (z, mb2);
+                if (blk * 512 > 3.0 * FS) for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) { e += z.getSample (c, i) * z.getSample (c, i); ++cnt; }
+            }
+            floorDb = 10.0f * std::log10 ((float) (e / juce::jmax (1, cnt)) + 1e-20f);
+        }
+        const bool bad = ! r.finite || ! h.finite || ! x.finite || juce::jmax (r.peak, h.peak, x.peak) > ceilDb + 0.01f || tailDb > -80.0f || floorDb > -66.0f;
+        worstTail = juce::jmax (worstTail, tailDb); worstFloor = juce::jmax (worstFloor, floorDb);
         worstPk = juce::jmax (worstPk, r.peak, h.peak, x.peak); worstTp = juce::jmax (worstTp, r.tp, h.tp, x.tp); worstMs = juce::jmax (worstMs, r.ms);
-        std::printf ("%-34s %-16s LUFS %6.1f  pico %6.2f TP %6.2f | +12: pico %6.2f TP %6.2f | +20 out+6: pico %6.2f TP %6.2f | %4.0f ms%s\n",
-                     p.factory[(size_t) i].name.toRawUTF8(), p.factory[(size_t) i].category.toRawUTF8(), r.lufs, r.peak, r.tp, h.peak, h.tp, x.peak, x.tp, r.ms, bad ? "  <== FALLA" : "");
+        std::printf ("%-34s %-16s LUFS %6.1f  pico %6.2f TP %6.2f | +12: pico %6.2f TP %6.2f | +20 out+6: pico %6.2f TP %6.2f | cola %6.1f piso %6.1f | %4.0f ms%s\n",
+                     p.factory[(size_t) i].name.toRawUTF8(), p.factory[(size_t) i].category.toRawUTF8(), r.lufs, r.peak, r.tp, h.peak, h.tp, x.peak, x.tp, tailDb, floorDb, r.ms, bad ? "  <== FALLA" : "");
         ok &= ! bad;
         if (doLevels)
         {
             float old = 0;
             for (auto& [k, v] : p.factory[(size_t) i].values) if (k == "output") old = v;
-            levels << p.factory[(size_t) i].name << "\t" << juce::String (juce::jlimit (-24.0f, 6.0f, old + (-17.0f - r.lufs)), 2) << "\n";
+            levels << p.factory[(size_t) i].name << "\t" << juce::String (juce::jlimit (-24.0f, 6.0f, old + (-14.0f - r.lufs)), 2) << "\n";
         }
     }
     std::printf ("peor pico %.2f dBFS, peor true peak %.2f dBTP, CPU peor preset %.0f ms por 12 s de audio\n", worstPk, worstTp, worstMs);
+    std::printf ("silencio: peor cola a los 8-11 s %.1f dBFS, peor salida con piso de ruido de -80 dBFS %.1f dBFS\n", worstTail, worstFloor);
     if (doLevels) { juce::File (getenv ("VE_LEVELS")).replaceWithText (levels); std::printf ("niveles escritos en %s\n", getenv ("VE_LEVELS")); }
 
     // -------------------------------------------------- 3) demo de audio
@@ -315,10 +357,10 @@ int main()
         ve->openAnalysis(); p.analyse(); shot (*ed, "vocal_engine_analysis.png");
         ve->analysis.setVisible (false);
         // galeria de todas las tarjetas
-        for (int gi = 0; gi < 4; ++gi)
+        for (int gi = 0; gi < 5; ++gi)
         {
             std::vector<VocalEngineProcessor::SlotState> c;
-            for (int t = gi * 12 + 1; t <= juce::jmin (47, gi * 12 + 12); ++t) c.push_back (VocalEngineProcessor::defaultState (t));
+            for (int t = gi * 12 + 1; t <= juce::jmin ((int) ve::T_COUNT - 1, gi * 12 + 12); ++t) c.push_back (VocalEngineProcessor::defaultState (t));
             p.writeChain (c); ve->rebuildRack();
             for (int half = 0; half < 3; ++half)
             {

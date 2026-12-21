@@ -8,6 +8,7 @@ FET='FET COMPRESSOR'; OPTO='OPTO COMPRESSOR'; VCA='VCA COMPRESSOR'; BUS='VINTAGE
 SAT='ANALOG SATURATION'; TSAT='TUBE SATURATION'; TAPE='TAPE SATURATION'; ISAT='TRANSFORMER SATURATION'; EXC='EXCITER'; SCLIP='SOFT CLIPPER'; HCLIP='HARD CLIPPER'; BIT='BIT CRUSHER'; LOFI='LO-FI PROCESSOR'
 DESS='DE-ESSER'; ENH='VOCAL ENHANCER'; PRES='VOCAL PRESENCE'; AIR='AIR GENERATOR'; FORM='FORMANT SHIFTER'; PITCH='PITCH CORRECTION'; DBL='VOCAL DOUBLER'; HARM='HARMONIZER'
 PLATE='VINTAGE PLATE REVERB'; HALL='HALL REVERB'; ROOM='ROOM REVERB'; SLAP='SLAP DELAY'; TDLY='ANALOG TAPE DELAY'; PING='PING PONG DELAY'; CHOR='CHORUS'; FLAN='FLANGER'; WIDE='STEREO WIDTH'
+MB='MULTIBAND COMPRESSOR'; PAR='PARALLEL COMPRESSOR'; HARMG='HARMONIC GENERATOR'; CHAM='CHAMBER REVERB'; SPRING='SPRING REVERB'; SHIM='SHIMMER REVERB'; DDLY='DUCKING DELAY'; MTAP='MULTI-TAP DELAY'
 LIM='VOCAL LIMITER'; PCTL='PEAK CONTROLLER'; FTONE='FINAL TONE'; OUTG='OUTPUT GAIN'
 
 def m(t, **kw): return (t, { k.replace('_', ' ') if not k.endswith('_') else k: v for k, v in kw.items() })
@@ -659,3 +660,91 @@ P('POP', 'SZA', 'Neo Soul', 'Suave, flexible y con aire',
      m(HARM, VOICE_1='-3RD', VOICE_2='+5TH', LEVEL=16, WIDTH=90, SCALE='MINOR'),
      m(PLATE, DECAY=2.6, MIX=15, PREDELAY=35)),
   fx=dict(pon=1, pamt=50, key='G#', scale='MINOR', width=120))
+
+
+# ============================================================================ V2
+# Mas compresion, mas color, armonicos reales, glue multibanda, compresion paralela y mas espacio.
+def _bump(d, key, add, lo, hi):
+    if key in d: d[key] = max(lo, min(hi, d[key] + add))
+    return d
+
+COMP_TYPES = { FET, OPTO, VCA, BUS, PEAK }
+COLOR_TYPES = { SAT, TSAT, TAPE, ISAT, XFMR, PRE_, TUBEP, CONS, EXC, SCLIP, HCLIP, LOFI }
+SPACE_TYPES = { PLATE, HALL, ROOM, SLAP, TDLY, PING, CHOR, FLAN, WIDE, CHAM, SPRING, SHIM, DDLY, MTAP, DBL, HARM }
+DEFAULTS = { FET: dict(INPUT=18), OPTO: {'PEAK RED': 40}, VCA: dict(THRESH=-18, RATIO=4), BUS: dict(THRESH=-12), PEAK: dict(THRESH=-10),
+             SAT: dict(DRIVE=4), TSAT: dict(DRIVE=4), TAPE: dict(AMOUNT=4), ISAT: dict(DRIVE=4), XFMR: dict(COLOR=4), EXC: dict(AMOUNT=3),
+             PRE_: dict(DRIVE=3), TUBEP: dict(DRIVE=4), CONS: dict(DRIVE=3) }
+
+# perfil de armonicos por genero: (AMOUNT, 2ND, 3RD, 4TH, 5TH, HIGH, FOCUS)
+HPROF = { 'TRAP': (5, 70, 45, 25, 20, 15, 200), 'BOOM BAP': (6, 45, 70, 20, 35, 10, 160), 'REGGAETON': (4.5, 65, 35, 25, 15, 20, 220),
+          'DRILL': (5.5, 50, 65, 20, 30, 10, 180), 'PLUGG / PLUGGNB': (4.5, 70, 30, 35, 10, 25, 250), 'JERK': (7, 50, 70, 30, 45, 35, 300),
+          'HYPERPOP': (6.5, 55, 55, 35, 35, 45, 300), 'INDIE': (4.5, 75, 30, 30, 10, 10, 150), 'POP': (4, 70, 30, 25, 10, 25, 220) }
+# FX extra por genero (se alternan entre artistas)
+EXTRA = { 'TRAP': [DDLY, SHIM, MTAP], 'BOOM BAP': [SPRING, MTAP, CHAM], 'REGGAETON': [DDLY, CHAM, MTAP], 'DRILL': [MTAP, DDLY, CHAM],
+          'PLUGG / PLUGGNB': [SHIM, DDLY], 'JERK': [MTAP, SHIM, DDLY], 'HYPERPOP': [SHIM, DDLY, MTAP], 'INDIE': [SPRING, CHAM, DDLY], 'POP': [DDLY, CHAM, SHIM] }
+EXTRA_SET = { DDLY: dict(SYNC='1/4', FEEDBACK=38, DUCK=75, MIX=22), SHIM: dict(DECAY=4.5, MIX=16, SHIMMER=45), MTAP: dict(SYNC='1/8', PATTERN='DOTTED', FEEDBACK=25, MIX=16),
+              SPRING: dict(DECAY=1.8, MIX=16, TENSION=5, DRIP=5), CHAM: dict(DECAY=1.1, MIX=16) }
+RTYPE = { 'TRAP': 'HALL', 'BOOM BAP': 'CHAMBER', 'REGGAETON': 'PLATE', 'DRILL': 'ROOM', 'PLUGG / PLUGGNB': 'SHIMMER', 'JERK': 'PLATE', 'HYPERPOP': 'SHIMMER', 'INDIE': 'SPRING', 'POP': 'HALL' }
+DTYPE = { 'TRAP': 'DUCK', 'BOOM BAP': 'TAPE', 'REGGAETON': 'PING PONG', 'DRILL': 'MULTI-TAP', 'PLUGG / PLUGGNB': 'PING PONG', 'JERK': 'MULTI-TAP', 'HYPERPOP': 'DUCK', 'INDIE': 'TAPE', 'POP': 'DUCK' }
+
+def v2(pr, idx):
+    g = pr['genre']; chain = []
+    for t, d in pr['chain']:
+        d = dict(d)
+        base = dict(DEFAULTS.get(t, {})); base.update(d); d = base if t in DEFAULTS else d
+        if t == FET: _bump(d, 'INPUT', 6, 0, 34)
+        if t == OPTO: _bump(d, 'PEAK RED', 15, 0, 85)
+        if t == VCA: _bump(d, 'THRESH', -6, -40, 0); d['RATIO'] = min(10, d.get('RATIO', 4) * 1.5)
+        if t == BUS: _bump(d, 'THRESH', -5, -30, 0)
+        if t == PEAK: _bump(d, 'THRESH', -4, -30, 0)
+        if t == LEV: d['RANGE'] = min(12, d.get('RANGE', 6) + 2)
+        for k in ('DRIVE', 'AMOUNT', 'COLOR'):
+            if t in (SAT, TSAT, ISAT, PRE_, TUBEP, CONS, XFMR, TAPE): _bump(d, k, 2, 0, 9)
+        if t == EXC: _bump(d, 'AMOUNT', 1.5, 0, 9)
+        if t == AIR: _bump(d, 'AIR', 1, 0, 9)
+        if t in (PLATE, HALL, ROOM, CHAM, SPRING, SHIM): _bump(d, 'MIX', 4, 0, 60)
+        if t in (SLAP, TDLY, PING): _bump(d, 'MIX', 4, 0, 60)
+        chain.append((t, d))
+    types = [t for t, _ in chain]
+    # armonicos reales despues del ultimo modulo de color (o del preamp)
+    a, h2, h3, h4, h5, hh, foc = HPROF[g]
+    hm = (HARMG, { 'AMOUNT': a, '2ND': h2, '3RD': h3, '4TH': h4, '5TH': h5, 'HIGH': hh, 'FOCUS': foc })
+    ci = max([i for i, t in enumerate(types) if t in COLOR_TYPES] or [0])
+    chain.insert(ci + 1, hm); types = [t for t, _ in chain]
+    # compresion paralela despues del ultimo compresor
+    pi = max([i for i, t in enumerate(types) if t in COMP_TYPES] or [ci + 1])
+    chain.insert(pi + 1, (PAR, { 'THRESH': -34 if g in ('BOOM BAP', 'DRILL', 'JERK') else -30, 'BLEND': 45 if g in ('BOOM BAP', 'DRILL', 'TRAP', 'JERK') else 35,
+                               'DRIVE': 4 if g in ('BOOM BAP', 'JERK', 'HYPERPOP') else 2.5, 'TONE': 1.5 }))
+    types = [t for t, _ in chain]
+    # glue multibanda antes del primer efecto de espacio
+    si = min([i for i, t in enumerate(types) if t in SPACE_TYPES] or [len(chain)])
+    chain.insert(si, (MB, { 'THRESH': -24, 'RATIO': 3 if g in ('INDIE',) else 3.5, 'HIGH TRIM': 1.0 if g in ('POP', 'HYPERPOP', 'PLUGG / PLUGGNB', 'REGGAETON') else 0.5, 'LOW TRIM': -0.5 }))
+    # un FX de espacio extra (antes del limitador si hay)
+    ex = EXTRA[g][idx % len(EXTRA[g])]
+    li = [i for i, (t, _) in enumerate(chain) if t in (LIM, PCTL)]
+    chain.insert(li[0] if li else len(chain), (ex, dict(EXTRA_SET[ex])))
+    # mas brillo
+    for t, d in chain:
+        if t == EQ: d['HF'] = min(6, d.get('HF', 0) + 1.5)
+        if t in (PRE_, TUBEP): d['AIR'] = min(4, d.get('AIR', 0) + 1)
+        if t == CONS: d['PRESENCE'] = min(6, d.get('PRESENCE', 2) + 1)
+        if t == PITCH: d['on_'] = 0          # el autotune queda cargado pero apagado
+    types = [t for t, _ in chain]
+    # pulido final de mix: tono final con aire y calidez, y limitador de voz para densidad (sin pasar el techo)
+    tail = []
+    if FTONE not in types: tail.append((FTONE, { 'TILT': 0.6, 'HIGH': 1.2, 'AIR': 3.5 if g in ('POP', 'HYPERPOP', 'PLUGG / PLUGGNB', 'REGGAETON', 'TRAP') else 2.5, 'WARMTH': 3.5 }))
+    if LIM not in types: tail.append((LIM, { 'GAIN': 2.5, 'CEILING': -1.5, 'RELEASE': 80, 'CHARACTER': 'WARM' if g in ('BOOM BAP', 'INDIE', 'DRILL') else 'CLEAN' }))
+    chain = chain + tail
+    pr['chain'] = chain[:16]
+    fx = dict(pr['fx'])
+    fx['pon'] = 0                            # pitch apagado por defecto en todos los presets
+    fx.setdefault('dtone', 3500 if g in ('BOOM BAP', 'INDIE') else 5000); fx.setdefault('rpre', 25); fx.setdefault('rdamp', 4 if g not in ('BOOM BAP', 'INDIE') else 6)
+    fx.setdefault('ron', 1); fx.setdefault('rsize', 50); fx.setdefault('rmix', 12); fx['rtype'] = fx.get('rtype', RTYPE[g])
+    if 'don' not in fx and idx % 2 == 0: fx.update(don=1, dtime='1/4' if g not in ('DRILL', 'JERK') else '1/8D', dfb=30, dmix=10)
+    fx['dtype'] = fx.get('dtype', DTYPE[g])
+    pr['fx'] = fx
+
+_count = {}
+for _pr in PRE:
+    _i = _count.get(_pr['genre'], 0); _count[_pr['genre']] = _i + 1
+    v2(_pr, _i)

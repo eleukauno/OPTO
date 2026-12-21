@@ -127,7 +127,28 @@ mod('FINAL TONE', 'FINAL TONE', 6, True, 'Tono final: inclinacion, graves, agudo
 mod('OUTPUT GAIN', 'OUTPUT', 6, False, 'Ganancia de salida, paneo, modo mono y fase.',
     K('GAIN', -24, 24, 0, 'dB', 'big'), K('PAN', -100, 100, 0), C('MODE', ['STEREO','MONO','SWAP'], 'STEREO'), C('PHASE L', ['NORM','INV'], 'NORM'), C('PHASE R', ['NORM','INV'], 'NORM'))
 
-assert len(M) == 47, len(M)
+# --------------------------------------------------------------------------- V2 (se agregan al final para no romper sesiones viejas)
+mod('MULTIBAND COMPRESSOR', 'MB GLUE', 2, False, 'Compresor multibanda de 3 bandas: pega la voz sin que los graves bombeen las eses.',
+    K('THRESH', -40, 0, -20, 'dB', 'big'), L('RATIO', 1.5, 10, 3, ':1'), K('LOW TRIM', -6, 6, 0, 'dB'), L('LOW XO', 80, 500, 200, 'Hz', 'box'),
+    K('HIGH TRIM', -6, 6, 0, 'dB'), L('HIGH XO', 1500, 8000, 3500, 'Hz', 'box'), L('ATTACK', 1, 50, 10, 'ms'), L('RELEASE', 30, 800, 150, 'ms'))
+mod('PARALLEL COMPRESSOR', 'PARALLEL', 2, True, 'Compresion paralela (New York): aplasta una copia y la suma por debajo de la voz original.',
+    K('THRESH', -50, -10, -32, 'dB', 'big'), K('RATIO', 4, 20, 10, ':1'), L('ATTACK', 0.1, 30, 1.5, 'ms'), L('RELEASE', 30, 800, 120, 'ms'),
+    K('BLEND', 0, 100, 40, '%'), K('DRIVE', 0, 10, 3), K('TONE', -5, 5, 1))
+mod('HARMONIC GENERATOR', 'HARMONICS', 3, True, 'Generador de armonicos reales (2do al 8vo) con control de cada orden: pares calidos, impares con filo.',
+    K('AMOUNT', 0, 10, 4, '', 'big'), K('2ND', 0, 100, 60, '%'), K('3RD', 0, 100, 40, '%'), K('4TH', 0, 100, 20, '%'), K('5TH', 0, 100, 15, '%'), K('HIGH', 0, 100, 10, '%'),
+    L('FOCUS', 80, 4000, 180), K('MIX', 0, 100, 100, '%'))
+mod('CHAMBER REVERB', 'CHAMBER', 5, False, 'Camara de eco: densa, oscura y pegada a la voz.',
+    L('DECAY', 0.4, 4, 1.2, 's', 'big'), K('MIX', 0, 100, 18, '%'), K('PREDELAY', 0, 120, 15, 'ms'), K('DAMP', 0, 10, 5), L('LOW CUT', 20, 800, 180), K('SIZE', 0, 10, 5))
+mod('SPRING REVERB', 'SPRING', 5, False, 'Reverb de resorte: el rebote metalico de los amplis y del dub.',
+    L('DECAY', 0.5, 5, 2, 's', 'big'), K('MIX', 0, 100, 22, '%'), K('TENSION', 0, 10, 5), L('TONE', 1000, 8000, 4000), K('DRIP', 0, 10, 4), K('WIDTH', 0, 100, 70, '%'))
+mod('SHIMMER REVERB', 'SHIMMER', 5, False, 'Reverb shimmer: cola que sube de octava y brilla.',
+    L('DECAY', 1, 10, 4, 's', 'big'), K('MIX', 0, 100, 22, '%'), K('SHIMMER', 0, 100, 40, '%'), C('INTERVAL', ['+12','+7','+19','-12'], '+12'), K('DAMP', 0, 10, 4), K('PREDELAY', 0, 150, 30, 'ms'))
+mod('DUCKING DELAY', 'DUCK DELAY', 5, False, 'Delay que se esconde mientras cantas y aparece en los huecos.',
+    C('SYNC', SYNC, '1/4', 'menu'), K('TIME', 20, 1500, 375, 'ms'), K('FEEDBACK', 0, 95, 40, '%'), K('DUCK', 0, 100, 70, '%'), L('RELEASE', 50, 1000, 250, 'ms'), L('TONE', 800, 12000, 5000), K('WIDTH', 0, 100, 60, '%'), K('MIX', 0, 100, 25, '%'))
+mod('MULTI-TAP DELAY', 'MULTI-TAP', 5, False, 'Delay de tres repeticiones con patrones ritmicos y paneo.',
+    C('SYNC', SYNC, '1/8', 'menu'), K('TIME', 20, 1500, 250, 'ms'), C('PATTERN', ['STRAIGHT','DOTTED','TRIPLET','SWING'], 'STRAIGHT', 'menu'), K('FEEDBACK', 0, 90, 25, '%'), K('SPREAD', 0, 100, 80, '%'), L('TONE', 800, 12000, 5000), K('MIX', 0, 100, 18, '%'))
+
+assert len(M) == 55, len(M)
 for m in M: assert len(m['p']) <= 8, m['name']
 BYNAME = { m['name']: i for i, m in enumerate(M) }
 CATS = ['INPUT / PREAMP', 'EQUALIZATION', 'DYNAMICS', 'COLOR / TEXTURE', 'VOCAL PROCESSING', 'SPATIAL EFFECTS', 'FINAL PROCESSING']
@@ -188,7 +209,9 @@ if os.path.exists(lvf):
 
 FX = dict(pon=('fx_pon', 0), pamt=('fx_pamt', 0), key=('fx_key', 0), scale=('fx_scale', 0), form=('fx_form', 0), don=('fx_don', 0),
           dtime=('fx_dtime', 5), dfb=('fx_dfb', 25), dmix=('fx_dmix', 15), ron=('fx_ron', 0), rsize=('fx_rsize', 40), rmix=('fx_rmix', 15),
-          bon=('fx_bon', 0), bamt=('fx_bamt', 40), width=('fx_width', 100))
+          bon=('fx_bon', 0), bamt=('fx_bamt', 40), width=('fx_width', 100), dtype=('fx_dtype', 0), rtype=('fx_rtype', 0),
+          dtone=('fx_dtone', 4500), rpre=('fx_rpre', 20), rdamp=('fx_rdamp', 4))
+DTYPES = ['TAPE','PING PONG','DUCK','MULTI-TAP']; RTYPES = ['PLATE','HALL','ROOM','CHAMBER','SPRING','SHIMMER']
 DTIME = ['1/16','1/8T','1/8','1/8D','1/4T','1/4','1/4D','1/2']
 
 def write_presets():
@@ -199,17 +222,18 @@ def write_presets():
         sig = tuple(t for t, _ in pr['chain'])
         assert sig not in seen, 'cadena repetida: %s y %s' % (name, seen[sig])
         seen[sig] = name
-        assert 1 <= len(pr['chain']) <= 12, name
+        assert 1 <= len(pr['chain']) <= 16, name
         vals = []
         for si, (tname, over) in enumerate(pr['chain']):
             assert tname in BYNAME, tname
             ti = BYNAME[tname]; m = M[ti]
             vals.append(('s%d_type' % si, ti + 1))
             labels = { p['label']: k for k, p in enumerate(m['p']) }
-            mixv, trim = 100, 0
+            mixv, trim, onv = 100, 0, 1
             for key, v in over.items():
                 if key == 'mix_': mixv = v; continue
                 if key == 'trim_': trim = v; continue
+                if key == 'on_': onv = v; continue
                 assert key in labels, '%s: %s no tiene %s' % (name, tname, key)
                 k = labels[key]
                 vals.append(('s%d_p%d' % (si, k + 1), round(to_norm(m['p'][k], v), 6)))
@@ -218,12 +242,14 @@ def write_presets():
                     vals.append(('s%d_p%d' % (si, k + 1), round(to_norm(p, p['ch'][p['d']] if p['kind']=='ch' else p['d']), 6)))
             if mixv != 100: vals.append(('s%d_mix' % si, mixv))
             if trim != 0: vals.append(('s%d_trim' % si, trim))
-            vals.append(('s%d_on' % si, 1))
+            vals.append(('s%d_on' % si, onv))
         for k, v in pr['fx'].items():
             pid, _ = FX[k]
             if k == 'key': v = KEYS.index(v) if isinstance(v, str) else v
             if k == 'scale': v = SCALES.index(v) if isinstance(v, str) else v
             if k == 'dtime': v = DTIME.index(v) if isinstance(v, str) else v
+            if k == 'dtype': v = DTYPES.index(v) if isinstance(v, str) else v
+            if k == 'rtype': v = RTYPES.index(v) if isinstance(v, str) else v
             vals.append((pid, float(v)))
         vals.append(('input', pr['inp']))
         vals.append(('output', pr['out'] + LEVELS.get(name, 0.0)))

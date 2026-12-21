@@ -36,9 +36,18 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 |---|---|
 | **HUSTLE ABYSS** *(instrumento)* | Sintetizador de dark trap de 3 capas (principal, atmósfera, sub). Cada capa puede ser analógica, de samples o híbrida. Trae 15 efectos reordenables, arpegiador, secuenciador de 16 pasos, 4 macros y **400 presets** |
 | **HUSTLE HARMONIZER** *(instrumento MIDI)* | Generador de progresiones de 2 a 8 acordes con teoría real: 10 estilos, 9 escalas, tensión, complejidad, emoción, voicings, inversiones y conducción de voces. Cada acorde se edita, se bloquea o se regenera; tiene piano roll y MIDI de verdad (salida, `.mid` y arrastre) |
-| **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz con 47 procesadores (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
+| **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz V2 con 55 procesadores (incluye multibanda, compresión paralela y generador de armónicos) (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.8.0 — ZF- VOCAL ENGINE V2
+
+- **Los mismos 72 presets, más trabajados**: compresión más fuerte (FET, óptico, VCA y bus más empujados), **compresión paralela** y **glue multibanda** en todas las cadenas, más saturación y brillo, **armónicos reales** y un pulido final (tono final con aire y calidez + limitador de voz) para que suene como una voz de mix terminado, sin pasar nunca el techo de -1 dBTP.
+- **8 módulos nuevos** (55 en total): MULTIBAND COMPRESSOR (3 bandas), PARALLEL COMPRESSOR, HARMONIC GENERATOR (armónicos 2 a 8 con control de cada orden, por polinomios de Chebyshev), CHAMBER, SPRING y SHIMMER REVERB, DUCKING DELAY y MULTI-TAP DELAY.
+- **Rack de 16 ranuras** (antes 12).
+- **Más control abajo**: DELAY con tipo (cinta, ping pong, duck, multi-tap), TIME, FDBK, TONE y MIX; REVERB con tipo (plate, hall, room, chamber, spring, shimmer), SIZE, PRE, DAMP y MIX.
+- **Pitch apagado por defecto** en todos los presets (las cadenas que traen afinación la tienen cargada pero en bypass).
+- **Sin ruido con el transporte parado**: guardia de piso de ruido en la entrada (el hiss de la interfaz no entra a la cadena) y apagado automático de la salida tras 12 s de silencio digital. Probado: con -80 dBFS de ruido a la entrada la salida queda por debajo de -89 dBFS, y ninguna reverb ni delay se autooscila.
 
 ## Novedades v1.7.0 — ZF- VOCAL ENGINE
 

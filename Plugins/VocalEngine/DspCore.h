@@ -22,7 +22,7 @@ namespace ve
 
 namespace ve
 {
-    constexpr int kSlots = 12, kParams = 8;
+    constexpr int kSlots = 16, kParams = 8;
     inline const ModDef& def (int type) { return kMods[juce::jlimit (0, (int) T_COUNT - 1, type)]; }
 
     inline float toReal (const ParamDef& d, float n) noexcept

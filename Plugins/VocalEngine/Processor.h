@@ -98,7 +98,7 @@ private:
         std::atomic<float> meterOut { 0.0f };
     };
     Slot rack[ve::kSlots], bottom[6];
-    static constexpr int bottomTypes[6] = { ve::T_PITCH_CORRECTION, ve::T_FORMANT_SHIFTER, ve::T_VOCAL_DOUBLER, ve::T_ANALOG_TAPE_DELAY, ve::T_VINTAGE_PLATE_REVERB, ve::T_STEREO_WIDTH };
+    int bottomType (int i) const;
 
     void timerCallback() override;
     void syncModules (bool immediate);
@@ -116,7 +116,7 @@ private:
     std::atomic<float>* pType[ve::kSlots] {}; std::atomic<float>* pOn[ve::kSlots] {}; std::atomic<float>* pMix[ve::kSlots] {}; std::atomic<float>* pTrim[ve::kSlots] {};
     std::atomic<float>* pP[ve::kSlots][ve::kParams] {};
     std::atomic<float> *pIn, *pAuto, *pOut, *pMixAll, *pPower, *pGm, *pOs, *pCeil;
-    std::atomic<float> *fPon, *fPamt, *fKey, *fScale, *fForm, *fDon, *fDtime, *fDfb, *fDmix, *fRon, *fRsize, *fRmix, *fBon, *fBamt, *fWidth;
+    std::atomic<float> *fPon, *fPamt, *fKey, *fScale, *fForm, *fDon, *fDtime, *fDfb, *fDmix, *fRon, *fRsize, *fRmix, *fBon, *fBamt, *fWidth, *fDtype, *fRtype, *fDtone, *fRpre, *fRdamp;
 
     // estado del master
     std::vector<float> rawRing[2], dryRing[2]; int ringPos = 0; static constexpr int ringSize = 1 << 15;
@@ -128,4 +128,6 @@ private:
     std::vector<float> anRing; std::atomic<int> anPos { 0 };
     juce::AudioBuffer<float> work;
     int lastReportedLatency = -1;
+    double silentSamples = 0; float idleG = 1.0f;
+    float ngEnv = 0, ngG = 1, ngHold = 0; std::atomic<float>* pNg = nullptr;   // guardia de piso de ruido   // guardia de silencio: con el transporte parado la salida queda en cero
 };

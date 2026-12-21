@@ -49,7 +49,15 @@ enum ModType { T_NONE = 0,
     T_PEAK_CONTROLLER = 45,
     T_FINAL_TONE = 46,
     T_OUTPUT_GAIN = 47,
-    T_COUNT = 48 };
+    T_MULTIBAND_COMPRESSOR = 48,
+    T_PARALLEL_COMPRESSOR = 49,
+    T_HARMONIC_GENERATOR = 50,
+    T_CHAMBER_REVERB = 51,
+    T_SPRING_REVERB = 52,
+    T_SHIMMER_REVERB = 53,
+    T_DUCKING_DELAY = 54,
+    T_MULTI_TAP_DELAY = 55,
+    T_COUNT = 56 };
 inline const char* const kCategories[] = { "INPUT / PREAMP", "EQUALIZATION", "DYNAMICS", "COLOR / TEXTURE", "VOCAL PROCESSING", "SPATIAL EFFECTS", "FINAL PROCESSING" };
 inline const ModDef kMods[] = {
     { "EMPTY", "", -1, false, "", 0, {} },
@@ -100,5 +108,13 @@ inline const ModDef kMods[] = {
     { "PEAK CONTROLLER", "PEAK CTRL", 6, false, "Control de picos transparente.", 4, { { "THRESH", 0, -20.0f, 0.0f, 0.8f, "dB", 1, {  } }, { "SPEED", 0, 0.0f, 10.0f, 0.6f, "", 0, {  } }, { "KNEE", 0, 0.0f, 10.0f, 0.5f, "", 0, {  } }, { "MODE", 2, 0.0f, 1.0f, 0.0f, "", 3, { "PEAK", "RMS" } } } },
     { "FINAL TONE", "FINAL TONE", 6, true, "Tono final: inclinacion, graves, agudos, aire y calidez.", 5, { { "TILT", 0, -5.0f, 5.0f, 0.5f, "", 1, {  } }, { "LOW", 0, -6.0f, 6.0f, 0.5f, "dB", 0, {  } }, { "HIGH", 0, -6.0f, 6.0f, 0.5f, "dB", 0, {  } }, { "AIR", 0, 0.0f, 10.0f, 0.0f, "", 0, {  } }, { "WARMTH", 0, 0.0f, 10.0f, 0.2f, "", 0, {  } } } },
     { "OUTPUT GAIN", "OUTPUT", 6, false, "Ganancia de salida, paneo, modo mono y fase.", 5, { { "GAIN", 0, -24.0f, 24.0f, 0.5f, "dB", 1, {  } }, { "PAN", 0, -100.0f, 100.0f, 0.5f, "", 0, {  } }, { "MODE", 2, 0.0f, 2.0f, 0.0f, "", 3, { "STEREO", "MONO", "SWAP" } }, { "PHASE L", 2, 0.0f, 1.0f, 0.0f, "", 3, { "NORM", "INV" } }, { "PHASE R", 2, 0.0f, 1.0f, 0.0f, "", 3, { "NORM", "INV" } } } },
+    { "MULTIBAND COMPRESSOR", "MB GLUE", 2, false, "Compresor multibanda de 3 bandas: pega la voz sin que los graves bombeen las eses.", 8, { { "THRESH", 0, -40.0f, 0.0f, 0.5f, "dB", 1, {  } }, { "RATIO", 1, 1.5f, 10.0f, 0.365368f, ":1", 0, {  } }, { "LOW TRIM", 0, -6.0f, 6.0f, 0.5f, "dB", 0, {  } }, { "LOW XO", 1, 80.0f, 500.0f, 0.5f, "Hz", 2, {  } }, { "HIGH TRIM", 0, -6.0f, 6.0f, 0.5f, "dB", 0, {  } }, { "HIGH XO", 1, 1500.0f, 8000.0f, 0.506159f, "Hz", 2, {  } }, { "ATTACK", 1, 1.0f, 50.0f, 0.588592f, "ms", 0, {  } }, { "RELEASE", 1, 30.0f, 800.0f, 0.490172f, "ms", 0, {  } } } },
+    { "PARALLEL COMPRESSOR", "PARALLEL", 2, true, "Compresion paralela (New York): aplasta una copia y la suma por debajo de la voz original.", 7, { { "THRESH", 0, -50.0f, -10.0f, 0.45f, "dB", 1, {  } }, { "RATIO", 0, 4.0f, 20.0f, 0.375f, ":1", 0, {  } }, { "ATTACK", 1, 0.1f, 30.0f, 0.474781f, "ms", 0, {  } }, { "RELEASE", 1, 30.0f, 800.0f, 0.422211f, "ms", 0, {  } }, { "BLEND", 0, 0.0f, 100.0f, 0.4f, "%", 0, {  } }, { "DRIVE", 0, 0.0f, 10.0f, 0.3f, "", 0, {  } }, { "TONE", 0, -5.0f, 5.0f, 0.6f, "", 0, {  } } } },
+    { "HARMONIC GENERATOR", "HARMONICS", 3, true, "Generador de armonicos reales (2do al 8vo) con control de cada orden: pares calidos, impares con filo.", 8, { { "AMOUNT", 0, 0.0f, 10.0f, 0.4f, "", 1, {  } }, { "2ND", 0, 0.0f, 100.0f, 0.6f, "%", 0, {  } }, { "3RD", 0, 0.0f, 100.0f, 0.4f, "%", 0, {  } }, { "4TH", 0, 0.0f, 100.0f, 0.2f, "%", 0, {  } }, { "5TH", 0, 0.0f, 100.0f, 0.15f, "%", 0, {  } }, { "HIGH", 0, 0.0f, 100.0f, 0.1f, "%", 0, {  } }, { "FOCUS", 1, 80.0f, 4000.0f, 0.207292f, "Hz", 0, {  } }, { "MIX", 0, 0.0f, 100.0f, 1.0f, "%", 0, {  } } } },
+    { "CHAMBER REVERB", "CHAMBER", 5, false, "Camara de eco: densa, oscura y pegada a la voz.", 6, { { "DECAY", 1, 0.4f, 4.0f, 0.477121f, "s", 1, {  } }, { "MIX", 0, 0.0f, 100.0f, 0.18f, "%", 0, {  } }, { "PREDELAY", 0, 0.0f, 120.0f, 0.125f, "ms", 0, {  } }, { "DAMP", 0, 0.0f, 10.0f, 0.5f, "", 0, {  } }, { "LOW CUT", 1, 20.0f, 800.0f, 0.595635f, "Hz", 0, {  } }, { "SIZE", 0, 0.0f, 10.0f, 0.5f, "", 0, {  } } } },
+    { "SPRING REVERB", "SPRING", 5, false, "Reverb de resorte: el rebote metalico de los amplis y del dub.", 6, { { "DECAY", 1, 0.5f, 5.0f, 0.60206f, "s", 1, {  } }, { "MIX", 0, 0.0f, 100.0f, 0.22f, "%", 0, {  } }, { "TENSION", 0, 0.0f, 10.0f, 0.5f, "", 0, {  } }, { "TONE", 1, 1000.0f, 8000.0f, 0.666667f, "Hz", 0, {  } }, { "DRIP", 0, 0.0f, 10.0f, 0.4f, "", 0, {  } }, { "WIDTH", 0, 0.0f, 100.0f, 0.7f, "%", 0, {  } } } },
+    { "SHIMMER REVERB", "SHIMMER", 5, false, "Reverb shimmer: cola que sube de octava y brilla.", 6, { { "DECAY", 1, 1.0f, 10.0f, 0.60206f, "s", 1, {  } }, { "MIX", 0, 0.0f, 100.0f, 0.22f, "%", 0, {  } }, { "SHIMMER", 0, 0.0f, 100.0f, 0.4f, "%", 0, {  } }, { "INTERVAL", 2, 0.0f, 3.0f, 0.0f, "", 3, { "+12", "+7", "+19", "-12" } }, { "DAMP", 0, 0.0f, 10.0f, 0.4f, "", 0, {  } }, { "PREDELAY", 0, 0.0f, 150.0f, 0.2f, "ms", 0, {  } } } },
+    { "DUCKING DELAY", "DUCK DELAY", 5, false, "Delay que se esconde mientras cantas y aparece en los huecos.", 8, { { "SYNC", 2, 0.0f, 10.0f, 0.8f, "", 4, { "FREE", "1/32", "1/16", "1/16D", "1/8T", "1/8", "1/8D", "1/4T", "1/4", "1/4D", "1/2" } }, { "TIME", 0, 20.0f, 1500.0f, 0.239865f, "ms", 0, {  } }, { "FEEDBACK", 0, 0.0f, 95.0f, 0.421053f, "%", 0, {  } }, { "DUCK", 0, 0.0f, 100.0f, 0.7f, "%", 0, {  } }, { "RELEASE", 1, 50.0f, 1000.0f, 0.537244f, "ms", 0, {  } }, { "TONE", 1, 800.0f, 12000.0f, 0.676716f, "Hz", 0, {  } }, { "WIDTH", 0, 0.0f, 100.0f, 0.6f, "%", 0, {  } }, { "MIX", 0, 0.0f, 100.0f, 0.25f, "%", 0, {  } } } },
+    { "MULTI-TAP DELAY", "MULTI-TAP", 5, false, "Delay de tres repeticiones con patrones ritmicos y paneo.", 7, { { "SYNC", 2, 0.0f, 10.0f, 0.5f, "", 4, { "FREE", "1/32", "1/16", "1/16D", "1/8T", "1/8", "1/8D", "1/4T", "1/4", "1/4D", "1/2" } }, { "TIME", 0, 20.0f, 1500.0f, 0.155405f, "ms", 0, {  } }, { "PATTERN", 2, 0.0f, 3.0f, 0.0f, "", 4, { "STRAIGHT", "DOTTED", "TRIPLET", "SWING" } }, { "FEEDBACK", 0, 0.0f, 90.0f, 0.277778f, "%", 0, {  } }, { "SPREAD", 0, 0.0f, 100.0f, 0.8f, "%", 0, {  } }, { "TONE", 1, 800.0f, 12000.0f, 0.676716f, "Hz", 0, {  } }, { "MIX", 0, 0.0f, 100.0f, 0.18f, "%", 0, {  } } } },
 };
 }

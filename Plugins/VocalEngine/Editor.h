@@ -628,9 +628,9 @@ private:
     void drawBottom (juce::Graphics& g);
     std::array<int, ve::kSlots> lastTypes {}; bool typesInit = false;
     hk::Btn prevB, nextB, starB, undoB, redoB, abB, saveB, gearB, anaB, gmB, clipB;
-    std::unique_ptr<PKnob> outK, inK, pAmt, form, dTime, dFb, dMix, rSize, rMix, bAmt, width, mixK;
+    std::unique_ptr<PKnob> outK, inK, pAmt, form, dTime, dFb, dMix, rSize, rMix, bAmt, width, mixK, dTone, rPre, rDamp;
     std::unique_ptr<LedToggle> pOn, dOn, rOn, bOn, power;
-    std::unique_ptr<hk::Btn> keyB;
+    std::unique_ptr<hk::Btn> keyB, dTypeB, rTypeB;
     int undoTick = 0;
     float vuNeedle = -20, mL = -100, mR = -100;
 };
@@ -1167,12 +1167,14 @@ inline VocalEngineEditor::VocalEngineEditor (VocalEngineProcessor& p) : hk::Scal
     form = std::make_unique<PKnob> (p, "fx_form", "SHIFT", false, true); form->loText = "-12"; form->hiText = "+12";
     dTime = std::make_unique<PKnob> (p, "fx_dtime", "TIME"); dFb = std::make_unique<PKnob> (p, "fx_dfb", "FDBK"); dMix = std::make_unique<PKnob> (p, "fx_dmix", "MIX");
     rSize = std::make_unique<PKnob> (p, "fx_rsize", "SIZE"); rMix = std::make_unique<PKnob> (p, "fx_rmix", "MIX");
+    dTone = std::make_unique<PKnob> (p, "fx_dtone", "TONE"); rPre = std::make_unique<PKnob> (p, "fx_rpre", "PRE"); rDamp = std::make_unique<PKnob> (p, "fx_rdamp", "DAMP");
     bAmt = std::make_unique<PKnob> (p, "fx_bamt", "AMOUNT");
     width = std::make_unique<PKnob> (p, "fx_width", "WIDTH", false, true); width->loText = "0"; width->hiText = "200";
     mixK = std::make_unique<PKnob> (p, "mix", "DRY  /  WET", true); mixK->loText = "DRY"; mixK->hiText = "WET";
-    for (auto* k : { outK.get(), inK.get(), pAmt.get(), form.get(), dTime.get(), dFb.get(), dMix.get(), rSize.get(), rMix.get(), bAmt.get(), width.get(), mixK.get() }) content.addAndMakeVisible (*k);
-    pOn = std::make_unique<LedToggle> (p, "fx_pon", "PITCH"); dOn = std::make_unique<LedToggle> (p, "fx_don", "DELAY");
-    rOn = std::make_unique<LedToggle> (p, "fx_ron", "REVERB"); bOn = std::make_unique<LedToggle> (p, "fx_bon", "DOUBLER", 17.0f);
+    for (auto* k : { outK.get(), inK.get(), pAmt.get(), form.get(), dTime.get(), dFb.get(), dMix.get(), rSize.get(), rMix.get(), bAmt.get(), width.get(), mixK.get(), dTone.get(), rPre.get(), rDamp.get() }) { k->labelH = 14.0f; content.addAndMakeVisible (*k); }
+    outK->labelH = 19.0f;
+    pOn = std::make_unique<LedToggle> (p, "fx_pon", "PITCH", 17.0f); dOn = std::make_unique<LedToggle> (p, "fx_don", "DELAY", 17.0f);
+    rOn = std::make_unique<LedToggle> (p, "fx_ron", "REVERB", 17.0f); bOn = std::make_unique<LedToggle> (p, "fx_bon", "DOUBLER", 17.0f);
     power = std::make_unique<LedToggle> (p, "power", "POWER");
     for (auto* t : { pOn.get(), dOn.get(), rOn.get(), bOn.get(), power.get() }) content.addAndMakeVisible (*t);
     keyB = std::make_unique<hk::Btn>();
@@ -1200,6 +1202,30 @@ inline VocalEngineEditor::VocalEngineEditor (VocalEngineProcessor& p) : hk::Scal
     };
     keyB->setTooltip ("Tonalidad y escala de la afinacion");
     content.addAndMakeVisible (*keyB);
+    auto typeBtn = [this] (std::unique_ptr<hk::Btn>& b, const juce::String& id, const juce::String& tip)
+    {
+        b = std::make_unique<hk::Btn>();
+        auto* raw = b.get();
+        b->draw = [this, id] (juce::Graphics& g, juce::Rectangle<float> r, bool h, bool)
+        {
+            const auto* c = dynamic_cast<juce::AudioParameterChoice*> (proc.apvts.getParameter (id));
+            g.setColour (juce::Colour (0xff050404)); g.fillRoundedRectangle (r, 4); g.setColour (h ? veui::redHi : juce::Colour (0xff4a4442)); g.drawRoundedRectangle (r.reduced (0.5f), 4, 1.0f);
+            g.setColour (veui::text); g.setFont (veui::cond (13.0f, true));
+            g.drawFittedText (c->getCurrentChoiceName().toUpperCase(), r.reduced (4, 0).toNearestInt(), juce::Justification::centred, 1);
+        };
+        b->onClick = [this, id, raw]
+        {
+            const auto* c = dynamic_cast<juce::AudioParameterChoice*> (proc.apvts.getParameter (id));
+            juce::PopupMenu m;
+            for (int i = 0; i < c->choices.size(); ++i) m.addItem (i + 1, c->choices[i], true, i == c->getIndex());
+            juce::Component::SafePointer<hk::Btn> sp (raw);
+            m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (raw), [this, id, sp] (int r) { if (r > 0) proc.setParam (id, (float) (r - 1)); if (sp) sp->repaint(); });
+        };
+        b->setTooltip (tip);
+        content.addAndMakeVisible (*b);
+    };
+    typeBtn (dTypeB, "fx_dtype", "Tipo de delay");
+    typeBtn (rTypeB, "fx_rtype", "Tipo de reverb");
 
     rebuildRack();
     finishSetup();
@@ -1224,13 +1250,15 @@ inline void VocalEngineEditor::layoutContent()
     // efectos de abajo
     const int y = 756;
     auto grp = [&] (int x, int w) { return juce::Rectangle<int> (x, y, w, 128); };
-    { auto g = grp (322, 150); pOn->setBounds (g.getX() + 22, y + 12, 110, 26); pAmt->setBounds (g.getX() + 20, y + 42, 70, 82); keyB->setBounds (g.getX() + 92, y + 64, 54, 26); }
-    { auto g = grp (472, 100); form->setBounds (g.getX() + 14, y + 42, 72, 82); }
-    { auto g = grp (572, 200); dOn->setBounds (g.getX() + 22, y + 12, 120, 26); dTime->setBounds (g.getX() + 10, y + 42, 60, 82); dFb->setBounds (g.getX() + 70, y + 42, 60, 82); dMix->setBounds (g.getX() + 130, y + 42, 60, 82); }
-    { auto g = grp (772, 140); rOn->setBounds (g.getX() + 22, y + 12, 120, 26); rSize->setBounds (g.getX() + 8, y + 42, 62, 82); rMix->setBounds (g.getX() + 70, y + 42, 62, 82); }
-    { auto g = grp (912, 100); bOn->setBounds (g.getX() + 6, y + 12, 94, 26); bAmt->setBounds (g.getX() + 16, y + 42, 68, 82); }
-    { auto g = grp (1012, 100); width->setBounds (g.getX() + 14, y + 42, 72, 82); }
-    { auto g = grp (1112, 172); mixK->setBounds (g.getX() + 36, y + 30, 100, 94); }
+    { auto g = grp (322, 130); pOn->setBounds (g.getX() + 14, y + 12, 100, 26); pAmt->setBounds (g.getX() + 8, y + 42, 64, 82); keyB->setBounds (g.getX() + 72, y + 64, 52, 26); }
+    { auto g = grp (452, 90); form->setBounds (g.getX() + 10, y + 42, 70, 82); }
+    { auto g = grp (542, 230); dOn->setBounds (g.getX() + 12, y + 12, 96, 26); dTypeB->setBounds (g.getX() + 130, y + 13, 86, 24);
+      PKnob* ks[] = { dTime.get(), dFb.get(), dTone.get(), dMix.get() }; for (int i = 0; i < 4; ++i) ks[i]->setBounds (g.getX() + 6 + 55 * i, y + 42, 54, 82); }
+    { auto g = grp (772, 230); rOn->setBounds (g.getX() + 12, y + 12, 100, 26); rTypeB->setBounds (g.getX() + 130, y + 13, 86, 24);
+      PKnob* ks[] = { rSize.get(), rPre.get(), rDamp.get(), rMix.get() }; for (int i = 0; i < 4; ++i) ks[i]->setBounds (g.getX() + 6 + 55 * i, y + 42, 54, 82); }
+    { auto g = grp (1002, 90); bOn->setBounds (g.getX() + 4, y + 12, 86, 26); bAmt->setBounds (g.getX() + 12, y + 42, 66, 82); }
+    { auto g = grp (1092, 80); width->setBounds (g.getX() + 8, y + 42, 64, 82); }
+    { auto g = grp (1172, 112); mixK->setBounds (g.getX() + 12, y + 30, 88, 94); }
 }
 
 inline void VocalEngineEditor::rebuildRack()
@@ -1334,6 +1362,7 @@ inline void VocalEngineEditor::showSettings()
     m.addSubMenu ("Techo de seguridad (anti clip)", ce);
     m.addItem (30, "Auto calibracion de entrada", true, proc.apvts.getRawParameterValue ("autocal")->load() > 0.5f);
     m.addItem (31, "Gain match", true, proc.apvts.getRawParameterValue ("gm")->load() > 0.5f);
+    m.addItem (37, "Guardia de ruido (corta el hiss de la interfaz)", true, proc.apvts.getRawParameterValue ("nguard")->load() > 0.5f);
     m.addItem (32, "Analisis de la voz...");
     m.addSeparator();
     m.addItem (33, "Guardar cadena del rack...");
@@ -1356,6 +1385,7 @@ inline void VocalEngineEditor::showSettings()
         else if (r >= 20 && r <= 26) p.setParam ("ceiling", ceils[r - 20]);
         else if (r == 30) toggle ("autocal");
         else if (r == 31) toggle ("gm");
+        else if (r == 37) toggle ("nguard");
         else if (r == 32) sp->openAnalysis();
         else if (r == 33) sp->saveChainDialog();
         else if (r == 34) sp->savePresetDialog();
@@ -1437,6 +1467,7 @@ inline void VocalEngineEditor::drawHeader (juce::Graphics& g)
     g.setColour (text.withAlpha (0.7f)); g.fillRect (136, 14, 2, 64);
     g.setColour (text); g.setFont (serif (38.0f, true)); g.drawText ("ZF- VOCAL ENGINE", juce::Rectangle<float> (160, 12, 380, 44), juce::Justification::centredLeft);
     g.setColour (warm); g.setFont (serif (15.5f, false, 0.32f)); g.drawText ("VOCAL PROCESSOR SUITE", juce::Rectangle<float> (164, 54, 380, 22), juce::Justification::centredLeft);
+    { auto vb = juce::Rectangle<float> (466, 22, 44, 26); g.setColour (red); g.fillRoundedRectangle (vb, 4); g.setColour (text); g.setFont (serif (17.0f, true)); g.drawText ("V2", vb, juce::Justification::centred); }
     // visor del preset
     auto pb = juce::Rectangle<float> (536, 14, 480, 62);
     g.setColour (juce::Colour (0xff0b0a09)); g.fillRoundedRectangle (pb, 6);
@@ -1544,10 +1575,11 @@ inline void VocalEngineEditor::drawBottom (juce::Graphics& g)
     using namespace veui;
     auto r = juce::Rectangle<float> (322, 756, 962, 128);
     metalPanel (g, r, 6.0f);
-    const int xs[] = { 472, 572, 772, 912, 1012, 1112 };
+    const int xs[] = { 452, 542, 772, 1002, 1092, 1172 };
     for (int x : xs) { g.setColour (juce::Colours::black.withAlpha (0.7f)); g.fillRect ((float) x, r.getY() + 16, 1.0f, r.getHeight() - 32); g.setColour (juce::Colours::white.withAlpha (0.08f)); g.fillRect ((float) x + 1, r.getY() + 16, 1.0f, r.getHeight() - 32); }
     g.setColour (text); g.setFont (serif (19.0f, true));
-    g.drawText ("FORMANT", juce::Rectangle<float> (472, 768, 100, 24), juce::Justification::centred);
-    g.drawText ("WIDTH", juce::Rectangle<float> (1012, 768, 100, 24), juce::Justification::centred);
-    g.drawText ("MIX", juce::Rectangle<float> (1112, 762, 172, 24), juce::Justification::centred);
+    g.setFont (serif (17.0f, true));
+    g.drawText ("FORMANT", juce::Rectangle<float> (452, 768, 90, 24), juce::Justification::centred);
+    g.drawText ("WIDTH", juce::Rectangle<float> (1092, 768, 80, 24), juce::Justification::centred);
+    g.drawText ("MIX", juce::Rectangle<float> (1172, 762, 112, 24), juce::Justification::centred);
 }
