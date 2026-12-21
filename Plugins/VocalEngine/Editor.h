@@ -589,7 +589,7 @@ public:
     void visibilityChanged() override { if (isVisible()) startTimerHz (20); else { stopTimer(); if (listener.active) listener.stop(); } }
     void mouseUp (const juce::MouseEvent& e) override;
     void send (const juce::String& text);
-    hk::Btn closeB, calB, listenB, createB, styleB, sendB; std::unique_ptr<LedToggle> autoT;
+    hk::Btn closeB, calB, listenB, createB, styleB, sendB, refB; std::unique_ptr<juce::FileChooser> refChooser; std::unique_ptr<LedToggle> autoT;
     juce::TextEditor input;
     veai::Listener listener;
     int style = 0;
@@ -856,11 +856,12 @@ inline void Browser::rebuild()
         };
         folder ("Favoritos", "#FAV", [&] { for (auto& f : favorites) { const int i = proc.findPreset (f); if (i >= 0) items.push_back ({ 1, f, {}, i }); else items.push_back ({ 2, f, {}, -1 }); } });
         folder ("Recientes", "#REC", [&] { for (auto& f : proc.recent) { const int i = proc.findPreset (f); if (i >= 0) items.push_back ({ 1, f, {}, i }); } });
-        static const char* genres[] = { "TRAP", "BOOM BAP", "REGGAETON", "DRILL", "PLUGG / PLUGGNB", "JERK", "HYPERPOP", "INDIE", "POP" };
-        for (auto* gname : genres)
+        static const char* genres[] = { "RAP", "TRAP", "RNB", "POP", "REGGAETON", "HYPERPOP / JERK / RAGETRAP" };
+        static const char* titles[] = { "Rap", "Trap", "RnB", "Pop", "Reggaeton", "Hyperpop / Jerk / Ragetrap" };
+        for (int gi = 0; gi < 6; ++gi)
         {
-            const juce::String gn (gname);
-            const juce::String title = gn == "PLUGG / PLUGGNB" ? juce::String ("Plugg / PluggnB") : gn.substring (0, 1) + gn.substring (1).toLowerCase();
+            const juce::String gn (genres[gi]);
+            const juce::String title (titles[gi]);
             folder (title, gn, [&] { for (int i = 0; i < (int) info.size(); ++i) if (gn == info[(size_t) i].genre) items.push_back ({ 1, info[(size_t) i].name, {}, i }); });
         }
         folder ("Usuario", "#USR", [&] { for (auto& u : proc.userPresets()) items.push_back ({ 2, u, {}, -1 }); });
@@ -1052,6 +1053,7 @@ inline AnalysisPanel::AnalysisPanel (VocalEngineEditor& e, VocalEngineProcessor&
     btn (listenB, [this] { return listener.active ? juce::String ("DETENER  (") + juce::String (listener.listened(), 0) + " s)" : juce::String ("ESCUCHAR MI VOZ"); }, [this] { return listener.active; });
     btn (createB, [] { return juce::String ("CREAR PRESET PARA MI VOZ"); }, [this] { return listener.prof.valid && ! listener.active; });
     btn (styleB, [this] { return "ESTILO: " + veai::styles()[style]; }, {});
+    btn (refB, [] { return veai::reference().on ? "REF: " + veai::reference().name.substring (0, 22) : juce::String ("CARGAR REFERENCIA (WAV / MP3)"); }, [] { return veai::reference().on; });
     btn (sendB, [] { return juce::String ("ENVIAR"); }, {});
     closeB.onClick = [this] { setVisible (false); };
     calB.onClick = [this] { proc.calibrateInput(); log.push_back ({ false, "Ajuste la ganancia de entrada para que la voz llegue a -18 LUFS." }); repaint(); };
@@ -1073,6 +1075,21 @@ inline AnalysisPanel::AnalysisPanel (VocalEngineEditor& e, VocalEngineProcessor&
         log.push_back ({ false, veai::buildPreset (proc, listener.prof, style) });
         editor.presetChanged();
         repaint();
+    };
+    refB.onClick = [this]
+    {
+        juce::PopupMenu m; m.addItem (1, "Cargar cancion de referencia..."); m.addItem (2, "Quitar referencia (curva estandar)", veai::reference().on);
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&refB), [sp = juce::Component::SafePointer<AnalysisPanel> (this)] (int r)
+        {
+            if (sp == nullptr || r <= 0) return;
+            if (r == 2) { veai::reference().on = false; sp->log.push_back ({ false, "Quite la referencia: vuelvo a la curva de voz estandar." }); sp->repaint(); return; }
+            sp->refChooser = std::make_unique<juce::FileChooser> ("Cancion o acapella de referencia", juce::File(), "*.wav;*.mp3;*.aif;*.aiff;*.flac");
+            sp->refChooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [sp] (const juce::FileChooser& fc)
+            {
+                if (sp == nullptr || ! fc.getResult().existsAsFile()) return;
+                sp->log.push_back ({ false, veai::loadReference (fc.getResult()) }); sp->repaint();
+            });
+        });
     };
     styleB.onClick = [this]
     {
@@ -1113,7 +1130,7 @@ inline void AnalysisPanel::timerCallback()
 inline void AnalysisPanel::resized()
 {
     listenB.setBounds (36, 130, 210, 40); styleB.setBounds (254, 130, 200, 40);
-    createB.setBounds (36, 178, 418, 40);
+    createB.setBounds (36, 178, 206, 40); refB.setBounds (248, 178, 206, 40);
     calB.setBounds (36, getHeight() - 74, 200, 36); autoT->setBounds (250, getHeight() - 72, 210, 32);
     const auto la = logArea();
     input.setBounds ((int) la.getX(), (int) la.getBottom() + 52, (int) la.getWidth() - 110, 36);

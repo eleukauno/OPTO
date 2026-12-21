@@ -36,12 +36,26 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 |---|---|
 | **HUSTLE ABYSS** *(instrumento)* | Sintetizador de dark trap de 3 capas (principal, atmósfera, sub). Cada capa puede ser analógica, de samples o híbrida. Trae 15 efectos reordenables, arpegiador, secuenciador de 16 pasos, 4 macros y **400 presets** |
 | **HUSTLE HARMONIZER** *(instrumento MIDI)* | Generador de progresiones de 2 a 8 acordes con teoría real: 10 estilos, 9 escalas, tensión, complejidad, emoción, voicings, inversiones y conducción de voces. Cada acorde se edita, se bloquea o se regenera; tiene piano roll y MIDI de verdad (salida, `.mid` y arrastre) |
-| **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz V3 con asistente que escucha tu voz y arma un preset a medida, chat de ajustes, 55 procesadores (incluye multibanda, compresión paralela y generador de armónicos) (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
+| **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz V4 con 180 presets por genero (rap, trap, RnB, pop, reggaeton, hyperpop/jerk/ragetrap) que suenan a voz final mezclada y masterizada, asistente que escucha tu voz y arma un preset a medida, chat de ajustes, 55 procesadores (incluye multibanda, compresión paralela y generador de armónicos) (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, limitador de seguridad true peak: nada clipea |
 | **ZF - TAPE STOP** *(efecto)* | Tape stop de verdad: SLOW DOWN, REVERSE, PITCH RAMP y STOP con cinta (buffer + cabezal de velocidad variable), carretes animados, curva editable por puntos, sync al tempo, disparo por botón, MIDI o automatización, render a WAV y **80 presets** |
 | **ZF - VELVET** *(instrumento)* | Sinte de R&B con 4 motores por voz (ANALOG, ELECTRIC, DIGITAL, ORGANIC), filtro de 6 tipos, 3 envolventes, 2 LFO, matriz de modulación, VELVET MORPH, SOUL HUMANIZE, DARK COLOR, CHORD RESONANCE, INFINITE TEXTURE, 9 efectos, teclado y **312 presets** |
 | **ZF - DRUMVAULT** *(instrumento de bateria)* | Sampler de 8 canales + 64 pads con **2016 sonidos originales** (18 géneros), 108 kits, generador de sonidos, generador de patrones MIDI por instrumento y completo (A/B/C/D, locks), mapa de notas configurable, arrastre de MIDI al DAW, 9 efectos por canal, master y 8 salidas extra |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.12.0 — ZF- VOCAL ENGINE V4: voz final mezclada y masterizada
+
+- **180 presets por género**, sin nombres de artistas, 30 en cada uno: **RAP, TRAP, RNB, POP, REGGAETON y HYPERPOP / JERK / RAGETRAP**.
+  - Los nombres describen el sonido: Dark, Bright, Air, Warm, Hard, Smooth, Dry, Hall, Wide, Stack, Lo-Fi…
+  - Cada palabra cambia la cadena de verdad.
+- **Etapa final de mix + master en todos los presets**: tono final (cuerpo, presencia, aire), compresión multibanda, compresión paralela y limitador con 5 ms de anticipación.
+  - Volumen de tema terminado (alrededor de -10 LUFS) con techo de -1 dBTP.
+  - El volumen sale de la compresión y del limitador, no de saturar.
+- **Curva de brillo de referencias reales** de trap, rap, RnB y pop: más presencia en 2,5–5 kHz y mucho más brillo y aire en 6–12 kHz.
+- **ASISTENTE DE VOZ**:
+  - Usa los 6 géneros nuevos.
+  - **CARGAR REFERENCIA**: elegís un tema o una acapella (WAV o MP3), mide su curva de frecuencias y CREAR PRESET PARA MI VOZ lleva tu voz hacia ese sonido. Solo mide, no copia audio.
+  - Los presets a medida también terminan en la etapa de mix + master.
 
 ## Novedades v1.11.0 — ZF - DRUMVAULT
 

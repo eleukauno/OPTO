@@ -1,4 +1,6 @@
 #pragma once
+#include <juce_audio_formats/juce_audio_formats.h>
+#include <juce_dsp/juce_dsp.h>
 #include "Processor.h"
 #include <map>
 
@@ -17,10 +19,62 @@ namespace veai
     static constexpr int kBands = 22;   // tercios de octava de 125 Hz a 16 kHz
     inline float bandHz (int b) { return 125.0f * std::pow (2.0f, b / 3.0f); }
     // curva objetivo de una voz mainstream procesada (dB relativos a 1 kHz)
-    inline float targetDb (int b)
+    inline float defaultTargetDb (int b)
     {
         static const float t[kBands] = { -3, -2, 0, 1, 1, 0.5f, 0, 0, 0, 0, -1, -2, -3, -3.5f, -4, -5, -6.5f, -8, -9.5f, -11, -13, -16 };
         return t[juce::jlimit (0, kBands - 1, b)];
+    }
+    // curva de referencia cargada desde una cancion (si hay, el asistente lleva la voz hacia ella)
+    struct Reference { bool on = false; juce::String name; std::array<float, kBands> curve {}; float rmsDb = -100; };
+    inline Reference& reference() { static Reference r; return r; }
+    inline float targetDb (int b)
+    {
+        const auto& r = reference();
+        return r.on ? r.curve[(size_t) juce::jlimit (0, kBands - 1, b)] : defaultTargetDb (b);
+    }
+    // mide la curva de frecuencias de un WAV / MP3 (voz sola o tema completo). Solo mide: no guarda ni copia audio.
+    inline juce::String loadReference (const juce::File& f)
+    {
+        juce::AudioFormatManager fm; fm.registerBasicFormats();
+        std::unique_ptr<juce::AudioFormatReader> rd (fm.createReaderFor (f));
+        if (rd == nullptr) return "No pude abrir " + f.getFileName() + ".";
+        const double sr = rd->sampleRate; const int n = (int) std::min<juce::int64> (rd->lengthInSamples, (juce::int64) (sr * 600.0));
+        juce::AudioBuffer<float> b ((int) juce::jmax (1u, rd->numChannels), n); rd->read (&b, 0, n, 0, true, true);
+        const int N = 4096; juce::dsp::FFT fft (12); std::vector<float> buf ((size_t) N * 2); std::vector<double> acc ((size_t) N / 2, 0.0);
+        std::vector<std::pair<float, std::vector<float>>> frames;
+        // primero se buscan los cuadros fuertes (la voz / el estribillo), despues se promedian
+        std::vector<float> lv; for (int s = 0; s + N < n; s += N / 2) { double e = 0; for (int k = 0; k < N; k += 4) { float m = 0; for (int c = 0; c < b.getNumChannels(); ++c) m += b.getSample (c, s + k); e += m * m; } lv.push_back ((float) (10 * std::log10 (e / (N / 4) + 1e-12))); }
+        if (lv.size() < 8) return "El audio es muy corto.";
+        auto sorted = lv; std::sort (sorted.begin(), sorted.end()); const float gate = sorted[(size_t) (sorted.size() * 0.35)];
+        double rmsAcc = 0; int used = 0; size_t fi = 0;
+        for (int s = 0; s + N < n; s += N / 2, ++fi)
+        {
+            if (lv[fi] < gate) continue;
+            std::fill (buf.begin(), buf.end(), 0.0f);
+            for (int k = 0; k < N; ++k) { float m = 0; for (int c = 0; c < b.getNumChannels(); ++c) m += b.getSample (c, s + k); m /= (float) b.getNumChannels(); buf[(size_t) k] = m * (0.5f - 0.5f * std::cos (6.2831853f * k / N)); rmsAcc += (double) m * m; }
+            fft.performFrequencyOnlyForwardTransform (buf.data());
+            for (int k = 0; k < N / 2; ++k) acc[(size_t) k] += (double) buf[(size_t) k] * buf[(size_t) k];
+            ++used;
+        }
+        const double binHz = sr / N;
+        auto bandE = [&] (float lo, float hi) { double e = 0; for (int k = juce::jmax (1, (int) (lo / binHz)); k <= juce::jmin (N / 2 - 1, (int) (hi / binHz)); ++k) e += acc[(size_t) k]; return e; };
+        const double ref = bandE (1000.0f / 1.122f, 1000.0f * 1.122f) + 1e-20;
+        std::array<float, kBands> raw {};
+        for (int bb = 0; bb < kBands; ++bb) { const float fc = bandHz (bb); raw[(size_t) bb] = (float) (10.0 * std::log10 (bandE (fc / 1.122f, fc * 1.122f) / ref + 1e-12)); }
+        auto& r = reference();
+        for (int bb = 0; bb < kBands; ++bb)
+        {
+            // suavizado de una banda a cada lado y limite razonable
+            const float a = raw[(size_t) juce::jmax (0, bb - 1)], c0 = raw[(size_t) bb], d = raw[(size_t) juce::jmin (kBands - 1, bb + 1)];
+            float v = juce::jlimit (-24.0f, 8.0f, 0.25f * a + 0.5f * c0 + 0.25f * d);
+            // debajo de 250 Hz un tema completo trae el bajo y el bombo: ahi se mezcla con la curva de voz por defecto
+            if (bandHz (bb) < 250.0f) v = 0.35f * v + 0.65f * defaultTargetDb (bb);
+            r.curve[(size_t) bb] = v;
+        }
+        r.on = used > 0; r.name = f.getFileNameWithoutExtension(); r.rmsDb = (float) (10 * std::log10 (rmsAcc / juce::jmax (1, used * N) + 1e-12));
+        const float body = (r.curve[2] + r.curve[3]) * 0.5f, pres = (r.curve[13] + r.curve[14]) * 0.5f, airv = (r.curve[19] + r.curve[20]) * 0.5f;
+        return "Referencia cargada: " + r.name + ". Cuerpo " + juce::String (body - (defaultTargetDb (2) + defaultTargetDb (3)) * 0.5f, 1) + " dB, presencia " + juce::String (pres - (defaultTargetDb (13) + defaultTargetDb (14)) * 0.5f, 1)
+               + " dB y aire " + juce::String (airv - (defaultTargetDb (19) + defaultTargetDb (20)) * 0.5f, 1) + " dB frente a una voz estandar. Toca CREAR PRESET PARA MI VOZ y la llevo hacia ese sonido.";
     }
 
     struct Profile
@@ -188,14 +242,14 @@ namespace veai
         return s;
     }
 
-    inline const juce::StringArray& styles() { static juce::StringArray s { "TRAP", "BOOM BAP", "REGGAETON", "DRILL", "PLUGG / PLUGGNB", "JERK", "HYPERPOP", "INDIE", "POP" }; return s; }
+    inline const juce::StringArray& styles() { static juce::StringArray s { "RAP", "TRAP", "RNB", "POP", "REGGAETON", "HYPERPOP / JERK / RAGETRAP" }; return s; }
 
     // ------------------------------------------------------------------ crear preset para la voz analizada
     inline juce::String buildPreset (VocalEngineProcessor& p, const Profile& v, int style)
     {
         if (! v.valid) return "No hubo suficiente voz para analizar. Canta o reproduci la voz al menos 5 segundos y volve a probar.";
         const juce::String st = styles()[juce::jlimit (0, styles().size() - 1, style)];
-        const bool urban = st == "TRAP" || st == "DRILL" || st == "JERK" || st == "REGGAETON", soft = st == "INDIE" || st == "BOOM BAP", sparkle = st == "POP" || st == "HYPERPOP" || st == "PLUGG / PLUGGNB" || st == "REGGAETON";
+        const bool urban = st == "TRAP" || st == "RAP" || st == "REGGAETON" || st == "HYPERPOP / JERK / RAGETRAP", soft = st == "RNB", sparkle = st == "POP" || st == "HYPERPOP / JERK / RAGETRAP" || st == "REGGAETON" || st == "TRAP";
         std::vector<SlotState> c;
         juce::StringArray rep;
         // 1) entrada y filtro de graves segun la afinacion de la voz
@@ -242,17 +296,20 @@ namespace veai
         c.push_back (mod (ve::T_DE_ESSER, { { "THRESH", juce::jlimit (-40.0f, -18.0f, -27.0f - v.sibExcess * 0.4f) }, { "RANGE", dsRange }, { "FREQ", juce::jlimit (4500.0f, 9500.0f, v.sibFreq * 0.9f) } }));
         rep.add ("De-esser en " + juce::String (juce::roundToInt (v.sibFreq * 0.9f)) + " Hz con hasta " + juce::String (dsRange, 1) + " dB");
         // 8) pegado y espacio por estilo
-        c.push_back (mod (ve::T_MULTIBAND_COMPRESSOR, { { "THRESH", -22 }, { "RATIO", 2.5f }, { "HIGH TRIM", sparkle ? 0.8f : 0.3f } }));
-        if (st == "HYPERPOP" || st == "PLUGG / PLUGGNB") c.push_back (mod (ve::T_VOCAL_DOUBLER, { { "AMOUNT", 20 }, { "DETUNE", 9 }, { "DELAY", 18 }, { "VOICES", 1 } }));
-        c.push_back (mod (ve::T_VOCAL_LIMITER, { { "GAIN", 1 }, { "CEILING", -1 }, { "RELEASE", 90 } }));
+        if (st == "HYPERPOP / JERK / RAGETRAP" || st == "RNB") c.push_back (mod (ve::T_VOCAL_DOUBLER, { { "AMOUNT", 20 }, { "DETUNE", 9 }, { "DELAY", 18 }, { "VOICES", 1 } }));
+        // 9) etapa final de mix + master: cuerpo, presencia y aire, pareja, densa y a volumen de tema terminado
+        c.push_back (mod (ve::T_FINAL_TONE, { { "TILT", 0.4f }, { "LOW", 1.5f }, { "HIGH", sparkle ? 2.0f : 1.5f }, { "AIR", 4.5f }, { "WARMTH", 3 } }));
+        c.push_back (mod (ve::T_MULTIBAND_COMPRESSOR, { { "THRESH", -26 }, { "RATIO", 3.0f }, { "LOW TRIM", 0.5f }, { "HIGH TRIM", sparkle ? 1.2f : 1.0f } }));
+        c.push_back (mod (ve::T_PARALLEL_COMPRESSOR, { { "THRESH", -36 }, { "BLEND", 24 }, { "DRIVE", 0.4f }, { "TONE", 1 } }));
+        c.push_back (mod (ve::T_VOCAL_LIMITER, { { "GAIN", 7 }, { "CEILING", -1 }, { "RELEASE", 120 } }));
+        rep.add ("Etapa final de mix y master: tono final (cuerpo, presencia, aire), multibanda, paralela y limitador a volumen de tema terminado");
         p.undo.beginNewTransaction();
         p.writeChain (c);
         p.setParam ("input", juce::jlimit (-24.0f, 24.0f, -18.0f - v.lufs));
-        p.setParam ("output", 2.0f); p.setParam ("mix", 100.0f); p.setParam ("fx_pon", 0.0f); p.setParam ("fx_form", 0.0f); p.setParam ("fx_bon", 0.0f);
+        p.setParam ("output", 0.0f); p.setParam ("mix", 100.0f); p.setParam ("fx_pon", 0.0f); p.setParam ("fx_form", 0.0f); p.setParam ("fx_bon", 0.0f);
         struct Sp { int rtype; float rsize, rmix; bool dly; int dtype, dtime; float dmix; float width; };
-        const Sp sp = st == "TRAP" ? Sp { 1, 50, 11, true, 2, 5, 12, 110 } : st == "BOOM BAP" ? Sp { 3, 30, 9, false, 0, 2, 0, 100 } : st == "REGGAETON" ? Sp { 0, 40, 11, true, 1, 3, 10, 110 }
-                    : st == "DRILL" ? Sp { 2, 25, 8, false, 3, 2, 0, 100 } : st == "PLUGG / PLUGGNB" ? Sp { 1, 65, 14, true, 1, 3, 12, 125 } : st == "JERK" ? Sp { 2, 30, 8, true, 3, 2, 9, 110 }
-                    : st == "HYPERPOP" ? Sp { 5, 60, 12, true, 2, 2, 12, 125 } : st == "INDIE" ? Sp { 4, 40, 12, false, 0, 5, 0, 110 } : Sp { 1, 50, 12, true, 2, 5, 11, 115 };
+        const Sp sp = st == "TRAP" ? Sp { 1, 50, 11, true, 2, 5, 12, 110 } : st == "RAP" ? Sp { 2, 30, 8, false, 0, 2, 0, 100 } : st == "REGGAETON" ? Sp { 0, 40, 11, true, 1, 3, 10, 110 }
+                    : st == "RNB" ? Sp { 0, 60, 13, true, 2, 5, 11, 120 } : st == "HYPERPOP / JERK / RAGETRAP" ? Sp { 5, 55, 11, true, 1, 2, 11, 125 } : Sp { 1, 50, 12, true, 2, 5, 11, 115 };
         p.setParam ("fx_ron", 1); p.setParam ("fx_rtype", (float) sp.rtype); p.setParam ("fx_rsize", sp.rsize); p.setParam ("fx_rmix", sp.rmix); p.setParam ("fx_rpre", 25); p.setParam ("fx_rdamp", soft ? 6.0f : 4.0f);
         p.setParam ("fx_don", sp.dly ? 1.0f : 0.0f); p.setParam ("fx_dtype", (float) sp.dtype); p.setParam ("fx_dtime", (float) sp.dtime); p.setParam ("fx_dmix", sp.dmix); p.setParam ("fx_dfb", 28);
         p.setParam ("fx_width", sp.width);

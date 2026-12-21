@@ -1233,7 +1233,7 @@ namespace ve
     struct VocalLimiter : Module   // GAIN CEILING RELEASE CHARACTER
     {
         LookLimiter lim; int la = 0;
-        void alloc() override { lim.prepare (fs, 1.5); }
+        void alloc() override { lim.prepare (fs, 5.0); }   // 5 ms: sin deformar los graves de la voz al empujar
         void reset() override { lim.clear(); forceUpdate(); }
         int latency() const override { return lim.latency(); }
         void process (float* const* ch, int nch, int n, const float* v) noexcept override

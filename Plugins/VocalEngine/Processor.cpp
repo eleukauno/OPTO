@@ -100,7 +100,7 @@ VocalEngineProcessor::VocalEngineProcessor (std::shared_ptr<TypeRef> ref)
     }
     bottom[0].dropLatencyWhenOff = true; bottom[1].dropLatencyWhenOff = true;
     anRing.assign (1 << 15, 0.0f);
-    const int start = findPreset ("Travis Scott - Psychedelic");
+    const int start = findPreset ("Trap - Melodic Wide");
     loadPreset (start >= 0 ? start : 0);
     recent.clear();
     startTimer (40);

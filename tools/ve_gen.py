@@ -207,6 +207,18 @@ if os.path.exists(lvf):
         if '\t' in line:
             k, v = line.rstrip('\n').split('\t'); LEVELS[k] = float(v)
 
+DRIVE = {}
+dvf = os.path.join(HERE, 've_drive.txt')
+if os.path.exists(dvf):
+    for line in open(dvf, encoding='utf-8'):
+        if '\t' in line:
+            k, v = line.rstrip('\n').split('\t'); DRIVE[k] = float(v)
+if 'finalize_chain' in globals():
+    for pr in PRE:
+        nm = '%s - %s' % (pr['artist'], pr['char'])
+        pr['chain'] = finalize_chain(nm, pr['chain'], DRIVE.get(nm, 7.0))
+    LEVELS = {}   # en V4 el nivel lo pone el limitador: la salida queda en 0
+
 FX = dict(pon=('fx_pon', 0), pamt=('fx_pamt', 0), key=('fx_key', 0), scale=('fx_scale', 0), form=('fx_form', 0), don=('fx_don', 0),
           dtime=('fx_dtime', 5), dfb=('fx_dfb', 25), dmix=('fx_dmix', 15), ron=('fx_ron', 0), rsize=('fx_rsize', 40), rmix=('fx_rmix', 15),
           bon=('fx_bon', 0), bamt=('fx_bamt', 40), width=('fx_width', 100), dtype=('fx_dtype', 0), rtype=('fx_rtype', 0),

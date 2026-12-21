@@ -188,6 +188,24 @@ int main()
         return 0;
     }
 
+    if (getenv ("VE_MBTHD"))
+    {
+        // THD de la etapa final sola, por modulo, a distintos niveles
+        for (float lvl : { -24.0f, -18.0f, -12.0f })
+        {
+            p.writeChain ({ veai::mod (ve::T_MULTIBAND_COMPRESSOR, { { "THRESH", -26 }, { "RATIO", 3.0f }, { "LOW TRIM", 0.5f }, { "HIGH TRIM", 1.0f } }) }); p.setParam ("autocal", 0); p.setParam ("input", 0); p.setParam ("output", 0);
+            const float a = thdPercent (p, 196.0, lvl);
+            p.writeChain ({ veai::mod (ve::T_FET_COMPRESSOR, { { "INPUT", 6 }, { "RATIO", 0 }, { "ATTACK", 4 }, { "RELEASE", 6 } }) });
+            const float b = thdPercent (p, 196.0, lvl);
+            p.writeChain ({ veai::mod (ve::T_TAPE_SATURATION, { { "AMOUNT", 0.7f }, { "SPEED", 2 }, { "WOW", 1 }, { "FLUTTER", 1 } }) });
+            const float c = thdPercent (p, 196.0, lvl);
+            p.writeChain ({ veai::mod (ve::T_VOCAL_LIMITER, { { "GAIN", 8 }, { "CEILING", -1 }, { "RELEASE", 120 } }) });
+            const float d = thdPercent (p, 196.0, lvl);
+            std::printf ("nivel %.0f dBFS: MB %.2f%%  FET %.2f%%  TAPE %.2f%%  LIM+8 %.2f%%\n", lvl, a, b, c, d);
+        }
+        return 0;
+    }
+
     if (getenv ("VE_HARMCHECK"))
     {
         ve::Harmonics h; h.prepare (FS, 512);
@@ -349,9 +367,14 @@ int main()
         ok &= ! bad;
         if (doLevels)
         {
-            float old = 0;
-            for (auto& [k, v] : p.factory[(size_t) i].values) if (k == "output") old = v;
-            levels << p.factory[(size_t) i].name << "\t" << juce::String (juce::jlimit (-24.0f, 6.0f, old + (-16.0f - r.lufs)), 2) << "\n";
+            // V4: se calibra la ganancia del limitador final (ultimo modulo) hacia el objetivo de tema terminado
+            const float target = getenv ("VE_TARGET") ? (float) atof (getenv ("VE_TARGET")) : -10.5f;
+            int limSlot = -1; float limNorm = 0;
+            for (auto& [k, v] : p.factory[(size_t) i].values) if (k.endsWith ("_type") && (int) std::lround (v) == ve::T_VOCAL_LIMITER) limSlot = k.fromFirstOccurrenceOf ("s", false, false).getIntValue();
+            for (auto& [k, v] : p.factory[(size_t) i].values) if (limSlot >= 0 && k == "s" + juce::String (limSlot) + "_p1") limNorm = v;
+            const float oldDrive = limNorm * 18.0f;
+            const float nd = juce::jlimit (0.0f, 14.0f, oldDrive + (target - r.lufs) * 1.15f);
+            levels << p.factory[(size_t) i].name << "\t" << juce::String (nd, 2) << "\n";
         }
     }
     std::printf ("peor pico %.2f dBFS, peor true peak %.2f dBTP, CPU peor preset %.0f ms por 12 s de audio\n", worstPk, worstTp, worstMs);
@@ -363,7 +386,7 @@ int main()
     if (auto* demo = getenv ("VE_DEMO"))
     {
         juce::AudioBuffer<float> all (2, 0), tmp;
-        const char* names[] = { "Travis Scott - Psychedelic", "Westside Gunn - Grimy Rap", "Bad Bunny - Conejo", "Billie Eilish - Whisper", "Playboi Carti - Opium", "Frank Ocean - Blonde" };
+        const char* names[] = { "Trap - Melodic Wide", "Rap - Grimy Raw", "Reggaeton - Perreo Clasico", "Pop - Whisper Pop", "Hyperpop - Rage Loud", "RnB - Silk Smooth" };
         juce::AudioBuffer<float> dry (2, (int) vocal.size()); for (int c = 0; c < 2; ++c) dry.copyFrom (c, 0, vocal.data(), (int) vocal.size());
         all.setSize (2, dry.getNumSamples() / 2); for (int c = 0; c < 2; ++c) all.copyFrom (c, 0, dry, c, 0, dry.getNumSamples() / 2);
         for (auto* n : names)
@@ -381,12 +404,12 @@ int main()
     // -------------------------------------------------- 3b) cambio de cadena en tiempo real (creacion fuera del audio + cruce)
     {
         p.setNonRealtime (false);
-        p.loadPreset (p.findPreset ("Future - Dark Atmos")); p.prepareToPlay (FS, 512);
+        p.loadPreset (p.findPreset ("Trap - Dark Melodic")); p.prepareToPlay (FS, 512);
         juce::AudioBuffer<float> b (2, 512); juce::MidiBuffer mb; bool fin = true; float mx = 0; size_t pos = 0;
         auto block = [&] { for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) b.setSample (c, i, vocal[(pos + (size_t) i) % vocal.size()] * 4.0f); pos += 512; p.processBlock (b, mb);
                            for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) { const float v = b.getSample (c, i); fin &= std::isfinite (v); mx = juce::jmax (mx, std::abs (v)); } };
         for (int k = 0; k < 50; ++k) block();
-        const char* seq[] = { "Travis Scott - Psychedelic", "100 gecs - Overload", "Bladee - Drain Gang", "Westside Gunn - Grimy Rap" };
+        const char* seq[] = { "Trap - Melodic Wide", "Hyperpop - Hyperpop Glitch", "Hyperpop - Cloud Rap", "Rap - Grimy Raw" };
         for (auto* name : seq)
         {
             p.loadPreset (p.findPreset (name));
@@ -418,7 +441,8 @@ int main()
         li.stop();
         std::printf ("\nASISTENTE: voz analizada %.1f s, valida %d, f0 %.0f Hz, rango %.1f dB, eses %.0f Hz\n", li.prof.voicedSec, (int) li.prof.valid, li.prof.f0med, li.prof.dr, li.prof.sibFreq);
         ok &= li.prof.valid;
-        for (int st : { 0, 8 })
+        if (auto* rf = getenv ("VE_REF")) { std::printf ("%s\n", veai::loadReference (juce::File (rf)).toRawUTF8()); }
+        for (int st : { 1, 3 })
         {
             const auto rep = veai::buildPreset (p, li.prof, st);
             std::printf ("%s\n", rep.toRawUTF8());
@@ -438,7 +462,7 @@ int main()
 
     // -------------------------------------------------- 4) capturas
     p.setNonRealtime (false);
-    p.loadPreset (p.findPreset ("Travis Scott - Psychedelic")); p.prepareToPlay (FS, 512);
+    p.loadPreset (p.findPreset ("Trap - Melodic Wide")); p.prepareToPlay (FS, 512);
     { juce::AudioBuffer<float> tmp; render (p, vocal, 0.0f, &tmp); for (int k = 0; k < 8; ++k) p.analyse(); }
     {
         std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());

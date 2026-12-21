@@ -1,0 +1,180 @@
+Rap - Boom Bap Classic	8.28
+Rap - Grimy Raw	7.35
+Rap - Storyteller Warm	7.84
+Rap - Punchline Dry	7.87
+Rap - Lyrical Clear	7.24
+Rap - Old School 90s	6.87
+Rap - Underground Dusty	6.67
+Rap - Conscious Smooth	7.49
+Rap - Battle Hard	8.43
+Rap - East Coast Grit	7.85
+Rap - West Coast Smooth	8.09
+Rap - Southern Heavy	6.87
+Rap - Dark Drill Rap	7.98
+Rap - UK Rap Crisp	8.27
+Rap - Jazz Rap Mellow	7.96
+Rap - Abstract Lo-Fi	8.02
+Rap - Hardcore Shout	8.19
+Rap - Double Time Tight	6.61
+Rap - Laid Back Pocket	7.36
+Rap - Cinematic Mafioso	6.45
+Rap - Street Raw	8.62
+Rap - Radio Rap Polish	7.75
+Rap - Mixtape Loud	6.69
+Rap - Studio Clean	7.26
+Rap - Vintage Console	7.86
+Rap - Phone Verse Lo-Fi	8.36
+Rap - Adlib Stack	8.03
+Rap - Hook Wide	7.93
+Rap - Spoken Intro	7.71
+Rap - Arena Rap	6.53
+Trap - Atlanta Dry	8.41
+Trap - Dark Melodic	7.49
+Trap - Melodic Wide	8.03
+Trap - Autotune Ready	8.45
+Trap - Hard Punch	8.36
+Trap - Street Trap	7.34
+Trap - Plug Trap	7.19
+Trap - Luxury Polished	6.57
+Trap - Bright Lead	8.65
+Trap - Slow Drip	8.06
+Trap - Opium Dark	7.52
+Trap - Adlib Hype	7.11
+Trap - Doubles Thick	8.26
+Trap - Melodic Hook	8.45
+Trap - Night Ride	8.18
+Trap - Cloud Trap	8.59
+Trap - Spacey Delay	7.30
+Trap - Grimy Trap	6.72
+Trap - Club Trap	7.60
+Trap - Emo Trap	6.73
+Trap - Drill Trap	8.82
+Trap - Minimal Dry	7.88
+Trap - Radio Trap	6.94
+Trap - Wet Hall	7.47
+Trap - Tape Trap	7.84
+Trap - Hustle Hard	8.33
+Trap - Glossy Air	8.09
+Trap - Deep Monotone	7.94
+Trap - Ballad Trap	8.85
+Trap - Stadium Trap	6.67
+RnB - Silk Smooth	8.12
+RnB - Neo Soul Warm	7.33
+RnB - Dark RnB	7.71
+RnB - Falsetto Air	8.22
+RnB - Bedroom Intimate	7.32
+RnB - 90s RnB	6.93
+RnB - Modern Glossy	6.94
+RnB - Alt RnB Moody	6.52
+RnB - Slow Jam Lush	8.43
+RnB - Stacked Harmonies	7.84
+RnB - Velvet Lead	7.55
+RnB - Breathy Close	6.89
+RnB - Soul Vintage	8.03
+RnB - Gospel Power	8.28
+RnB - Late Night Hall	7.45
+RnB - Trapsoul	7.95
+RnB - Lo-Fi RnB	7.39
+RnB - Airy Pop RnB	6.73
+RnB - Chorus Dream	7.56
+RnB - Dry Intimate	6.47
+RnB - Warm Tape	8.26
+RnB - Bright Silk	7.65
+RnB - Deep Croon	6.72
+RnB - Whisper Lead	7.35
+RnB - Plate Classic	8.05
+RnB - Ambient RnB	7.93
+RnB - Groove Dry	7.67
+RnB - Afro RnB	7.93
+RnB - Retro Funk	7.48
+RnB - Ballad Big	7.43
+Pop - Radio Pop	8.34
+Pop - Bright Pop	7.50
+Pop - Airy Stack	7.91
+Pop - Dance Pop	8.46
+Pop - Synth Pop 80s	7.60
+Pop - Indie Pop Soft	7.35
+Pop - Ballad Pop	7.91
+Pop - Pop Rock	6.70
+Pop - Teen Pop Shine	8.66
+Pop - Electro Pop	8.03
+Pop - Whisper Pop	7.63
+Pop - Disco Pop	7.12
+Pop - Big Chorus	7.89
+Pop - Acoustic Pop	8.34
+Pop - Dark Pop	8.21
+Pop - Hyper Clean	8.34
+Pop - Vintage Pop	7.11
+Pop - Bedroom Pop	6.79
+Pop - Pop Punk	7.47
+Pop - K-Pop Gloss	6.75
+Pop - Latin Pop	8.70
+Pop - Folk Pop	7.87
+Pop - Arena Pop	6.91
+Pop - Dream Pop	7.69
+Pop - Funk Pop	8.02
+Pop - Minimal Pop	8.04
+Pop - Euphoric Pop	8.11
+Pop - Retro Soul Pop	7.72
+Pop - Chill Pop	7.89
+Pop - Stadium Anthem	6.77
+Reggaeton - Perreo Clasico	8.45
+Reggaeton - Dembow Duro	7.75
+Reggaeton - Romantico	7.68
+Reggaeton - Trap Latino	8.30
+Reggaeton - Moombahton	7.41
+Reggaeton - Old School 2005	6.95
+Reggaeton - Urbano Moderno	7.03
+Reggaeton - Perreo Oscuro	6.76
+Reggaeton - Club Latino	8.56
+Reggaeton - Dembow Dominicano	8.00
+Reggaeton - Bachata Urbana	7.55
+Reggaeton - Lento Sensual	7.63
+Reggaeton - Hook Latino Wide	8.08
+Reggaeton - Malianteo	8.46
+Reggaeton - Pop Urbano	8.26
+Reggaeton - Neoperreo	8.17
+Reggaeton - Playero Lo-Fi	7.37
+Reggaeton - Romantico Air	7.38
+Reggaeton - Calle Dura	7.69
+Reggaeton - Afrobeat Latino	6.57
+Reggaeton - Dancehall	8.71
+Reggaeton - Corrido Tumbado	7.86
+Reggaeton - Salsa Urbana	6.77
+Reggaeton - Doble Coro	7.76
+Reggaeton - Mixtape Latino	8.15
+Reggaeton - Radio Urbano	8.02
+Reggaeton - Noche Hall	7.95
+Reggaeton - Seco Directo	7.65
+Reggaeton - Delay Latino	7.64
+Reggaeton - Estadio	6.81
+Hyperpop - Hyperpop Glitch	8.60
+Hyperpop - Rage Loud	8.00
+Hyperpop - Jerk Bounce	8.31
+Hyperpop - Digicore	8.70
+Hyperpop - Nightcore Bright	7.57
+Hyperpop - PluggnB Sweet	7.47
+Hyperpop - Rage Plug	8.12
+Hyperpop - Glitch Stack	6.90
+Hyperpop - Formant Up	9.10
+Hyperpop - Emo Hyper	8.45
+Hyperpop - Cloud Rap	7.87
+Hyperpop - Vamp Dark	7.25
+Hyperpop - Opium Rage	8.18
+Hyperpop - Jerk Dry	8.24
+Hyperpop - Bubblegum	8.37
+Hyperpop - Breakcore Edge	8.55
+Hyperpop - Hyper Bright	7.76
+Hyperpop - Synth Rage	8.01
+Hyperpop - Rage Wide	8.68
+Hyperpop - Distant Hyper	7.08
+Hyperpop - Bitcrush Edge	8.89
+Hyperpop - Pitch Up Stack	8.55
+Hyperpop - Rage Adlib	8.03
+Hyperpop - Jersey Jerk	7.66
+Hyperpop - Swag Jerk	8.38
+Hyperpop - Hyper Ballad	8.61
+Hyperpop - Underground Rage	8.13
+Hyperpop - Radio Hyper	8.08
+Hyperpop - Trance Hyper	8.10
+Hyperpop - Robot Hyper	6.96
