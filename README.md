@@ -37,8 +37,40 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **HUSTLE ABYSS** *(instrumento)* | Sintetizador de dark trap de 3 capas (principal, atmósfera, sub). Cada capa puede ser analógica, de samples o híbrida. Trae 15 efectos reordenables, arpegiador, secuenciador de 16 pasos, 4 macros y **400 presets** |
 | **HUSTLE HARMONIZER** *(instrumento MIDI)* | Generador de progresiones de 2 a 8 acordes con teoría real: 10 estilos, 9 escalas, tensión, complejidad, emoción, voicings, inversiones y conducción de voces. Cada acorde se edita, se bloquea o se regenera; tiene piano roll y MIDI de verdad (salida, `.mid` y arrastre) |
 | **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz V3 con asistente que escucha tu voz y arma un preset a medida, chat de ajustes, 55 procesadores (incluye multibanda, compresión paralela y generador de armónicos) (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
+| **ZF - TAPE STOP** *(efecto)* | Tape stop de verdad: SLOW DOWN, REVERSE, PITCH RAMP y STOP con cinta (buffer + cabezal de velocidad variable), carretes animados, curva editable por puntos, sync al tempo, disparo por botón, MIDI o automatización, render a WAV y **80 presets** |
+| **ZF - VELVET** *(instrumento)* | Sinte de R&B con 4 motores por voz (ANALOG, ELECTRIC, DIGITAL, ORGANIC), filtro de 6 tipos, 3 envolventes, 2 LFO, matriz de modulación, VELVET MORPH, SOUL HUMANIZE, DARK COLOR, CHORD RESONANCE, INFINITE TEXTURE, 9 efectos, teclado y **312 presets** |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.10.0 — ZF - TAPE STOP y ZF - VELVET
+
+**ZF - TAPE STOP** (ventana 1280×640, igual a la referencia):
+- 4 modos: SLOW DOWN (baja a la velocidad de SPEED), REVERSE (lee la cinta hacia atrás), PITCH RAMP (cinta o digital, sin cambiar el tiempo) y STOP (frena hasta 0).
+- SPEED, PITCH y LINK: con LINK el pitch sigue a la velocidad como una cinta real; sin LINK la afinación se mantiene y PITCH la mueve aparte.
+- RAMP de 0 a 5000 ms o TEMPO SYNC (1/16 a 4 compases). CURVE con 4 formas, más Mechanical y Custom. DIRECTION →, ← y ↔. MIX y OUTPUT.
+- Editor de rampa sobre la forma de onda: doble clic agrega un punto, clic derecho lo borra, arrastrás para mover, DRAW dibuja a mano, INVERTIR y RESET.
+- Los carretes giran a la velocidad real del efecto.
+- Disparo con la placa TAPE STOP ENGINE, el parámetro ENGAGE (automatizable) o MIDI: cualquier nota lo dispara y C3–D#3 eligen el modo. ONE SHOT o mantenido, HOLD, retorno con salto o SPIN UP, START SPEED y START PITCH.
+- RENDER WAV: arrastrás el último efecto grabado a tu DAW.
+- 80 presets en 10 categorías. Sin latencia; con el efecto apagado deja pasar el audio exacto.
+
+**ZF - VELVET** (ventana 1280×720, igual a la referencia):
+- 4 motores en cada voz:
+  - **ANALOG**: saw, square, triangle, sine, pulse y saw+square, 2.º oscilador, sub, unison de hasta 7 voces, deriva vintage y calor.
+  - **ELECTRIC**: piano eléctrico por modelado, 8 modelos (Suitcase, Stage Tine, Wurli, Bell EP, Dark EP, Toy, Clav, Glass), tine, decay, campana, ruido mecánico y timbre por velocidad.
+  - **DIGITAL**: 6 wavetables (glass, vocal, metal, hollow, digital, órgano aditivo), FM Bell y FM Pluck, con forma armónica y movimiento.
+  - **ORGANIC**: cuerdas, coros, voces, aire, drones, pads, metal frotado y arpa, con ruido orgánico y movimiento.
+- Clic en la pantalla de cada motor para editarlo.
+- Filtro LP12, LP24, HP, BP, NOTCH y LADDER con drive y key track. 3 ADSR, 2 LFO (sync, fade, retrig), velocidad, mod wheel, aftertouch y **matriz de 6 slots**.
+- Modos poly, mono y legato, glide y hasta 32 voces.
+- Funciones propias:
+  - **VELVET MORPH**: mezcla pares de motores.
+  - **SOUL HUMANIZE**: varía timing, velocidad y afinación.
+  - **DARK COLOR**: agrega calor y densidad armónica.
+  - **CHORD RESONANCE**: resonadores afinados a las notas que tocás.
+  - **INFINITE TEXTURE**: nube de granos que evoluciona sola.
+- Efectos: chorus, delay en tempo, reverb, space, phaser, saturación, distorsión, compresión, EQ y ancho estéreo.
+- **312 presets** en 12 categorías, todos nivelados al mismo volumen, con deshacer y rehacer.
 
 ## Novedades v1.9.0 — ZF- VOCAL ENGINE V3
 

@@ -261,27 +261,28 @@ namespace hk
             void paintOverChildren (juce::Graphics& g) override { owner->paintOverContent (g); }
         };
 
-        explicit ScaledEditor (zf::ProcessorBase& p) : juce::AudioProcessorEditor (p), base (p)
+        explicit ScaledEditor (zf::ProcessorBase& p, int canvasW = W, int canvasH = H) : juce::AudioProcessorEditor (p), cw (canvasW), chh (canvasH), base (p)
         {
             content.owner = this;
             addAndMakeVisible (content);
-            content.setBounds (0, 0, W, H);
+            content.setBounds (0, 0, cw, chh);
         }
+        const int cw, chh;   // tamano del lienzo (por defecto 1600 x 900)
 
         // llamar al final del constructor del editor
         void finishSetup()
         {
             const float s = juce::jlimit (0.55f, 1.25f, base.uiScale.load());
             setResizable (true, true);
-            setResizeLimits (juce::roundToInt (W * 0.55f), juce::roundToInt (H * 0.55f), juce::roundToInt (W * 1.25f), juce::roundToInt (H * 1.25f));
-            if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) W / (double) H);
+            setResizeLimits (juce::roundToInt (cw * 0.55f), juce::roundToInt (chh * 0.55f), juce::roundToInt (cw * 1.25f), juce::roundToInt (chh * 1.25f));
+            if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) cw / (double) chh);
             layoutContent();
-            setSize (juce::roundToInt (W * s), juce::roundToInt (H * s));
+            setSize (juce::roundToInt (cw * s), juce::roundToInt (chh * s));
         }
 
         void resized() override
         {
-            const float s = juce::jlimit (0.4f, 2.0f, (float) getWidth() / (float) W);
+            const float s = juce::jlimit (0.4f, 2.0f, (float) getWidth() / (float) cw);
             base.uiScale = s;
             content.setTransform (juce::AffineTransform::scale (s));
         }
