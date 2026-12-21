@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.10.0)
+project(ZEROFIVE VERSION 1.11.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -172,6 +172,7 @@ zf_add_hustle(LoudMeter         Plugins/LoudMeter         "ZF - LOUDMETER"      
 zf_add_hustle(VocalEngine       Plugins/VocalEngine       "ZF- VOCAL ENGINE"       Vce1 fx FALSE FALSE)
 zf_add_hustle(TapeStop          Plugins/TapeStop          "ZF - TAPE STOP"         Tst1 fx FALSE FALSE)
 zf_add_hustle(Velvet            Plugins/Velvet            "ZF - VELVET"            Vlv1 synth FALSE FALSE)
+zf_add_hustle(DrumVault         Plugins/DrumVault         "ZF - DRUMVAULT"         Dvlt synth FALSE FALSE)
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
 if(ZF_BUILD_TESTS)

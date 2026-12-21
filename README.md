@@ -39,8 +39,39 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF- VOCAL ENGINE** *(rack de voz)* | Rack modular de voz V3 con asistente que escucha tu voz y arma un preset a medida, chat de ajustes, 55 procesadores (incluye multibanda, compresión paralela y generador de armónicos) (preamps, EQ, compresores, color, afinación, formantes, doblador, armonías, reverbs, delays, limitador), rack horizontal con arrastre, 72 presets de artistas y limitador de seguridad true peak: nada clipea |
 | **ZF - TAPE STOP** *(efecto)* | Tape stop de verdad: SLOW DOWN, REVERSE, PITCH RAMP y STOP con cinta (buffer + cabezal de velocidad variable), carretes animados, curva editable por puntos, sync al tempo, disparo por botón, MIDI o automatización, render a WAV y **80 presets** |
 | **ZF - VELVET** *(instrumento)* | Sinte de R&B con 4 motores por voz (ANALOG, ELECTRIC, DIGITAL, ORGANIC), filtro de 6 tipos, 3 envolventes, 2 LFO, matriz de modulación, VELVET MORPH, SOUL HUMANIZE, DARK COLOR, CHORD RESONANCE, INFINITE TEXTURE, 9 efectos, teclado y **312 presets** |
+| **ZF - DRUMVAULT** *(instrumento de bateria)* | Sampler de 8 canales + 64 pads con **2016 sonidos originales** (18 géneros), 108 kits, generador de sonidos, generador de patrones MIDI por instrumento y completo (A/B/C/D, locks), mapa de notas configurable, arrastre de MIDI al DAW, 9 efectos por canal, master y 8 salidas extra |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.11.0 — ZF - DRUMVAULT
+
+Ventana de 1280×853, igual a la referencia. Los 8 canales están siempre a la vista y las demás funciones van en pestañas.
+
+- **Biblioteca de 2016 sonidos originales** hechos con un motor propio de síntesis de batería, sin samples de terceros:
+  - 18 géneros: boom bap, soul, jazz, trap, dark trap, drill, R&B, new jazz, afrobeat, reggaetón, lo-fi, acoustic, electronic, industrial, experimental, cinematic, vintage analog y modern digital.
+  - Cada instrumento tiene 10 caracteres distintos (deep sub, punchy, acoustic, vintage, saturated, soft, distorted, tight, roomy, analog machine…), más color de cinta, sala y bits según el género.
+  - Cada sonido trae metadatos: género, instrumento, carácter, fuente, tempo y tags.
+- **Navegador** con BROWSER, KITS, SAMPLES (tus WAV), GENERATED y FAVORITES. Tiene búsqueda por tags, vista previa al hacer clic, doble clic para cargar y arrastre a los canales o a los pads.
+- **108 kits de fábrica** sin sonidos repetidos entre sí. Podés guardar tus propios kits.
+- **8 canales**, cada uno con:
+  - Start/end en la forma de onda, tune, pitch envelope, volumen, pan y ADSR.
+  - Reverse, loop, choke (el hat cerrado corta al abierto), velocidad, polifonía y largo de nota.
+  - Solo, mute, vúmetro y **salida propia** (OUT 2–9, activalas en el DAW).
+- **9 efectos por canal**, con encendido propio: saturación, compresor, EQ de 4 bandas, filtro, reverse, delay, transient, distorsión y bitcrush.
+- **Master**: saturación, compresor, EQ, transient, limitador, salida y medidor.
+- **16 pads × 4 bancos**: cada pad dispara un canal o tiene su propio sample, con pitch, volumen, pan, ADSR, reverse, choke y start/end.
+- **Generador de sonidos**:
+  - Instrumento, género, carácter y 12 parámetros con candado.
+  - Botones GENERATE, 4 VARIATIONS, GENERATE KIT, REGENERATE, SAVE (WAV) y EXPORT WAV (se puede arrastrar).
+  - **REFERENCE ANALYSIS**: mide un audio (tempo, swing, densidad, brillo y graves) y crea sonidos y patrones originales parecidos. No copia audio.
+- **Patrones MIDI** con lógica propia por instrumento y por género:
+  - Ghost notes, rolls de hats, tresillos, dembow, half-time, contrapatrones y aperturas en contratiempo.
+  - Densidad, complejidad, swing, humanize, variación de velocidad, probabilidad, síncopa, repetición, random e intensidad.
+  - De 1 a 16 compases, en 4/4, 3/4, 6/8, 5/4 y 7/8.
+  - G (generar uno), L (bloquear), A/B/C/D, GEN ALL y edición con clic en la grilla.
+  - Suenan con PLAY propio o sincronizados con el DAW.
+- **Arrastre de MIDI** de cada instrumento o del beat completo, directo a FL Studio o Ableton, y export a .mid.
+- **Mapa de notas** configurable con MIDI learn y botones para que C4 sea el kick según cómo lo nombra **FL Studio**, **Ableton** o el estándar (60). Canal MIDI y nota base de los pads.
 
 ## Novedades v1.10.0 — ZF - TAPE STOP y ZF - VELVET
 
