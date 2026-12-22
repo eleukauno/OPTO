@@ -1079,7 +1079,9 @@ inline AnalysisPanel::AnalysisPanel (VocalEngineEditor& e, VocalEngineProcessor&
     refB.onClick = [this]
     {
         juce::PopupMenu m; m.addItem (1, "Cargar cancion de referencia..."); m.addItem (2, "Quitar referencia (curva estandar)", veai::reference().on);
-        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&refB), [sp = juce::Component::SafePointer<AnalysisPanel> (this)] (int r)
+        AnalysisPanel* self = this;
+        juce::Component::SafePointer<AnalysisPanel> safe (self);
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&refB), [sp = safe] (int r)
         {
             if (sp == nullptr || r <= 0) return;
             if (r == 2) { veai::reference().on = false; sp->log.push_back ({ false, "Quite la referencia: vuelvo a la curva de voz estandar." }); sp->repaint(); return; }
