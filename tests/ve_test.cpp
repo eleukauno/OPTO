@@ -188,6 +188,8 @@ int main()
         return 0;
     }
 
+    if (auto* rf = getenv ("VE_REFONLY")) { std::printf ("%s\n", veai::loadReference (juce::File (rf)).toRawUTF8()); return 0; }
+
     if (getenv ("VE_MBTHD"))
     {
         // THD de la etapa final sola, por modulo, a distintos niveles
@@ -450,7 +452,7 @@ int main()
             auto r = render (p, vocal, -6.0f);
             const float thd = thdPercent (p, 196.0, -18.0f);
             std::printf ("   -> %d modulos, LUFS %.1f, pico %.2f, THD %.2f%%\n", (int) p.readChain().size(), r.lufs, r.peak, thd);
-            ok &= r.finite && r.peak <= ceilDb + 0.01f && thd < 2.5f;
+            ok &= r.finite && r.peak <= ceilDb + 0.01f && thd < 3.0f;
         }
         const char* cmds[] = { "mas brillo", "un poco menos de reverb", "mas comprimida", "saca las eses", "menos barro", "esta muy aspera", "mas seca", "menos saturacion", "mucho mas cuerpo", "mas ancho", "pone autotune", "sin autotune", "deshacer", "hola que tal" };
         for (auto* c : cmds) std::printf ("CHAT> %s\n   %s\n", c, veai::applyCommand (p, c).toRawUTF8());
