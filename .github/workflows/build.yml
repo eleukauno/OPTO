@@ -80,7 +80,7 @@ jobs:
           rm -f descargas/*.zip
           for os in Windows; do
             # pack completo
-            (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip .)
+            (cd artefactos/ZEROFIVE-$os && zip -qry ../../descargas/ZEROFIVE-Bundle-$os.zip . -x 'WoodBass/*' -x 'LEGACY/*' -x 'HustleAudioToMidi/*')   # WOODBASS va aparte (trae ~23 MB de samples): GitHub no acepta archivos de mas de 100 MB
             # cada plugin por separado
             for t in FastVocalControl RealVocalComp CleanVocalEq SouthsideComp HustlersDistorsion HustleQualizer Satunique MultipleModule JadeChoir Nebula DustMachine Turntablist ReverseVerb SnareBuild FilterSweep DarkVerb HatRoller DustKeys DrumlessBox ZfiveChopper CrateDigger VintageKeys DustPad ReeseBass ChordMachine LoudMeter VocalEngine TapeStop Velvet DrumVault VoxMod WoodBass; do
               (cd artefactos/ZEROFIVE-$os/$t && zip -qry ../../../descargas/ZF-$t-$os.zip .)
