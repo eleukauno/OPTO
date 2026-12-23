@@ -69,6 +69,6 @@ private:
     zf::Delay pre[2];
     juce::Reverb reverb;
     juce::AudioBuffer<float> wet;
-    float duckEnv = 0;
+    float duckEnv = 0, limEnv = 0, limRel = 0.999f;
     zf::DCBlock dc[2];
 };

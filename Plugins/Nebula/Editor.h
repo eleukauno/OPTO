@@ -83,6 +83,10 @@ public:
         juce::String st;
         if (proc.on ("glOn")) st << "GLITCH " << proc.apvts.getParameter ("glDiv")->getCurrentValueAsText() << "   ";
         if (proc.on ("grOn")) st << "GRAIN " << juce::String ((int) proc.val ("grSize")) << " ms   ";
+        if (proc.on ("ecOn")) st << "ECHO   ";
+        if (proc.on ("lpOn")) st << "LOOP   ";
+        if (proc.on ("rsOn")) st << "RES   ";
+        if (proc.on ("sqOn")) st << "MOTION   ";
         st << "CHAOS " << juce::String ((int) proc.val ("chaos")) << "%";
         g.drawText (st, top, juce::Justification::centredRight);
 
@@ -102,7 +106,7 @@ class NebulaEditor : public zf::EditorBase
 {
 public:
     explicit NebulaEditor (NebulaProcessor& p)
-        : EditorBase (p, "NEBULA", "glitch / grain / color",
+        : EditorBase (p, "NEBULA", "glitch / grain / echo / loop / texture",
             {
                 { { "Glitch", { "glProb", "glStut", "glRev", "glGate", "glStop", "glRepeat", "glMix", "glDiv", "glOn" }, 3.4f },
                   { "Grain", { "grSize", "grDens", "grPitch", "grRand", "grScat", "grRev", "grFb", "grSpread", "grMix", "grOn" }, 3.6f } },
@@ -113,6 +117,14 @@ public:
           proc (p), display (p)
     {
         setDisplay (&display);
+        setFirstPageName ("GLITCH / GRAIN / COLOR");
+        addPage ("ECHO / LOOP", {
+            { { "Echo", { "ecDiv", "ecFb", "ecPitch", "ecPP", "ecTone", "ecWarp", "ecMix", "ecOn" }, 4.0f, { "ecPitch", "ecTone" }, "accent" } },
+            { { "Loop / Beat Repeat", { "lpDiv", "lpProb", "lpRep", "lpPitch", "lpDecay", "lpFilt", "lpMix", "lpOn" }, 4.0f, { "lpPitch" } } } });
+        addPage ("TEXTURE / MOTION", {
+            { { "Resonator", { "rsKey", "rsChord", "rsOct", "rsDecay", "rsBright", "rsMix", "rsOn" }, 3.6f, {}, "accent" },
+              { "Ring", { "rgFreq", "rgMix" }, 1.2f } },
+            { { "Motion Sequencer", { "sqPat", "sqDiv", "sqTgt", "sqDepth", "sqSmooth", "sqOn" }, 4.0f } } });
         for (auto* m : { &mIn, &mOut }) content.addAndMakeVisible (m);
     }
 
@@ -126,6 +138,10 @@ public:
         dimIf ({ "glProb", "glStut", "glRev", "glGate", "glStop", "glRepeat", "glMix", "glDiv" }, proc.on ("glOn"));
         dimIf ({ "grSize", "grDens", "grPitch", "grRand", "grScat", "grRev", "grFb", "grSpread", "grMix" }, proc.on ("grOn"));
         dimIf ({ "fCut", "fRes", "fLfoRate", "fLfoAmt" }, proc.idx ("fType") > 0);
+        dimIf ({ "ecDiv", "ecFb", "ecPitch", "ecPP", "ecTone", "ecWarp", "ecMix" }, proc.on ("ecOn"));
+        dimIf ({ "lpDiv", "lpProb", "lpRep", "lpPitch", "lpDecay", "lpFilt", "lpMix" }, proc.on ("lpOn"));
+        dimIf ({ "rsKey", "rsChord", "rsOct", "rsDecay", "rsBright", "rsMix" }, proc.on ("rsOn"));
+        dimIf ({ "sqPat", "sqDiv", "sqTgt", "sqDepth", "sqSmooth" }, proc.on ("sqOn"));
     }
 
     void layoutContent() override

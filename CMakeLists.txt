@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.12.0)
+project(ZEROFIVE VERSION 1.13.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -113,7 +113,6 @@ zf_add_plugin(ReverseVerb       Plugins/ReverseVerb       "ZF - REVERSEVERB"    
 zf_add_plugin(SnareBuild        Plugins/SnareBuild        "ZF - SNAREBUILD"        Snb1 Dynamics)
 zf_add_plugin(FilterSweep       Plugins/FilterSweep       "ZF - FILTERSWEEP"       Fsw1 Filter)
 zf_add_plugin(DarkVerb          Plugins/DarkVerb          "ZF - DARKVERB"          Dkv1 Reverb)
-zf_add_plugin(HatRoller         Plugins/HatRoller         "ZF - HATROLLER"         Hrl1 Delay)
 zf_add_plugin(DustKeys          Plugins/DustKeys          "ZF - DUSTKEYS"          Dky1 Analyzer)
 zf_add_plugin(DrumlessBox       Plugins/DrumlessBox       "ZF - DRUMLESSBOX"       Dlb1 Dynamics)
 zf_add_plugin(ChopShop          Plugins/ChopShop          "ZFIVECHOPPER"           Chs1 Delay)
@@ -121,6 +120,7 @@ zf_add_plugin(CrateDigger       Plugins/CrateDigger       "ZF - CRATEDIGGER"    
 zf_add_synth(VintageKeys        Plugins/VintageKeys       "ZF - VINTAGEKEYS"       Vks1 FALSE)
 zf_add_synth(DustPad            Plugins/DustPad           "ZF - DUSTPAD"           Dpd1 FALSE)
 zf_add_synth(ReeseBass          Plugins/ReeseBass         "ZF - REESEBASS"         Rsb1 FALSE)
+zf_add_synth(HatRoller          Plugins/HatRoller         "ZF - HATROLLER"         Hrl2 FALSE)
 zf_add_synth(ChordMachine       Plugins/ChordMachine      "ZF - CHORDMACHINE"      Chm1 TRUE)
 
 # ---------------------------------------------------------------- linea HUSTLE (interfaces grandes con teclado)
@@ -172,6 +172,16 @@ zf_add_hustle(LoudMeter         Plugins/LoudMeter         "ZF - LOUDMETER"      
 zf_add_hustle(VocalEngine       Plugins/VocalEngine       "ZF- VOCAL ENGINE"       Vce1 fx FALSE FALSE)
 zf_add_hustle(TapeStop          Plugins/TapeStop          "ZF - TAPE STOP"         Tst1 fx FALSE FALSE)
 zf_add_hustle(Velvet            Plugins/Velvet            "ZF - VELVET"            Vlv1 synth FALSE FALSE)
+zf_add_hustle(VoxMod            Plugins/VoxMod            "ZF - VOXMOD"            Vxmd fx FALSE FALSE)
+juce_add_binary_data(WoodBassData NAMESPACE WoodBassData HEADER_NAME WoodBassData.h SOURCES
+    Plugins/WoodBass/woodbass.pack
+    Plugins/WoodBass/img/wb_bass.jpg
+    Plugins/WoodBass/img/wb_scroll.jpg
+    Plugins/WoodBass/img/wb_mic.jpg
+    Plugins/WoodBass/img/wb_header.jpg)
+set_target_properties(WoodBassData PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+zf_add_hustle(WoodBass          Plugins/WoodBass          "ZF - WOODBASS"          Wdbs synth FALSE FALSE)
+target_link_libraries(WoodBass PRIVATE WoodBassData)
 zf_add_hustle(DrumVault         Plugins/DrumVault         "ZF - DRUMVAULT"         Dvlt synth FALSE FALSE)
 
 # Test interno: procesa senales con cada preset de cada plugin y renderiza capturas de la interfaz
@@ -195,7 +205,7 @@ if(ZF_BUILD_TESTS)
     target_compile_definitions(VETest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
         JucePlugin_Name="VETest" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_USE_MP3AUDIOFORMAT=1)
     target_link_libraries(VETest PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
-    foreach(t TSTest VVTest DVTest)
+    foreach(t TSTest VVTest DVTest FXTest)
         string(TOLOWER ${t} tl)
         string(REPLACE "test" "_test" tf ${tl})
         if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/${tf}.cpp)
@@ -205,6 +215,12 @@ if(ZF_BUILD_TESTS)
             target_compile_definitions(${t} PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
                 JucePlugin_Name="${t}" JucePlugin_VersionString="1.0.0" JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_USE_MP3AUDIOFORMAT=1)
             target_link_libraries(${t} PRIVATE ZFFonts juce::juce_audio_utils juce::juce_dsp juce::juce_gui_basics)
+            if(${t} STREQUAL "FXTest" AND DEFINED FX_DEFS)
+                target_compile_definitions(${t} PRIVATE ${FX_DEFS})
+            endif()
+            if(${t} STREQUAL "FXTest")
+                target_link_libraries(${t} PRIVATE WoodBassData)
+            endif()
         endif()
     endforeach()
 endif()

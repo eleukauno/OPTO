@@ -17,6 +17,7 @@ public:
     double getTailLengthSeconds() const override { return 6.0; }
 
     static const juce::StringArray divisions;
+    static const juce::StringArray seqPatterns;
     zf::MeterValue mIn, mOut;
 
     // para la pantalla
@@ -55,6 +56,19 @@ private:
     // ---- FILTER (state variable TPT)
     float ic1[2] {}, ic2[2] {}, lfoPh = 0;
 
+    // ---- ECHO con pitch en la realimentacion
+    struct Shifter { std::vector<float> b; int w = 0; float d = 0;
+        void prep() { b.assign (4096, 0.0f); w = 0; d = 0; }
+        float run (float x, float ratio, float win) noexcept;
+    };
+    std::vector<float> eBuf[2]; int eW = 0, eSize = 0; Shifter eSh[2]; float eLp[2] {}, eHp[2] {}, eModPh = 0;
+    // ---- LOOP / BEAT REPEAT
+    std::vector<float> lBuf[2]; int lSize = 0; int lPhrasePos = 0, lPhraseLen = 0, lSlice = 0; bool lActive = false; float lLp[2] {};
+    // ---- RESONADOR (peines afinados) y RING
+    std::vector<float> rsBuf[2][4]; int rsW = 0; float rsLp[2][4] {}; float ringPh = 0;
+    // ---- STEP SEQ
+    double clock = 0; float sqVal = 0; float sqLp[2][2] {}; float sqPan = 0;
+    float inEnv = 0;
     juce::Reverb reverb;
     juce::AudioBuffer<float> dry;
 };

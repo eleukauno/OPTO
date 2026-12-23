@@ -138,7 +138,7 @@ void JadeChoirProcessor::prepareToPlay (double sampleRate, int block)
     reverb.setSampleRate (fs);
     reverb.reset();
     wet.setSize (2, juce::jmax (16, block));
-    duckEnv = 0;
+    duckEnv = 0; limEnv = 0;
 }
 
 void JadeChoirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -146,7 +146,8 @@ void JadeChoirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     juce::ScopedNoDenormals nd;
     const int n = buffer.getNumSamples();
     const int nch = juce::jmin (2, getTotalNumInputChannels(), buffer.getNumChannels());
-    if (nch == 0 || n == 0) return;
+    if (n == 0) return;
+    if (nch == 0) { buffer.clear(); return; }   // host sin entrada: nunca devolver basura
     if (wet.getNumSamples() < n) wet.setSize (2, n, false, false, true);
     wet.clear();
 
@@ -172,7 +173,9 @@ void JadeChoirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float fb = val ("dlyFb") * 0.01f, dlyMix = val ("dlyMix") * 0.01f;
     const bool ping = on ("dlyPing");
     const float duck = val ("duck") * 0.01f, width = val ("width") * 0.01f;
-    const float dryG = val ("dry") * 0.01f, wetG = val ("wet") * 0.01f, outG = dbToGain (val ("output"));
+    // compensacion: cuantas mas voces/armonias se apilan, mas se baja el wet (antes sumaba y clippeaba)
+    const float stack = 1.0f + (dblOn ? voices * dblLvl * dblLvl * 0.9f : 0.0f) + (harmOn ? 2.0f * harmLvl * harmLvl : 0.0f);
+    const float dryG = val ("dry") * 0.01f, wetG = val ("wet") * 0.01f / std::sqrt (stack) * 0.85f, outG = dbToGain (val ("output"));
 
     juce::Reverb::Parameters rp;
     rp.roomSize = 0.3f + 0.69f * val ("revSize") * 0.01f;
@@ -182,6 +185,8 @@ void JadeChoirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     const float revMix = val ("revMix") * 0.01f;
 
     const float cDuckA = coefMs (5.0, fs), cDuckR = coefMs (300.0, fs);
+    limRel = coefMs (120.0, fs);
+    bool resetState = false;
     const int chSize = (int) chBuf[0].size(), dlSize = (int) dlBuf[0].size();
     const float twoPi = juce::MathConstants<float>::twoPi;
 
@@ -245,7 +250,8 @@ void JadeChoirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
                 if (drive > 0.001f)
                 {
                     const float k = 1.0f + drive * 6.0f;
-                    v = dc[c].process (std::tanh (v * k + 0.1f * drive) / k * (1.0f + drive));
+                    // saturacion simetrica (sin offset de continua: con silencio no genera nada)
+                    v = std::tanh (v * k) / std::sqrt (k) * (1.0f + 0.5f * drive);
                 }
                 w[c] = v;
             }
@@ -287,19 +293,18 @@ void JadeChoirProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         const float m = 0.5f * (wl + wr), sd = 0.5f * (wl - wr) * width;
         wl = m + sd; wr = m - sd;
         wetPk = juce::jmax (wetPk, std::abs (wl), std::abs (wr));
-        // limitador suave de seguridad: no pasa de 0 dBFS aunque se apilen muchas voces
-        auto safe = [] (float y)
-        {
-            const float a = std::abs (y);
-            if (a <= 0.9f) return y;
-            const float o = 0.9f + 0.1f * std::tanh ((a - 0.9f) / 0.1f);
-            return y < 0 ? -o : o;
-        };
-        io[0][s] = safe ((l * dryG + wl) * outG);
-        if (nch > 1) io[1][s] = safe ((r * dryG + wr) * outG);
+        // limitador de seguridad por envolvente (no recorta la onda): techo -1 dBFS
+        float yl = (l * dryG + wl) * outG, yr = (r * dryG + wr) * outG;
+        if (! std::isfinite (yl) || ! std::isfinite (yr)) { yl = yr = 0.0f; resetState = true; }
+        const float pk = juce::jmax (std::abs (yl), std::abs (yr));
+        limEnv = pk > limEnv ? pk : pk + limRel * (limEnv - pk);
+        const float g = limEnv > 0.89f ? 0.89f / limEnv : 1.0f;
+        io[0][s] = yl * g;
+        if (nch > 1) io[1][s] = yr * g;
     }
     if (nch == 1 && buffer.getNumChannels() > 1) buffer.copyFrom (1, 0, buffer, 0, 0, n);
 
+    if (resetState) prepareToPlay (fs, n);   // si algo exploto (NaN), se reinicia todo en vez de sacar ruido
     float outPk = 0;
     for (int c = 0; c < nch; ++c) outPk = juce::jmax (outPk, buffer.getMagnitude (c, 0, n));
     duckNow = maxDuck; voiceLvl = vAcc;

@@ -13,14 +13,14 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - SATUNIQUE** | Saturador multibanda con FOCUS para elegir qué frecuencias se ensucian, con espectro de entrada y salida (rojo y negro) |
 | **ZF - MULTIPLEMODULE** | Channel strip modular: PRE, GATE, COMP, EQ, SAT y OUT en el orden que elijas (rojo y negro) |
 | **ZF - JADECHOIR** | Multi-efecto para coros: dobles, armonías, chorus, filtro, delay, reverb y duck, con 40 presets (jade y negro) |
-| **ZF - NEBULA** | Multi-efecto creativo: glitch sincronizado, nube granular y color retro, con 40 presets (violeta y azul) |
+| **ZF - NEBULA** | Multi-efecto creativo: glitch, granular, eco con pitch, loop / beat repeat, resonador afinado, ring y secuenciador de movimiento, con 120 presets (violeta y azul) |
 | **ZF - TURNTABLIST** | Scratch con técnicas reales (baby, chirp, transform, flares, crab, tear, scribble, stab...) sincronizado al tempo o a mano con plato y crossfader (bordó y negro) |
 | **ZF - DUSTMACHINE** | Sistema de degradación de doble sampler: dos motores digitales, polvo analógico, performance FX, granular, resampleo interno, motion y morph (rack negro y naranja) |
 | **ZF - REVERSEVERB** | Reverb al revés que entra antes de la voz; pantalla con la onda y selección con rejilla para elegir qué parte la alimenta (30 presets) |
 | **ZF - SNAREBUILD** | Suma cuerpo, cuerdas, clap y room corto a cualquier snare o clap |
 | **ZF - FILTERSWEEP** | Filtro (LP/HP/BP/NOTCH/PEAK/SHELF, 12–48 dB) + automatización SWEEP/LFO/ENV/SEQ con curva editable, se repite cada 4/8/16/32 compases |
-| **ZF - DARKVERB** | Reverb oscura de 8 líneas con drive, ducking y freeze |
-| **ZF - HATROLLER** | Rolls de hi-hat de trap (1/16 a 1/64, tresillos) con rampa de afinación y volumen |
+| **ZF - DARKVERB** | Reverb con carácter: 12 algoritmos (Room, Hall, Plate, Chamber, Cathedral, Spring, Shimmer, Gated, Reverse, Lo-Fi, Infinite, Bloom) y 80 presets |
+| **ZF - HATROLLER** *(instrumento)* | Hi-hats de trap por MIDI: golpes en 12 alturas, rolls de 1/8 a 1/64T, acelerando o frenando, y rolls afinados para tocar melodías. Variación de pitch y volumen, 8 kits o tu propio sample |
 | **ZF - DUSTKEYS** | Detecta nota, acorde y tonalidad del sample |
 | **ZF - DRUMLESSBOX** | Batería fantasma: ducking rítmico, ataques saturados y sub que marca el tempo |
 | **ZFIVECHOPPER** (antes CHOPSHOP) | Chopea el loop solo y sin retraso, pegado al compás; casillas editables, color de entrada, comp, EQ y 6 colores de tema (50 presets) |
@@ -40,8 +40,45 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - TAPE STOP** *(efecto)* | Tape stop de verdad: SLOW DOWN, REVERSE, PITCH RAMP y STOP con cinta (buffer + cabezal de velocidad variable), carretes animados, curva editable por puntos, sync al tempo, disparo por botón, MIDI o automatización, render a WAV y **80 presets** |
 | **ZF - VELVET** *(instrumento)* | Sinte de R&B con 4 motores por voz (ANALOG, ELECTRIC, DIGITAL, ORGANIC), filtro de 6 tipos, 3 envolventes, 2 LFO, matriz de modulación, VELVET MORPH, SOUL HUMANIZE, DARK COLOR, CHORD RESONANCE, INFINITE TEXTURE, 9 efectos, teclado y **312 presets** |
 | **ZF - DRUMVAULT** *(instrumento de bateria)* | Sampler de 8 canales + 64 pads con **2016 sonidos originales** (18 géneros), 108 kits, generador de sonidos, generador de patrones MIDI por instrumento y completo (A/B/C/D, locks), mapa de notas configurable, arrastre de MIDI al DAW, 9 efectos por canal, master y 8 salidas extra |
+| **ZF - VOXMOD** *(efecto de voz)* | Chorus, flanger, phaser, ensemble, doubler, harmonizer, vibrato, tremolo, ring mod, formant y rotary, más VOX DIMENSION, MICRO PITCH, matriz de modulación y secuenciador de 16 pasos. Sin delay ni reverb. 226 presets (negro y bordó) |
+| **ZF - WOODBASS** *(instrumento)* | Bajo acústico multisample con grabaciones reales (contrabajo Rubner 1958 y VSCO-2), 50 voces, 9 articulaciones con keyswitch, micrófonos close/room/pickup, 6 salas, estilos Natural/Vintage/Dusty, FX y 100 presets |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.13.0 — VOXMOD, WOODBASS y arreglos
+
+- **ZF - VOXMOD (nuevo)**: procesador de modulación para voces.
+  - Módulos: CHORUS, FLANGER, PHASER (4 a 24 etapas) y ENSEMBLE.
+  - 7 herramientas vocales (clic en el nombre para editarlas): DOUBLER, HARMONIZER, VIBRATO, TREMOLO, RING MOD, FORMANT y ROTARY.
+  - Centro: VOX DIMENSION, STEREO WIDTH y MICRO PITCH.
+  - Matriz de modulación con 7 fuentes (LFO 1, LFO 2, ENV, FOLLOW, STEP, VELOCITY y MODWHEEL) y 20 destinos.
+  - Secuenciador de 16 pasos: los pasos se dibujan con el mouse.
+  - No tiene delay ni reverb. 226 presets.
+  - FORMANT agrega unos 42 ms de latencia; el DAW la compensa.
+- **ZF - WOODBASS (nuevo)**: bajo acústico con grabaciones reales (CC0) adentro del plugin, unos 23 MB.
+  - Fuentes: contrabajo Otto Rubner 1958 (pizz 3 capas x 4 round robin, arco con loop, slaps y ruidos reales) y contrabajo y cellos VSCO-2 (pizz, arco con vibrato, spiccato y tremolo).
+  - 50 voces: cada una aclara si es **grabación real**, **real + voicing** o **PROVISIONAL**.
+  - Las provisionales son los fretless, los bajos acústicos de guitarra, guitarrón, balalaika, washtub y bass ukulele. Para esas no hay grabaciones: suenan con la fuente real más parecida y se pueden reemplazar con tus propias grabaciones desde el engranaje.
+  - Lo que falta grabar y cómo hacerlo está en [docs/WOODBASS_SAMPLE_SPEC.md](docs/WOODBASS_SAMPLE_SPEC.md).
+  - 9 articulaciones con keyswitch en C7–G#7.
+  - Carácter: BODY, WOOD, STRING, ATTACK, FINGER, ROUNDNESS, RELEASE y HUMANIZE.
+  - Micrófonos CLOSE / ROOM / PICKUP con posición y 6 salas.
+  - Estilos NATURAL / VINTAGE / DUSTY, FX (EQ, tape, comp, reverb), teclado de 88 teclas y ruedas de pitch y mod. 100 presets.
+- **ZF - JADECHOIR**: ya no hace ruido sin señal (el drive tenía un offset), y las voces apiladas ya no clipean (ahora hay un limitador de -1 dBFS).
+- **ZF - HATROLLER**: ahora es un instrumento MIDI y solo suena mientras tocás notas; con el DAW parado no suena.
+  - C1–B1: golpes en 12 alturas.
+  - C2–B2: rolls de 1/8 a 1/64T, quintillo, acelerando, frenando y random.
+  - C3 en adelante: rolls afinados.
+  - Rampas de pitch y volumen, variación de pitch, volumen y tiempo, acentos, swing, probabilidad y paneo.
+  - 8 kits o tu propio sample (arrastrar y soltar).
+  - **Importante**: como pasó de efecto a instrumento, en el DAW hay que cargarlo de nuevo en un canal de instrumento.
+- **ZF - DARKVERB**: reverb nueva con 12 algoritmos.
+  - Room, Hall, Plate, Chamber, Cathedral, Spring (resorte dispersivo), Shimmer (+12, +7, +19, +24 o −12), Gated, Reverse, Lo-Fi, Infinite y Bloom.
+  - Tempranas por algoritmo, difusión, caída de graves, modulación, drive, ducking y freeze.
+  - 80 presets probados: cada uno suena distinto.
+- **ZF - NEBULA**: módulos nuevos ECHO (pitch en la realimentación, ping-pong, warp), LOOP / BEAT REPEAT (repeticiones que suben o bajan de tono, se apagan o se filtran), RESONATOR (peines afinados a un acorde), RING y MOTION SEQUENCER (gate, filtro, paneo o crush en 16 pasos).
+  - 120 presets nuevos que se escuchan.
+  - El ruido y el crackle ahora siguen a la señal: ya no hay hiss en silencio.
 
 ## Novedades v1.12.0 — ZF- VOCAL ENGINE V4: voz final mezclada y masterizada
 
