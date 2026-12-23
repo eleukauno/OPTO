@@ -24,6 +24,11 @@
 #include "../Plugins/VoxMod/Processor.cpp"
 #undef createPluginFilter
 #endif
+#ifdef FX_VOXE
+#define createPluginFilter createPluginFilter_VXE
+#include "../Plugins/VoxEngine/Processor.cpp"
+#undef createPluginFilter
+#endif
 #ifdef FX_WOOD
 #define createPluginFilter createPluginFilter_WDB
 #include "../Plugins/WoodBass/Processor.cpp"
@@ -414,6 +419,28 @@ int main()
 #ifdef FX_VOX
         if (w == "vox") { shot<VoxModProcessor> ("vox.png", 0); return 0; }
 #endif
+#ifdef FX_VOXE
+        if (w == "brain")
+        {
+            juce::AudioFormatManager fm; fm.registerBasicFormats();
+            std::unique_ptr<juce::AudioFormatReader> rd (fm.createReaderFor (juce::File (std::getenv ("FX_WAV"))));
+            VoxEngineProcessor p; p.enableAllBuses(); p.setPlayConfigDetails (2, 2, rd->sampleRate, 512); p.prepareToPlay (rd->sampleRate, 512);
+            const int n = (int) std::min<long long> (rd->lengthInSamples, (long long) (rd->sampleRate * 12));
+            juce::AudioBuffer<float> b (2, n); rd->read (&b, 0, n, 0, true, true);
+            juce::MidiBuffer m;
+            for (int s = 0; s < n; s += 512) { const int k = juce::jmin (512, n - s); juce::AudioBuffer<float> sub (2, k); for (int c = 0; c < 2; ++c) sub.copyFrom (c, 0, b, c, s, k); p.processBlock (sub, m); }
+            auto an = vxb::analyse (p.capture, p.capW.load(), p.capFilled.load(), p.sampleRate());
+            std::printf ("rms %.1f peak %.1f noise %.1f crest %.1f low %.1f mud %.1f pres %.1f sib %.1f air %.1f\n", an.rmsDb, an.peakDb, an.noiseDb, an.crestDb, an.low, an.mud, an.pres, an.sib, an.air);
+            for (auto* pr : { "bright aggressive upfront trap vocal", "voz calida suave e intima sin reverb", "coros anchos atmosfericos con mucho reverb hall" })
+            {
+                auto r = vxb::generate (pr, 1, &an);
+                std::printf ("\n> %s\n%s\n", pr, r.report.joinIntoString ("\n").toRawUTF8());
+                std::printf ("  cThr %.1f ratio %.1f in %.1f dess %.0f air %.0f sAmt %.0f mMix %.0f sat %.0f\n", r.p["cThr"], r.p["cRatio"], r.p["inGain"], r.p["nDess"], r.p["nAir"], r.p["sAmt"], r.p["mMix"], r.p["gSat"]);
+            }
+            return 0;
+        }
+        if (w == "vxe") { shot<VoxEngineProcessor> ("vxe.png", 0); return 0; }
+#endif
 #ifdef FX_WOOD
         if (w == "wood") { shot<WoodBassProcessor> ("wood.png", 0, [] (WoodBassProcessor& q) { q.waitUntilReady (20000); }); return 0; }
 #endif
@@ -441,6 +468,9 @@ int main()
 #endif
 #ifdef FX_VOX
     if (! std::getenv ("FX_ONLY") || juce::StringArray::fromTokens (std::getenv ("FX_ONLY"), ",", "").contains ("vox")) ok &= testFx<VoxModProcessor> ("ZF - VOXMOD", false, -90.0, 0.8, true);
+#endif
+#ifdef FX_VOXE
+    if (! std::getenv ("FX_ONLY") || juce::StringArray::fromTokens (std::getenv ("FX_ONLY"), ",", "").contains ("vxe")) ok &= testFx<VoxEngineProcessor> ("ZF - VOX ENGINE", false, -90.0, 0.6, true);
 #endif
 #ifdef FX_WOOD
     if (! std::getenv ("FX_ONLY") || juce::StringArray::fromTokens (std::getenv ("FX_ONLY"), ",", "").contains ("wood")) ok &= testWood();

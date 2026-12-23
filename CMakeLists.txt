@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.13.0)
+project(ZEROFIVE VERSION 1.14.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -172,6 +172,7 @@ zf_add_hustle(LoudMeter         Plugins/LoudMeter         "ZF - LOUDMETER"      
 zf_add_hustle(VocalEngine       Plugins/VocalEngine       "ZF- VOCAL ENGINE"       Vce1 fx FALSE FALSE)
 zf_add_hustle(TapeStop          Plugins/TapeStop          "ZF - TAPE STOP"         Tst1 fx FALSE FALSE)
 zf_add_hustle(Velvet            Plugins/Velvet            "ZF - VELVET"            Vlv1 synth FALSE FALSE)
+zf_add_hustle(VoxEngine         Plugins/VoxEngine         "ZF - VOX ENGINE"        Vxen fx FALSE FALSE)
 zf_add_hustle(VoxMod            Plugins/VoxMod            "ZF - VOXMOD"            Vxmd fx FALSE FALSE)
 juce_add_binary_data(WoodBassData NAMESPACE WoodBassData HEADER_NAME WoodBassData.h SOURCES
     Plugins/WoodBass/woodbass.pack

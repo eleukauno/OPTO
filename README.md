@@ -40,10 +40,25 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - TAPE STOP** *(efecto)* | Tape stop de verdad: SLOW DOWN, REVERSE, PITCH RAMP y STOP con cinta (buffer + cabezal de velocidad variable), carretes animados, curva editable por puntos, sync al tempo, disparo por botón, MIDI o automatización, render a WAV y **80 presets** |
 | **ZF - VELVET** *(instrumento)* | Sinte de R&B con 4 motores por voz (ANALOG, ELECTRIC, DIGITAL, ORGANIC), filtro de 6 tipos, 3 envolventes, 2 LFO, matriz de modulación, VELVET MORPH, SOUL HUMANIZE, DARK COLOR, CHORD RESONANCE, INFINITE TEXTURE, 9 efectos, teclado y **312 presets** |
 | **ZF - DRUMVAULT** *(instrumento de bateria)* | Sampler de 8 canales + 64 pads con **2016 sonidos originales** (18 géneros), 108 kits, generador de sonidos, generador de patrones MIDI por instrumento y completo (A/B/C/D, locks), mapa de notas configurable, arrastre de MIDI al DAW, 9 efectos por canal, master y 8 salidas extra |
+| **ZF - VOX ENGINE** *(voz con asistente)* | Escribís cómo querés la voz y el asistente arma y ajusta las 6 etapas (COMPRESS, EQ, ENHANCE, MULTIPLY, SPACE, GAIN) escuchando tu grabación. Funciona sin internet. 120 presets en 12 géneros |
 | **ZF - VOXMOD** *(efecto de voz)* | Chorus, flanger, phaser, ensemble, doubler, harmonizer, vibrato, tremolo, ring mod, formant y rotary, más VOX DIMENSION, MICRO PITCH, matriz de modulación y secuenciador de 16 pasos. Sin delay ni reverb. 226 presets (negro y bordó) |
 | **ZF - WOODBASS** *(instrumento)* | Bajo acústico multisample con grabaciones reales (contrabajo Rubner 1958 y VSCO-2), 50 voces, 9 articulaciones con keyswitch, micrófonos close/room/pickup, 6 salas, estilos Natural/Vintage/Dusty, FX y 100 presets |
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
+
+## Novedades v1.14.0 — ZF - VOX ENGINE
+
+- **ZF - VOX ENGINE (nuevo)**: cadena de voz con asistente.
+  - Escribís cómo querés la voz ("voz cálida, suave e íntima", "bright aggressive trap vocal", "coros anchos con reverb hall"...), elegís SUBTLE, BALANCED o AGGRESSIVE y tocás **GENERATE**.
+  - El asistente detecta el estilo y los rasgos que pediste, y escucha los últimos 12 segundos de la voz que pasó por el plugin: nivel, rango dinámico, eses, barro, presencia, aire y ruido de fondo.
+  - Con eso pone valores reales en las 6 etapas: COMPRESS, EQ, ENHANCE (de-esser, reducción de ruido, presencia, claridad, aire, detalle), MULTIPLY (chorus, double, pitch y capa de octava), SPACE (plate, hall o room más delay de cinta, moderno o ping-pong, sincronizado al tempo) y GAIN (saturación, clip suave y limitador).
+  - **AI REPORT** explica cada decisión, y un punto marfil en cada perilla marca dónde la dejó el asistente.
+  - **ADD AUDIO** carga una canción o voz de referencia para llevar el balance tonal hacia ella.
+  - Todo se puede tocar a mano después. Los tres puntos de cada módulo abren los ajustes avanzados.
+  - A/B, deshacer y rehacer. Presets de usuario: guardar, renombrar, duplicar, exportar, importar y borrar.
+  - 120 presets en 12 géneros, armados por el mismo asistente.
+  - El asistente es un motor local por reglas (castellano e inglés): no usa internet y nunca corre en el hilo de audio.
+  - El limitador agrega 1,5 ms de latencia; el DAW la compensa.
 
 ## Novedades v1.13.0 — VOXMOD, WOODBASS y arreglos
 
