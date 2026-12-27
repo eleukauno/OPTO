@@ -742,6 +742,7 @@ namespace hk
         int keyW = 46, rulerH = 24, velH = 64;
         bool showVel = true, flats = true;
         double maxBeats = 64;          // largo maximo para desplazar
+        double beatsPerBar = 4.0;      // compas (4/4 por defecto)
         std::atomic<double> playBeat { -1.0 };
         std::function<void()> beforeEdit, afterEdit, onUndo, onRedo;
         std::function<juce::Colour (const Note&)> noteColour;   // opcional (colores por acorde)
@@ -794,7 +795,7 @@ namespace hk
                 for (double b = first; b <= viewStart + viewBeats + 1e-6; b += step)
                 {
                     const float x = xOf (b); if (x < ga.getX() - 1) continue;
-                    const bool bar = std::fmod (b + 1e-6, 4.0) < 2e-6 * 2, beat = std::fmod (b + 1e-6, 1.0) < 2e-6 * 2;
+                    const bool bar = std::fmod (b + 1e-6, beatsPerBar) < 2e-6 * 2, beat = std::fmod (b + 1e-6, 1.0) < 2e-6 * 2;
                     g.setColour (bar ? col.bar : beat ? col.beat : col.grid);
                     g.drawVerticalLine ((int) x, ga.getY(), ga.getBottom());
                 }
@@ -803,9 +804,9 @@ namespace hk
             auto ruler = juce::Rectangle<float> (ga.getX(), 0, ga.getWidth(), (float) rulerH);
             g.setColour (col.velBg); g.fillRect (ruler);
             g.setColour (col.text.withAlpha (0.85f)); g.setFont (zfc::font (15.0f, true));
-            for (int bar = (int) (viewStart / 4); bar * 4.0 <= viewStart + viewBeats; ++bar)
+            for (int bar = (int) (viewStart / beatsPerBar); bar * beatsPerBar <= viewStart + viewBeats; ++bar)
             {
-                const float x = xOf (bar * 4.0); if (x < ga.getX() - 1) continue;
+                const float x = xOf (bar * beatsPerBar); if (x < ga.getX() - 1) continue;
                 g.drawText (juce::String (bar + 1), juce::Rectangle<float> (x + 4, 2, 40, (float) rulerH - 4), juce::Justification::centredLeft);
                 g.drawVerticalLine ((int) x, 2, (float) rulerH);
             }

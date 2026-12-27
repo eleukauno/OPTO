@@ -46,6 +46,21 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
 
+## Novedades v1.15.0 — SOUL THEORY (Hustle Studios)
+
+Generador de acordes, melodías, bajo, strum y arpegios de jazz / soul / gospel / R&B que sale como MIDI y además suena solo (synth interno).
+
+- **Acordes avanzados:** maj7 a 13, alterados, 6/9, cuartales, upper structures, dominantes secundarias, sustitutos de tritono, intercambio modal, napolitano, disminuidos de paso. Clic derecho en una tarjeta para cambiar calidad, sustituir o bloquear el acorde.
+- **10 voces de armonía:** cada voz con rol, octava, velocity, duración, adelanto/atraso, humanize, mute y solo. 12 voicings (Drop 2, Drop 3, Rootless, Gospel Stack, Wide Cinematic…) con voice leading suave.
+- **Melodías realistas:** melodía principal, secundaria grave y contramelodía, con aproximaciones cromáticas, enclosures, blue notes, bebop, call & response y motivos que se desarrollan. Frases de 2 a 32 compases.
+- **Modo canción:** intro, tema A, tema B, transición, A' y outro.
+- **Strum, arpegiador y bajo:** 10 patrones de strum, 11 de arpegio (tresillos, 16avos, 32avos, polirritmos) y 11 estilos de bajo.
+- **15 géneros y 45 presets.**
+- **Piano roll editable** con línea de velocity, colores por capa y nombres de acordes.
+- **Exportar o arrastrar MIDI** por capa, por voz o el arreglo completo (multipista).
+- **Teclado:** Play Thru, o Chord Trigger (las teclas blancas desde C3 tocan la progresión).
+- Va aparte del bundle: descargá `ZF-SoulTheory-Windows.zip`.
+
 ## Novedades v1.14.0 — ZF - VOX ENGINE
 
 - **ZF - VOX ENGINE (nuevo)**: cadena de voz con asistente.
