@@ -329,6 +329,7 @@ namespace zfr
             // el area elegida nunca puede salirse del escritorio (si no, el grabador no arranca)
             {
                 juce::Rectangle<int> d; { const juce::ScopedLock sl (setLock); d = knownDesktop; }
+                if (d.isEmpty() && recSettings.capture == 2) { auto tmp = appDir().getChildFile ("probe.jpg"); grabPreview (tmp, d); tmp.deleteFile(); }
                 if (! d.isEmpty() && recSettings.capture == 2)
                 {
                     auto r = recSettings.region.getIntersection (d);
