@@ -46,6 +46,35 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
 
+## Novedades v1.18.0: ZF SCREEN RECORDER
+
+Graba la pantalla de FL Studio con el audio del beat y de tu micrófono, sin duplicados ni eco. Se descarga aparte: `ZF-ScreenRec-Windows.zip`.
+
+**Cómo se usa**
+1. Poné **ZF SCREEN RECORDER** en el **Master** con el rol **BEAT (Master)**: graba el beat completo, una sola vez.
+2. Poné otra instancia en el **canal de tu micrófono**, después de tu cadena de efectos, con el rol **MIC (Voice)**. Si cambiás de canal, cambiás de cadena. **CAPTURE** lo prende y lo apaga.
+3. La primera vez, apretá **INSTALL CAPTURE ENGINE**: descarga ffmpeg, que graba el video en un proceso aparte.
+4. Elegí el área que querés grabar, la resolución, los FPS, el formato y la calidad, y apretá **REC**.
+
+**Sin audio duplicado**
+- Cada canal se graba una sola vez. Si hay dos instancias con el mismo rol, solo graba la primera.
+- **TO MASTER** activado: escuchás tu voz con efectos en FL. La mezcla se toma del Master, así que la voz no se suma dos veces.
+- **TO MASTER** desactivado: la voz se graba aparte y se silencia en FL. Te escuchás con el monitoreo directo de tu interfaz y obtenés pistas totalmente separadas.
+- Si el micrófono llega al Master por otro camino, el chequeo de ruteo te avisa.
+- Audio y video se alinean usando la hora real de cada bloque de audio.
+
+**Qué genera cada toma**
+- El video final en MP4, MOV o MKV, con una pista de mezcla y una pista por canal (Beat, Voice…).
+- Los WAV de cada canal y de la mezcla.
+- Los marcadores, como capítulos y en un archivo de texto.
+- Las exportaciones opcionales: Reels/TikTok 9:16, cuadrado 1:1 y YouTube 16:9.
+
+**Opciones**
+- Encoders por CPU, NVIDIA, AMD o Intel.
+- Pausa y reanudación.
+- Historial de tomas e indicador de espacio en disco.
+- Panel de producción: BPM de FL, detección de tonalidad, LUFS (momentáneo, corto e integrado), pico, espectro y forma de onda.
+
 ## Novedades v1.17.0: SOUL THEORY con SCALE LOCK
 
 - **SCALE LOCK** (botón al lado de SCALE, prendido por defecto): todo queda en la escala elegida.

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(ZEROFIVE VERSION 1.17.0)
+project(ZEROFIVE VERSION 1.18.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -175,6 +175,8 @@ zf_add_hustle(Velvet            Plugins/Velvet            "ZF - VELVET"         
 zf_add_hustle(VoxEngine         Plugins/VoxEngine         "ZF - VOX ENGINE"        Vxen fx FALSE FALSE)
 zf_add_hustle(VoxMod            Plugins/VoxMod            "ZF - VOXMOD"            Vxmd fx FALSE FALSE)
 zf_add_hustle(SoulTheory        Plugins/SoulTheory        "SOUL THEORY"            Stfx fx TRUE FALSE)
+zf_add_hustle(ScreenRec         Plugins/ScreenRec         "ZF SCREEN RECORDER"     Zfsr fx FALSE FALSE)
+target_sources(ScreenRec PRIVATE Plugins/ScreenRec/Win32.cpp)
 juce_add_binary_data(WoodBassData NAMESPACE WoodBassData HEADER_NAME WoodBassData.h SOURCES
     Plugins/WoodBass/woodbass.pack
     Plugins/WoodBass/img/wb_bass.jpg
