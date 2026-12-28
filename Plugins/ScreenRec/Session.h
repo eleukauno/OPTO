@@ -326,6 +326,16 @@ namespace zfr
             for (auto* t : act) if (t) { t->loud.resetIntegrated(); t->loud.integrating = true; }
             flTitle = findFLWindowTitle();
             recSettings = getSettings();
+            // el area elegida nunca puede salirse del escritorio (si no, el grabador no arranca)
+            {
+                juce::Rectangle<int> d; { const juce::ScopedLock sl (setLock); d = knownDesktop; }
+                if (! d.isEmpty() && recSettings.capture == 2)
+                {
+                    auto r = recSettings.region.getIntersection (d);
+                    if (r.getWidth() < 64 || r.getHeight() < 64) r = d;
+                    recSettings.region = r.withWidth (r.getWidth() & ~1).withHeight (r.getHeight() & ~1);
+                }
+            }
             if (! startSegment (err)) { state = idle; return false; }
             state = recording; setStatus ("REC");
             return true;
@@ -411,7 +421,7 @@ namespace zfr
                 const int h = line.fromFirstOccurrenceOf ("x", false, false).upToFirstOccurrenceOf ("x", false, false).getIntValue();
                 const auto at = line.fromFirstOccurrenceOf ("(", false, false);
                 const int x = at.upToFirstOccurrenceOf (",", false, false).getIntValue(), y = at.fromFirstOccurrenceOf (",", false, false).getIntValue();
-                if (w > 0 && h > 0) desktop = { x, y, w, h };
+                if (w > 0 && h > 0) { desktop = { x, y, w, h }; const juce::ScopedLock sl (setLock); knownDesktop = desktop; }
             }
             return out.existsAsFile();
         }
@@ -483,7 +493,7 @@ namespace zfr
         struct Stem { int role = 0; juce::File file; double t0 = 0; bool hasAudio = false; bool toMaster = false; };
         struct Segment { juce::File video, log; ProcHandle* proc = nullptr; double startWall = 0, stopWall = 0; std::vector<Stem> stems; };
 
-        Settings settings, recSettings; juce::CriticalSection setLock;
+        Settings settings, recSettings; juce::CriticalSection setLock; juce::Rectangle<int> knownDesktop;
         std::vector<Tap*> taps; juce::CriticalSection tapLock;
         juce::String status { "READY" }; juce::File lastFile; juce::CriticalSection statusLock;
         juce::TimeSliceThread writerThread { "ZF Screen Recorder writer" };
@@ -493,6 +503,18 @@ namespace zfr
         std::vector<double> markers;
         juce::File takeDir; juce::String takeName, flTitle;
         double segStart = 0, accumulated = 0;
+
+        static juce::String lastError (const juce::File& log)
+        {
+            auto lines = juce::StringArray::fromLines (log.loadFileAsString());
+            for (int i = lines.size(); --i >= 0;)
+            {
+                const auto l = lines[i].trim();
+                if (l.containsIgnoreCase ("error") || l.containsIgnoreCase ("invalid") || l.containsIgnoreCase ("could not") || l.containsIgnoreCase ("failed") || l.containsIgnoreCase ("not found") || l.containsIgnoreCase ("unknown"))
+                    return l.substring (0, 160);
+            }
+            return lines.isEmpty() ? juce::String ("engine closed") : lines[lines.size() - 1].trim().substring (0, 160);
+        }
 
         bool startSegment (juce::String& err)
         {
@@ -519,12 +541,31 @@ namespace zfr
                 sg.stems.push_back (st);
             }
             // video: el motor de captura en su propio proceso
-            sg.proc = procStart (videoArgs (recSettings, ffmpeg(), sg.video, flTitle), sg.log);
+            // motor de captura con respaldo: si la opcion elegida no arranca en esta PC,
+            // se prueba con el encoder por CPU y despues con la captura GDI de todo el escritorio
+            std::vector<Settings> tries { recSettings };
+            { auto t = recSettings; if (t.encoder != 0 || t.codec != 0) { t.encoder = 0; t.codec = 0; tries.push_back (t); } }
+            { auto t = recSettings; t.encoder = 0; t.codec = 0; t.api = 1; if (t.capture != 2) t.capture = 0; tries.push_back (t); }
+            { auto t = recSettings; t.encoder = 0; t.codec = 0; t.api = 1; t.capture = 0; tries.push_back (t); }
+            juce::String why;
+            for (size_t k = 0; k < tries.size() && sg.proc == nullptr; ++k)
+            {
+                auto* p = procStart (videoArgs (tries[k], ffmpeg(), sg.video, flTitle), sg.log);
+                if (p == nullptr) { why = "cannot run " + ffmpeg().getFullPathName(); continue; }
+                // si muere en los primeros 1.5 s, no sirve
+                bool alive = true;
+                for (int i = 0; i < 15 && alive; ++i) { juce::Thread::sleep (100); alive = procRunning (p); }
+                if (alive) { sg.proc = p; if (k > 0) recSettings = tries[k]; break; }
+                procWait (p, 1000); procFree (p);
+                why = lastError (sg.log);
+                sg.log.copyFileTo (takeDir.getChildFile ("seg" + juce::String (idx) + "_try" + juce::String ((int) k) + ".log"));
+            }
             if (sg.proc == nullptr)
             {
+                err = "Video capture failed: " + why;
                 for (auto* t : writingTaps) { const juce::SpinLock::ScopedLockType l (t->lock); t->writer = nullptr; }
                 writers.clear(); writingTaps.clear();
-                err = "Could not start the capture engine"; return false;
+                return false;
             }
             sg.startWall = wallNow(); segStart = sg.startWall;
             segs.push_back (sg);

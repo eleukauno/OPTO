@@ -625,7 +625,7 @@ private:
                         auto img = juce::ImageFileFormat::loadFrom (f);
                         auto title = zfr::findFLWindowTitle();
                         juce::Component::SafePointer<ScreenRecEditor> sp (&ed);
-                        juce::MessageManager::callAsync ([sp, img, d, title] { if (sp) { if (img.isValid()) sp->preview.img = img; if (! d.isEmpty()) sp->preview.desktop = d; sp->preview.flTitle = title; sp->preview.repaint(); } });
+                        juce::MessageManager::callAsync ([sp, img, d, title] { if (sp) { if (img.isValid()) sp->preview.img = img; if (! d.isEmpty()) { sp->preview.desktop = d; sp->fitRegion (d); } sp->preview.flTitle = title; sp->preview.repaint(); } });
                     }
                 }
                 wait (2500);
@@ -643,6 +643,18 @@ private:
         for (auto* b : capBtns) b->repaint();
         for (auto* b : aspBtns) b->repaint();
         preview.repaint(); content.repaint();
+    }
+
+    // si el area guardada no entra en tu escritorio (otra resolucion de pantalla), se ajusta sola
+    void fitRegion (juce::Rectangle<int> d)
+    {
+        auto s = sess.getSettings();
+        if (d.contains (s.region)) return;
+        const double A = zfr::Settings::aspectValue (s.aspect);
+        int w = d.getWidth(), h = (int) (w / A);
+        if (h > d.getHeight()) { h = d.getHeight(); w = (int) (h * A); }
+        s.region = juce::Rectangle<int> (w & ~1, h & ~1).withCentre (d.getCentre());
+        sess.setSettings (s);
     }
 
     void setAspect (int a)
