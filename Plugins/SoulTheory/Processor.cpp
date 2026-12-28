@@ -93,13 +93,22 @@ zf::Layout SoulTheoryProcessor::layout()
     l.add (pChoice ("kbmode", "Keyboard Mode", { "Play Thru", "Chord Trigger" }, 0));
     l.add (pFloat ("seed", "Seed", { 1.0f, 99999.0f, 1.0f }, 1234.0f, "", 0));
     l.add (pBool ("power", "Power", true));
+    l.add (pBool ("sound", "Internal Sound", false));
+    l.add (pChoice ("midichan", "MIDI Channel", { "All on Ch 1", "Ch per Layer (1-7)" }, 0));
+    l.add (pChoice ("skin", "Skin", { "Graphite", "Ivory", "Crimson" }, 0));
+    {
+        auto nm = [] (int v, int) { return hk::midiName (v); };
+        l.add (std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "range_lo", 1 }, "Range Low", 24, 84, 43, juce::AudioParameterIntAttributes().withStringFromValueFunction (nm)));
+        l.add (std::make_unique<juce::AudioParameterInt> (juce::ParameterID { "range_hi", 1 }, "Range High", 48, 108, 79, juce::AudioParameterIntAttributes().withStringFromValueFunction (nm)));
+    }
     return l;
 }
 
 SoulTheoryProcessor::SoulTheoryProcessor()
-    : zf::SynthBase (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true), layout(), "SoulTheory")
+    : zf::SynthBase (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true).withOutput ("Output", juce::AudioChannelSet::stereo(), true), layout(), "SoulTheory")
 {
-    keepOnPreset.addArray ({ "midiout", "kbmode", "master", "bpm" });
+    keepOnPreset.addArray ({ "midiout", "kbmode", "master", "bpm", "power", "sound", "midichan", "skin", "range_lo", "range_hi" });
+    pPower = apvts.getRawParameterValue ("power"); pSound = apvts.getRawParameterValue ("sound"); pMidiCh = apvts.getRawParameterValue ("midichan");
     for (int l = 0; l < 7; ++l)
     {
         pVol[l] = apvts.getRawParameterValue (juce::String ("vol_") + layerIds[l]); pMute[l] = apvts.getRawParameterValue (juce::String ("mute_") + layerIds[l]);
@@ -126,6 +135,7 @@ st::Settings SoulTheoryProcessor::settings() const
     s.complexity = val ("complexity"); s.harmonic = val ("harmonic"); s.randomness = val ("random");
     s.swing = val ("swing"); s.humanize = val ("humanize"); s.velocity = val ("velocity");
     s.voicing = idx ("voicing") - 1; s.extensions = idx ("extensions"); s.tensions = idx ("tensions"); s.voiceLead = idx ("voicelead");
+    s.rangeLo = (int) val ("range_lo"); s.rangeHi = juce::jmax (s.rangeLo + 12, (int) val ("range_hi"));
     s.numVoices = (int) val ("numvoices"); s.register_ = val ("register"); s.chordRhythm = idx ("chordrhythm") - 1;
     s.melComplexity = val ("mel_complexity"); s.melDensity = val ("mel_density"); s.melMovement = val ("mel_movement"); s.melRhythm = val ("mel_rhythm"); s.melIntensity = val ("mel_intensity");
     s.melRegister = idx ("mel_register"); static const int ph[] = { 2, 4, 8, 16 }; s.phraseBars = ph[juce::jlimit (0, 3, idx ("mel_phrase"))];
@@ -209,10 +219,20 @@ void SoulTheoryProcessor::revoiceOnly()
     publish();
 }
 
-void SoulTheoryProcessor::setChord (int index, const st::Chord& c)
+void SoulTheoryProcessor::setChordType (int index, int rootPc, int type, bool undoable)
+{
+    if (! juce::isPositiveAndBelow (index, (int) comp.chords.size()) || ! juce::isPositiveAndBelow (type, (int) st::chordTypes().size())) return;
+    auto c = comp.chords[(size_t) index];
+    const auto& t = st::chordTypes()[(size_t) type];
+    c.root = st::pcOf (rootPc); c.fam = t.fam; c.iv = t.iv; c.suffix = t.label; c.bass = -1;
+    c.roman = st::romanFor (st::pcOf (c.root - idx ("key")), c.fam);
+    setChord (index, c, undoable);
+}
+
+void SoulTheoryProcessor::setChord (int index, const st::Chord& c, bool undoable)
 {
     if (! juce::isPositiveAndBelow (index, (int) comp.chords.size())) return;
-    pushUndo();
+    if (undoable) pushUndo();
     auto old = comp.chords[(size_t) index];
     comp.chords[(size_t) index] = c;
     comp.chords[(size_t) index].start = old.start; comp.chords[(size_t) index].len = old.len; comp.chords[(size_t) index].locked = old.locked;
@@ -263,10 +283,11 @@ void SoulTheoryProcessor::publish()
 
 int SoulTheoryProcessor::instFor (int layer) const { return (int) std::lround (pInst[juce::jlimit (0, 6, layer)]->load()); }
 
-void SoulTheoryProcessor::prepareToPlay (double sampleRate, int)
+void SoulTheoryProcessor::prepareToPlay (double sampleRate, int block)
 {
     fs = sampleRate;
     engine.prepare (fs);
+    scratchL.assign ((size_t) juce::jmax (4096, block * 2), 0.0f); scratchR.assign (scratchL.size(), 0.0f);
     pos = 0; wasPlaying = false;
 }
 
@@ -274,8 +295,26 @@ void SoulTheoryProcessor::stopAll (juce::MidiBuffer& out, int sample)
 {
     for (int l = 0; l < numLayers; ++l)
         for (int n = 0; n < 128; ++n)
-            if (active[l][n] > 0) { out.addEvent (juce::MidiMessage::noteOff (1 + l, n), sample); active[l][n] = 0; }
+            if (active[l][n] > 0) { if (active[l][n] <= 16) out.addEvent (juce::MidiMessage::noteOff (active[l][n], n), sample); active[l][n] = 0; }
     engine.allOff();
+}
+
+// apagado (POWER off o bypass del DAW): corta todo, no suena nada y el audio de entrada pasa tal cual
+void SoulTheoryProcessor::shutDown (juce::MidiBuffer& midi)
+{
+    juce::MidiBuffer out;
+    if (! poweredDown)
+    {
+        stopAll (out, 0);
+        for (int k = 0; k < auditionN; ++k) out.addEvent (juce::MidiMessage::noteOff (1, auditionNotes[(size_t) k]), 0);
+        for (auto& h : triggerHeld) { for (int p : h) out.addEvent (juce::MidiMessage::noteOff (1, p), 0); h.clear(); }
+        out.addEvent (juce::MidiMessage::allNotesOff (1), 0);
+        engine.kill(); auditionN = 0; auditionLeft = 0;
+        previewPlaying = false; playBeat = -1.0; wasPlaying = false; pos = 0;
+        for (auto& b : activeBits) b = 0;
+        poweredDown = true;
+    }
+    midi.swapWith (out);
 }
 
 void SoulTheoryProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
@@ -288,29 +327,44 @@ void SoulTheoryProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         const juce::SpinLock::ScopedTryLockType tl (evLock);
         if (tl.isLocked()) { events.swap (pending); chordVoicingsAudio.swap (pendingVoicings); hasPending = false; }
     }
-    // capas: volumen / mute / solo / instrumento
+    // POWER apagado: silencio total (el audio que entra pasa sin tocar)
+    if (pPower->load() < 0.5f) { shutDown (midi); return; }
+    poweredDown = false;
+
+    const bool sound = pSound->load() > 0.5f;              // sonido interno (si no, solo MIDI hacia tus VSTs)
+    if (soundWasOn && ! sound) engine.kill();
+    soundWasOn = sound;
+    const int mask = listenMask.load();
+    const bool perLayerCh = pMidiCh->load() > 0.5f;
+    auto chOf = [&] (int layer) { return perLayerCh ? 1 + layer : 1; };
+
+    // capas: volumen / mute / solo / escucha por pestana
     bool anySolo = false; for (int l = 0; l < 7; ++l) anySolo |= pSolo[l]->load() > 0.5f;
+    bool layerOn[7];
     for (int l = 0; l < 7; ++l)
     {
-        const bool m = pMute[l]->load() > 0.5f || (anySolo && pSolo[l]->load() < 0.5f);
-        engine.layerGain[(size_t) l] = m ? 0.0f : pVol[l]->load() * 0.55f;
+        layerOn[l] = ! (pMute[l]->load() > 0.5f || (anySolo && pSolo[l]->load() < 0.5f) || ((mask >> l) & 1) == 0);
+        engine.layerGain[(size_t) l] = layerOn[l] ? pVol[l]->load() * 0.55f : 0.0f;
     }
     engine.sat = pSat->load(); engine.tape = pTape->load(); engine.vinyl = pVinyl->load(); engine.room = pRoom->load();
     engine.master = juce::Decibels::decibelsToGain (pMaster->load());
+
+    auto eOn = [&] (int layer, int note, int vel) { if (sound) engine.noteOn (layer, instFor (layer), note, vel); };
+    auto eOff = [&] (int layer, int note) { if (sound) engine.noteOff (layer, note); };
 
     // teclado en pantalla + MIDI de entrada
     keyboard.processNextMidiBuffer (midi, 0, n, true);
     juce::MidiBuffer out;
     const int midiOut = (int) std::lround (pMidiOut->load());
     auto layerToOut = [&] (int layer) {
-        if (midiOut == 0) return false; if (midiOut == 1) return true;
+        if (! layerOn[layer] || midiOut == 0) return false; if (midiOut == 1) return true;
         static const int map[] = { -1, -1, 0, 1, 4, 5, 6 }; return map[midiOut] == layer; };
     const bool trig = pKb->load() > 0.5f;
     for (const auto meta : midi)
     {
         const auto m = meta.getMessage();
-        if (m.isPitchWheel()) { engine.bend = (m.getPitchWheelValue() - 8192) / 8192.0f * 2.0f; continue; }
-        if (m.isController() && m.getControllerNumber() == 1) { engine.mod = m.getControllerValue() / 127.0f; continue; }
+        if (m.isPitchWheel()) { engine.bend = (m.getPitchWheelValue() - 8192) / 8192.0f * 2.0f; out.addEvent (m, meta.samplePosition); continue; }
+        if (m.isController() && m.getControllerNumber() == 1) { engine.mod = m.getControllerValue() / 127.0f; out.addEvent (m, meta.samplePosition); continue; }
         if (m.isNoteOn())
         {
             if (trig)
@@ -322,37 +376,48 @@ void SoulTheoryProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
                 if (juce::isPositiveAndBelow (ci, (int) chordVoicingsAudio.size()))
                 {
                     triggeredChord = ci;
-                    for (int p : chordVoicingsAudio[(size_t) ci]) { engine.noteOn (0, instFor (0), p, m.getVelocity()); out.addEvent (juce::MidiMessage::noteOn (1, p, m.getVelocity()), meta.samplePosition); }
+                    for (int p : chordVoicingsAudio[(size_t) ci]) { eOn (0, p, m.getVelocity()); if (midiOut != 0) out.addEvent (juce::MidiMessage::noteOn (1, p, m.getVelocity()), meta.samplePosition); }
                     triggerHeld[nn] = chordVoicingsAudio[(size_t) ci];
                 }
             }
-            else { engine.noteOn (0, instFor (0), m.getNoteNumber(), m.getVelocity()); out.addEvent (m, meta.samplePosition); }
+            else { eOn (0, m.getNoteNumber(), m.getVelocity()); auto mm = m; mm.setChannel (1); out.addEvent (mm, meta.samplePosition); }
         }
         else if (m.isNoteOff())
         {
-            if (trig) { auto& h = triggerHeld[m.getNoteNumber()]; for (int p : h) { engine.noteOff (0, p); out.addEvent (juce::MidiMessage::noteOff (1, p), meta.samplePosition); } h.clear(); }
-            else { engine.noteOff (0, m.getNoteNumber()); out.addEvent (m, meta.samplePosition); }
+            if (trig) { auto& h = triggerHeld[m.getNoteNumber()]; for (int p : h) { eOff (0, p); out.addEvent (juce::MidiMessage::noteOff (1, p), meta.samplePosition); } h.clear(); }
+            else { eOff (0, m.getNoteNumber()); auto mm = m; mm.setChannel (1); out.addEvent (mm, meta.samplePosition); }
         }
     }
     if (std::abs (uiBend.load()) > 0.001f) engine.bend = uiBend.load() * 2.0f;
     if (uiMod.load() > 0.001f) engine.mod = uiMod.load();
 
-    // escuchar un acorde
+    // escuchar un acorde (clic en la tarjeta / perillas): suena adentro y sale por MIDI
     {
         const int a = auditionReq.exchange (-1);
         if (a >= 0 && juce::isPositiveAndBelow (a, (int) chordVoicingsAudio.size()))
         {
-            for (int k = 0; k < auditionN; ++k) engine.noteOff (0, auditionNotes[(size_t) k]);
+            for (int k = 0; k < auditionN; ++k) { eOff (0, auditionNotes[(size_t) k]); if (midiOut != 0) out.addEvent (juce::MidiMessage::noteOff (1, auditionNotes[(size_t) k]), 0); }
             const auto& vv = chordVoicingsAudio[(size_t) a]; auditionN = juce::jmin (12, (int) vv.size());
-            for (int k = 0; k < auditionN; ++k) { auditionNotes[(size_t) k] = vv[(size_t) k]; engine.noteOn (0, instFor (0), vv[(size_t) k], 92); }
+            for (int k = 0; k < auditionN; ++k)
+            {
+                auditionNotes[(size_t) k] = vv[(size_t) k]; eOn (0, vv[(size_t) k], 92);
+                if (midiOut != 0) out.addEvent (juce::MidiMessage::noteOn (1, vv[(size_t) k], (juce::uint8) 92), juce::jmin (n - 1, 1));
+            }
             auditionLeft = (int) (fs * 1.4);
         }
-        if (auditionLeft > 0) { auditionLeft -= n; if (auditionLeft <= 0) { for (int k = 0; k < auditionN; ++k) engine.noteOff (0, auditionNotes[(size_t) k]); auditionN = 0; } }
+        if (auditionLeft > 0)
+        {
+            auditionLeft -= n;
+            if (auditionLeft <= 0) { for (int k = 0; k < auditionN; ++k) { eOff (0, auditionNotes[(size_t) k]); if (midiOut != 0) out.addEvent (juce::MidiMessage::noteOff (1, auditionNotes[(size_t) k]), 0); } auditionN = 0; }
+        }
     }
     // transporte
     zf::HostTime ht; ht.update (getPlayHead(), n, fs);
     hostBpm = ht.bpm;
     const bool hostPlay = ht.playing && ht.hasPpq;
+    if (hostPlay && previewPlaying.load()) previewPlaying = false;            // si el DAW arranca, manda el DAW
+    if (hostWasPlaying && ! hostPlay) { stopAll (out, 0); pos = 0; }          // el DAW paro: se corta todo
+    hostWasPlaying = hostPlay;
     const bool playing = hostPlay || previewPlaying.load();
     const double bpm = hostPlay ? ht.bpm : (ht.hasPpq ? ht.bpm : (double) pBpm->load());
     const double beatsPerSample = bpm / 60.0 / fs;
@@ -372,14 +437,16 @@ void SoulTheoryProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
                 auto& a = active[it->layer][it->note];
                 if (it->on)
                 {
-                    if (a > 0) { engine.noteOff (it->layer, it->note); if (layerToOut (it->layer)) out.addEvent (juce::MidiMessage::noteOff (1 + it->layer, it->note), sp); }
-                    engine.noteOn (it->layer, instFor (it->layer), it->note, it->vel); a = 1;
-                    if (layerToOut (it->layer)) out.addEvent (juce::MidiMessage::noteOn (1 + it->layer, it->note, (juce::uint8) juce::jlimit (1, 127, it->vel)), sp);
+                    if (a > 0) { eOff (it->layer, it->note); out.addEvent (juce::MidiMessage::noteOff (a, it->note), sp); }
+                    eOn (it->layer, it->note, it->vel);
+                    if (layerToOut (it->layer)) { a = chOf (it->layer); out.addEvent (juce::MidiMessage::noteOn (a, it->note, (juce::uint8) juce::jlimit (1, 127, it->vel)), sp); }
+                    else a = 100 + it->layer;   // marcada (sonido interno) sin salida MIDI
                 }
                 else if (a > 0)
                 {
-                    engine.noteOff (it->layer, it->note); a = 0;
-                    if (layerToOut (it->layer)) out.addEvent (juce::MidiMessage::noteOff (1 + it->layer, it->note), sp);
+                    eOff (it->layer, it->note);
+                    if (a <= 16) out.addEvent (juce::MidiMessage::noteOff (a, it->note), sp);
+                    a = 0;
                 }
             }
         };
@@ -397,16 +464,26 @@ void SoulTheoryProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     }
     wasPlaying = playing && ! events.empty();
 
-    // audio
-    buffer.clear();
-    auto* Lp = buffer.getWritePointer (0);
-    auto* Rp = buffer.getNumChannels() > 1 ? buffer.getWritePointer (1) : nullptr;
-    if (Rp != nullptr) engine.render (Lp, Rp, n);
-    else { juce::HeapBlock<float> tmp ((size_t) n); engine.render (Lp, tmp.get(), n); for (int i = 0; i < n; ++i) Lp[i] = 0.5f * (Lp[i] + tmp[i]); }
+    // audio: lo que entra pasa tal cual (es un efecto) y, si el sonido interno esta prendido, se suma el synth
+    for (int c = getTotalNumInputChannels(); c < buffer.getNumChannels(); ++c) buffer.clear (c, 0, n);
+    if (sound || engine.anyVoice())
+    {
+        if ((int) scratchL.size() < n) { scratchL.resize ((size_t) n); scratchR.resize ((size_t) n); }   // no deberia pasar
+        engine.render (scratchL.data(), scratchR.data(), n);
+        if (buffer.getNumChannels() > 1) { buffer.addFrom (0, 0, scratchL.data(), n); buffer.addFrom (1, 0, scratchR.data(), n); }
+        else for (int i = 0; i < n; ++i) buffer.getWritePointer (0)[i] += 0.5f * (scratchL[(size_t) i] + scratchR[(size_t) i]);
+    }
 
     // notas que suenan (para el teclado de la interfaz)
     std::array<juce::uint32, 4> bits {};
-    for (int k = 0; k < 128; ++k) if (engine.noteActive (k)) bits[(size_t) (k >> 5)] |= 1u << (k & 31);
+    auto mark = [&] (int k) { if (juce::isPositiveAndBelow (k, 128)) bits[(size_t) (k >> 5)] |= 1u << (k & 31); };
+    if (sound) { for (int k = 0; k < 128; ++k) if (engine.noteActive (k)) mark (k); }
+    else
+    {
+        for (int l = 0; l < numLayers; ++l) if (l < 7 && layerOn[l]) for (int k = 0; k < 128; ++k) if (active[l][k] > 0) mark (k);
+        for (int k = 0; k < auditionN; ++k) mark (auditionNotes[(size_t) k]);
+        for (auto& h : triggerHeld) for (int p : h) mark (p);
+    }
     for (int i = 0; i < 4; ++i) activeBits[(size_t) i] = bits[(size_t) i];
 
     midi.swapWith (out);

@@ -60,7 +60,16 @@ namespace st
         }
         void noteOff (int layer, int note) { for (auto& v : voices) if (v.active && v.note == note && v.layer == layer && ! v.rel) v.rel = true; }
         void allOff() { for (auto& v : voices) if (v.active) v.rel = true; }
-        void kill() { for (auto& v : voices) { v.active = false; v.env = 0; } }
+        // apagado total: corta voces, cola de sala, cinta y ruido de vinilo
+        void kill()
+        {
+            for (auto& v : voices) v.active = false;
+            for (auto& b : fdn) std::fill (b.begin(), b.end(), 0.0f);
+            for (auto& b : tapeBuf) std::fill (b.begin(), b.end(), 0.0f);
+            for (auto& f : fdnLp) f = 0; satLp[0] = satLp[1] = 0; crackle = 0; hissLp = 0; noiseGate = 0; idle = 1 << 30;
+        }
+        bool anyVoice() const { for (auto& v : voices) if (v.active) return true; return false; }
+        float noiseGate = 0, gateTarget = 0; int idle = 1 << 30;
 
         std::array<float, numLayers> layerGain {}; std::array<float, numLayers> layerPan {};
         float bend = 0, mod = 0;   // semitonos, 0..1
@@ -73,6 +82,9 @@ namespace st
             const double tp = juce::MathConstants<double>::twoPi;
             const double bendF = std::pow (2.0, bend / 12.0);
             for (int i = 0; i < n; ++i) { L[i] = 0; R[i] = 0; }
+            // el ruido de vinilo solo existe mientras hay notas (y un poco despues): en silencio no suena nada
+            if (anyVoice()) idle = 0; else idle = idle > (1 << 29) ? idle : idle + n;
+            gateTarget = idle < (int) (fs * 0.8) ? 1.0f : 0.0f;
             for (auto& v : voices)
             {
                 if (! v.active) continue;
@@ -202,6 +214,7 @@ namespace st
             vibPh += 5.2 * n / fs; if (vibPh > 1) vibPh -= 1;
             tremPh += 4.8 * n / fs; if (tremPh > 1) tremPh -= 1;
             lesPh += 6.3 * n / fs; if (lesPh > 1) lesPh -= 1;
+            if (idle > (int) (fs * 6.0)) { for (int i = 0; i < n; ++i) { L[i] = 0; R[i] = 0; } return; }   // 6 s sin notas: silencio absoluto
             texture (L, R, n);
         }
 
@@ -224,7 +237,7 @@ namespace st
                     for (int c = 0; c < 2; ++c)
                     {
                         const float d = 1.0f + sat * 5.0f;
-                        const float y = std::tanh (x[c] * d + 0.04f * sat) / std::tanh (d) - 0.04f * sat * 0.6f;
+                        const float bias = 0.04f * sat; const float y = (std::tanh (x[c] * d + bias) - std::tanh (bias)) / std::tanh (d);   // sin offset de continua
                         x[c] = x[c] + (y - x[c]) * juce::jmin (1.0f, sat * 1.3f);
                     }
                 // cinta: wow & flutter + paso bajo
@@ -250,7 +263,8 @@ namespace st
                     if (rnd.nextFloat() < 0.00012f * (0.4f + vinyl)) crackle = (rnd.nextFloat() * 0.5f + 0.5f) * (rnd.nextBool() ? 1 : -1);
                     crackle *= 0.82f;
                     hissLp += ((rnd.nextFloat() * 2 - 1) - hissLp) * 0.25f;
-                    const float v = (crackle * 0.35f + hissLp * 0.012f) * vinyl;
+                    noiseGate += (gateTarget - noiseGate) * 0.0004f;
+                    const float v = (crackle * 0.35f + hissLp * 0.012f) * vinyl * noiseGate;
                     x[0] += v; x[1] += v * 0.9f;
                 }
                 // sala: FDN de 4 lineas

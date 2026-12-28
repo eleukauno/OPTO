@@ -26,6 +26,42 @@ namespace st
         Notes o; for (auto& x : n) { bool ok = voices && isVoice (x.part); for (int p : parts) ok |= x.part == p; if (ok) o.push_back (x); } return o;
     }
 
+    // lleva una nota al rango [lo, hi] moviendola por octavas
+    inline int foldInto (int p, int lo, int hi)
+    {
+        if (hi - lo < 12) hi = lo + 12;
+        while (p < lo) p += 12;
+        while (p > hi) p -= 12;
+        return p;
+    }
+
+    // tipos de acorde para la perilla TYPE
+    struct ChordType { juce::String label; int fam; std::vector<int> iv; };
+    inline const std::vector<ChordType>& chordTypes()
+    {
+        static const std::vector<ChordType> t = [] {
+            const juce::String b5 (juce::CharPointer_UTF8 ("\xe2\x99\xad" "5")), b9 (juce::CharPointer_UTF8 ("\xe2\x99\xad" "9")), deg (juce::CharPointer_UTF8 ("\xc2\xb0"));
+            return std::vector<ChordType> {
+                { "", fMaj, { 0, 4, 7 } }, { "m", fMin, { 0, 3, 7 } },
+                { "maj7", fMaj, { 0, 4, 7, 11 } }, { "maj9", fMaj, { 0, 4, 7, 11, 14 } }, { "maj9(#11)", fMaj, { 0, 4, 7, 11, 14, 18 } }, { "maj13", fMaj, { 0, 4, 7, 11, 14, 21 } },
+                { "6", fSix9, { 0, 4, 7, 9 } }, { "6/9", fSix9, { 0, 4, 7, 9, 14 } },
+                { "m7", fMin, { 0, 3, 7, 10 } }, { "m9", fMin, { 0, 3, 7, 10, 14 } }, { "m11", fMin, { 0, 3, 7, 10, 14, 17 } }, { "m13", fMin, { 0, 3, 7, 10, 14, 21 } }, { "m6", fMin, { 0, 3, 7, 9 } },
+                { "7", fDom, { 0, 4, 7, 10 } }, { "9", fDom, { 0, 4, 7, 10, 14 } }, { "13", fDom, { 0, 4, 7, 10, 14, 21 } },
+                { "7" + b9, fDom, { 0, 4, 7, 10, 13 } }, { "7#9", fDom, { 0, 4, 7, 10, 15 } }, { "7alt", fDom, { 0, 4, 10, 13, 15, 20 } }, { "13" + b9, fDom, { 0, 4, 10, 13, 21 } },
+                { "7sus4", fSus, { 0, 5, 7, 10 } }, { "9sus4", fSus, { 0, 5, 7, 10, 14 } }, { "sus2", fSus, { 0, 2, 7 } }, { "sus4", fSus, { 0, 5, 7 } },
+                { "m7" + b5, fHdim, { 0, 3, 6, 10 } }, { "m9" + b5, fHdim, { 0, 3, 6, 10, 14 } }, { deg + "7", fDim, { 0, 3, 6, 9 } }, { deg, fDim, { 0, 3, 6 } },
+                { "m(maj7)", fMinMaj, { 0, 3, 7, 11 } }, { "maj7#5", fAug, { 0, 4, 8, 11 } }, { "+", fAug, { 0, 4, 8 } }, { " quartal", fQuartal, { 0, 5, 10, 15, 19 } } };
+        }();
+        return t;
+    }
+    inline int chordTypeOf (const Chord& c)
+    {
+        const auto& t = chordTypes();
+        for (int i = 0; i < (int) t.size(); ++i) if (t[(size_t) i].iv == c.iv) return i;
+        for (int i = 0; i < (int) t.size(); ++i) if (t[(size_t) i].label == c.suffix) return i;
+        return -1;
+    }
+
     inline void revoice (Composition& comp, const Settings& s)
     {
         const auto& g = genres()[(size_t) juce::jlimit (0, (int) genres().size() - 1, s.genre)];
@@ -37,6 +73,8 @@ namespace st
         for (auto& c : comp.chords)
         {
             auto v = voiceChord (c, type, s.numVoices, centre, prev, s.voiceLead, r);
+            for (auto& p : v) p = foldInto (p, s.rangeLo, s.rangeHi);
+            std::sort (v.begin(), v.end()); v.erase (std::unique (v.begin(), v.end()), v.end());
             comp.voicings.push_back (v); prev = v;
         }
     }
@@ -45,6 +83,17 @@ namespace st
     {
         comp.notes.erase (std::remove_if (comp.notes.begin(), comp.notes.end(), [] (const Note& n) { return isVoice (n.part); }), comp.notes.end());
         auto cn = renderChordVoices (comp, s, vc, bpm, s.detailSeed * 13 + 5);
+        // la octava de cada voz tampoco puede sacar notas del rango elegido
+        for (auto& n : cn) n.pitch = foldInto (n.pitch, s.rangeLo, s.rangeHi);
+        std::stable_sort (cn.begin(), cn.end(), [] (const Note& a, const Note& b) { return a.start < b.start; });
+        Notes dedup;
+        for (auto& n : cn)
+        {
+            bool dup = false;
+            for (auto it = dedup.rbegin(); it != dedup.rend() && n.start - it->start < 0.02; ++it) if (it->pitch == n.pitch) { dup = true; break; }
+            if (! dup) dedup.push_back (n);
+        }
+        cn.swap (dedup);
         humanizeNotes (cn, -2, s.humanize * 0.6f, s.detailSeed + 99);
         for (auto& n : cn) comp.notes.push_back (n);
     }

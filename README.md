@@ -46,6 +46,16 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
 
+## Novedades v1.16.0: SOUL THEORY pasa a ser un efecto
+
+- **Ahora es un plugin de efecto (FX) con salida MIDI.** Manda el MIDI a tus propios VSTs para escucharlo con el sonido que elijas. El sonido interno viene apagado; lo prendés con **INT. SOUND**. Como cambió de tipo, borrá la versión anterior y volvé a escanear los plugins.
+- **Se apaga de verdad.** Con el botón POWER o el bypass del DAW se corta todo: notas, preview, cola de sala y ruido de vinilo. Cuando el DAW se detiene, o cerrás la ventana, el preview también se corta, y en silencio no queda ningún ruido de fondo.
+- **Perillas CHORD / ROOT / TYPE:** elegís cualquier acorde de la progresión y le cambiás la fundamental y el tipo (31 tipos: maj7, m9, 13, 7alt, m7b5, sus, cuartal y otros).
+- **SOLO TAB:** escuchás (y sacás por MIDI) solo la capa de la pestaña en la que estás: Chords o Harmony, Melody, Bass, Strum o Arpeggio.
+- **RANGE LOW / RANGE HIGH:** fijan el rango de notas de los acordes; ninguna voz sale de ese rango.
+- **Skins:** Graphite y Ivory (monocromos) o Crimson, desde el engranaje.
+- **Canal MIDI:** todas las capas por el canal 1, o un canal por capa (1 a 7).
+
 ## Novedades v1.15.0 — SOUL THEORY (Hustle Studios)
 
 Generador de acordes, melodías, bajo, strum y arpegios de jazz / soul / gospel / R&B que sale como MIDI y además suena solo (synth interno).

@@ -168,6 +168,7 @@ namespace st
         int numVoices = 5;
         int chordRhythm = -1;          // -1 = el del genero
         float register_ = 0.5f;        // 0 grave .. 1 agudo (centro de los acordes)
+        int rangeLo = 36, rangeHi = 84; // extension: ninguna nota de los acordes sale de este rango
         // melodia
         float melComplexity = 0.6f, melDensity = 0.55f, melMovement = 0.45f, melRhythm = 0.5f, melIntensity = 0.65f;
         int melRegister = 2;           // 0 low, 1 mid, 2 high

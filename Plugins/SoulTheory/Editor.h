@@ -9,8 +9,47 @@
 namespace stu
 {
     using R = juce::Rectangle<float>;
-    inline const juce::Colour bg { 0xff0a0404 }, crimson { 0xffc0161c }, red { 0xffff3b3b }, deep { 0xff3a0507 }, gold { 0xffc9a45c }, goldHi { 0xffe9cd8f },
-                              cream { 0xffeadcc4 }, dim { 0xff9c8670 }, panelA { 0xff1c0a0a }, panelB { 0xff0d0505 }, line { 0xff4a2a1c };
+    // ------------------------------------------------------------------ skins
+    //  0 Graphite: monocromo grafito con plata   1 Ivory: monocromo negro con marfil   2 Crimson: el original rojo y oro
+    inline int skin = 0;
+    inline juce::Colour bg, crimson, red, deep, gold, goldHi, cream, dim, panelA, panelB, line, onTop, onBot, onText;
+    // convierte un color del diseno original al skin actual (keep = cuanto color conserva)
+    inline juce::Colour T (juce::uint32 argb, float keep = 0.0f)
+    {
+        const juce::Colour c (argb);
+        if (skin == 2) return c;
+        const float r = c.getFloatRed(), g = c.getFloatGreen(), b = c.getFloatBlue();
+        const float mx = juce::jmax (r, g, b), mean = (r + g + b) / 3.0f;
+        const float v = mx * 0.62f + mean * 0.38f;
+        const juce::Colour grey = skin == 0 ? juce::Colour::fromFloatRGBA (v * 0.97f, v * 0.99f, juce::jmin (1.0f, v * 1.05f), c.getFloatAlpha())
+                                            : juce::Colour::fromFloatRGBA (juce::jmin (1.0f, v * 1.04f), v, v * 0.92f, c.getFloatAlpha());
+        return keep > 0 ? grey.interpolatedWith (c, keep) : grey;
+    }
+    inline void applySkin (int s)
+    {
+        skin = juce::jlimit (0, 2, s);
+        if (skin == 2)
+        {
+            bg = juce::Colour (0xff0a0404); crimson = juce::Colour (0xffc0161c); red = juce::Colour (0xffff3b3b); deep = juce::Colour (0xff3a0507);
+            gold = juce::Colour (0xffc9a45c); goldHi = juce::Colour (0xffe9cd8f); cream = juce::Colour (0xffeadcc4); dim = juce::Colour (0xff9c8670);
+            panelA = juce::Colour (0xff1c0a0a); panelB = juce::Colour (0xff0d0505); line = juce::Colour (0xff4a2a1c);
+            onTop = juce::Colour (0xffd0222a); onBot = juce::Colour (0xff5a080b); onText = juce::Colours::white;
+        }
+        else if (skin == 0)
+        {
+            bg = juce::Colour (0xff08090a); crimson = juce::Colour (0xff8d939b); red = juce::Colour (0xffe9edf2); deep = juce::Colour (0xff2a2d31);
+            gold = juce::Colour (0xff9aa1aa); goldHi = juce::Colour (0xffdfe4ea); cream = juce::Colour (0xffd9dde2); dim = juce::Colour (0xff80868e);
+            panelA = juce::Colour (0xff17191c); panelB = juce::Colour (0xff0b0c0e); line = juce::Colour (0xff34383d);
+            onTop = juce::Colour (0xffeef1f4); onBot = juce::Colour (0xff9da3aa); onText = juce::Colour (0xff0c0d0f);
+        }
+        else
+        {
+            bg = juce::Colour (0xff0a0908); crimson = juce::Colour (0xffa3977f); red = juce::Colour (0xfff1e8d6); deep = juce::Colour (0xff2e2a24);
+            gold = juce::Colour (0xffb4a685); goldHi = juce::Colour (0xffeee2c6); cream = juce::Colour (0xffe8dfcd); dim = juce::Colour (0xff8d8576);
+            panelA = juce::Colour (0xff1a1816); panelB = juce::Colour (0xff0d0c0b); line = juce::Colour (0xff3a352e);
+            onTop = juce::Colour (0xfff3ead8); onBot = juce::Colour (0xffb3a68b); onText = juce::Colour (0xff12100d);
+        }
+    }
 
     inline juce::Font serif (float h, bool bold = false, float k = 0.0f) { return zfc::serif (h, bold, k); }
 
@@ -39,7 +78,7 @@ namespace stu
         juce::Random rr ((juce::int64) (r.getX() * 7 + r.getY() * 3));
         for (int i = 0; i < (int) (r.getWidth() * r.getHeight() / 900); ++i)
         {
-            g.setColour (juce::Colour (0xff8a1010).withAlpha (0.025f + rr.nextFloat() * 0.03f));
+            g.setColour (T (0xff8a1010).withAlpha (0.025f + rr.nextFloat() * 0.03f));
             g.fillEllipse (r.getX() + rr.nextFloat() * r.getWidth(), r.getY() + rr.nextFloat() * r.getHeight(), 2.0f + rr.nextFloat() * 6, 1.0f + rr.nextFloat() * 3);
         }
         if (lit) { g.setGradientFill (juce::ColourGradient (crimson.withAlpha (0.16f), r.getCentreX(), r.getY(), juce::Colours::transparentBlack, r.getCentreX(), r.getY() + 60, false)); g.fillRoundedRectangle (r, 7.0f); }
@@ -57,9 +96,9 @@ namespace stu
         if (on)
         {
             for (int i = 3; i >= 1; --i) { g.setColour (red.withAlpha (0.06f * (4 - i))); g.fillRoundedRectangle (r.expanded ((float) i * 2.5f), 6.0f + i); }
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xffd0222a), r.getX(), r.getY(), juce::Colour (0xff5a080b), r.getX(), r.getBottom(), false));
+            g.setGradientFill (juce::ColourGradient (onTop, r.getX(), r.getY(), onBot, r.getX(), r.getBottom(), false));
         }
-        else g.setGradientFill (juce::ColourGradient (juce::Colour (hover ? 0xff2c1010 : 0xff1e0b0b), r.getX(), r.getY(), juce::Colour (0xff0c0404), r.getX(), r.getBottom(), false));
+        else g.setGradientFill (juce::ColourGradient (T (hover ? 0xff2c1010 : 0xff1e0b0b), r.getX(), r.getY(), T (0xff0c0404), r.getX(), r.getBottom(), false));
         g.fillRoundedRectangle (r, 5.0f);
         g.setColour (on ? red.withAlpha (0.9f) : gold.withAlpha (hover ? 0.55f : 0.3f)); g.drawRoundedRectangle (r.reduced (0.5f), 5.0f, on ? 1.4f : 1.0f);
         if (down) { g.setColour (juce::Colours::black.withAlpha (0.25f)); g.fillRoundedRectangle (r, 5.0f); }
@@ -69,24 +108,25 @@ namespace stu
     class Look : public juce::LookAndFeel_V4
     {
     public:
-        Look()
+        Look() { refresh(); }
+        void refresh()
         {
-            setColour (juce::PopupMenu::backgroundColourId, juce::Colour (0xff140606));
+            setColour (juce::PopupMenu::backgroundColourId, T (0xff140606));
             setColour (juce::PopupMenu::textColourId, cream);
             setColour (juce::PopupMenu::highlightedBackgroundColourId, crimson.withAlpha (0.8f));
-            setColour (juce::PopupMenu::highlightedTextColourId, juce::Colours::white);
+            setColour (juce::PopupMenu::highlightedTextColourId, onText);
             setColour (juce::PopupMenu::headerTextColourId, gold);
             setColour (juce::ComboBox::textColourId, cream);
-            setColour (juce::TooltipWindow::backgroundColourId, juce::Colour (0xff1a0808));
+            setColour (juce::TooltipWindow::backgroundColourId, T (0xff1a0808));
             setColour (juce::TooltipWindow::textColourId, cream);
             setColour (juce::TooltipWindow::outlineColourId, gold.withAlpha (0.5f));
-            setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff140606));
+            setColour (juce::TextEditor::backgroundColourId, T (0xff140606));
             setColour (juce::TextEditor::textColourId, cream);
             setColour (juce::TextEditor::outlineColourId, gold.withAlpha (0.4f));
             setColour (juce::TextEditor::focusedOutlineColourId, red);
-            setColour (juce::AlertWindow::backgroundColourId, juce::Colour (0xff140606));
+            setColour (juce::AlertWindow::backgroundColourId, T (0xff140606));
             setColour (juce::AlertWindow::textColourId, cream);
-            setColour (juce::TextButton::buttonColourId, juce::Colour (0xff2a0c0c));
+            setColour (juce::TextButton::buttonColourId, T (0xff2a0c0c));
             setColour (juce::TextButton::textColourOffId, cream);
         }
         juce::Font getPopupMenuFont() override { return serif (16.0f); }
@@ -94,7 +134,7 @@ namespace stu
         void drawComboBox (juce::Graphics& g, int w, int h, bool, int, int, int, int, juce::ComboBox& b) override
         {
             R r (0, 0, (float) w, (float) h);
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff1e0909), 0, 0, juce::Colour (0xff0d0404), 0, (float) h, false));
+            g.setGradientFill (juce::ColourGradient (T (0xff1e0909), 0, 0, T (0xff0d0404), 0, (float) h, false));
             g.fillRoundedRectangle (r.reduced (0.5f), 4.0f);
             g.setColour (b.isMouseOver() ? gold.withAlpha (0.7f) : gold.withAlpha (0.38f)); g.drawRoundedRectangle (r.reduced (0.5f), 4.0f, 1.0f);
             juce::Path p; const float cx = w - 13.0f, cy = h * 0.5f;
@@ -108,13 +148,13 @@ namespace stu
             const float ang = a0 + pos * (a1 - a0);
             // aro de valor
             juce::Path track; track.addCentredArc (cx, cy, rad + 2.5f, rad + 2.5f, 0, a0, a1, true);
-            g.setColour (juce::Colour (0xff250808)); g.strokePath (track, juce::PathStrokeType (3.0f));
+            g.setColour (T (0xff250808)); g.strokePath (track, juce::PathStrokeType (3.0f));
             juce::Path val; val.addCentredArc (cx, cy, rad + 2.5f, rad + 2.5f, 0, a0, ang, true);
             g.setColour (red.withAlpha (0.25f)); g.strokePath (val, juce::PathStrokeType (7.0f));
             g.setColour (red); g.strokePath (val, juce::PathStrokeType (2.6f));
             // cuerpo metalico
             g.setColour (juce::Colours::black.withAlpha (0.6f)); g.fillEllipse (cx - rad, cy - rad + 2.5f, rad * 2, rad * 2);
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff5a5050), cx - rad * 0.6f, cy - rad * 0.8f, juce::Colour (0xff0c0909), cx + rad * 0.5f, cy + rad, true));
+            g.setGradientFill (juce::ColourGradient (T (0xff5a5050), cx - rad * 0.6f, cy - rad * 0.8f, T (0xff0c0909), cx + rad * 0.5f, cy + rad, true));
             g.fillEllipse (cx - rad, cy - rad, rad * 2, rad * 2);
             // moleteado
             for (int i = 0; i < 36; ++i)
@@ -124,25 +164,25 @@ namespace stu
                 g.drawLine (cx + std::sin (t) * rad * 0.86f, cy - std::cos (t) * rad * 0.86f, cx + std::sin (t) * rad * 0.99f, cy - std::cos (t) * rad * 0.99f, 1.0f);
             }
             const float ir = rad * 0.72f;
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff2c2424), cx, cy - ir, juce::Colour (0xff070505), cx, cy + ir, false));
+            g.setGradientFill (juce::ColourGradient (T (0xff2c2424), cx, cy - ir, T (0xff070505), cx, cy + ir, false));
             g.fillEllipse (cx - ir, cy - ir, ir * 2, ir * 2);
             g.setColour (gold.withAlpha (0.35f)); g.drawEllipse (cx - ir, cy - ir, ir * 2, ir * 2, 0.8f);
             // indicador
             const float ix = cx + std::sin (ang) * ir * 0.8f, iy = cy - std::cos (ang) * ir * 0.8f;
             g.setColour (red.withAlpha (0.35f)); g.drawLine (cx + std::sin (ang) * ir * 0.2f, cy - std::cos (ang) * ir * 0.2f, ix, iy, 5.0f);
-            g.setColour (juce::Colour (0xffff6a6a)); g.drawLine (cx + std::sin (ang) * ir * 0.25f, cy - std::cos (ang) * ir * 0.25f, ix, iy, 2.0f);
+            g.setColour (T (0xffff6a6a)); g.drawLine (cx + std::sin (ang) * ir * 0.25f, cy - std::cos (ang) * ir * 0.25f, ix, iy, 2.0f);
             juce::ignoreUnused (s);
         }
         void drawTickBox (juce::Graphics& g, juce::Component&, float x, float y, float w, float h, bool ticked, bool, bool, bool) override
         {
             R r (x, y, w, h);
-            g.setColour (juce::Colour (0xff120505)); g.fillRoundedRectangle (r, 3.0f);
+            g.setColour (T (0xff120505)); g.fillRoundedRectangle (r, 3.0f);
             g.setColour (ticked ? red : gold.withAlpha (0.4f)); g.drawRoundedRectangle (r.reduced (0.5f), 3.0f, 1.2f);
             if (ticked)
             {
                 g.setColour (crimson); g.fillRoundedRectangle (r.reduced (2.0f), 2.0f);
                 juce::Path p; p.startNewSubPath (r.getX() + w * 0.25f, r.getCentreY()); p.lineTo (r.getX() + w * 0.43f, r.getBottom() - h * 0.27f); p.lineTo (r.getRight() - w * 0.22f, r.getY() + h * 0.27f);
-                g.setColour (juce::Colours::white); g.strokePath (p, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                g.setColour (onText); g.strokePath (p, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             }
         }
         void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool down) override
@@ -154,7 +194,7 @@ namespace stu
         }
         void drawPopupMenuBackground (juce::Graphics& g, int w, int h) override
         {
-            g.fillAll (juce::Colour (0xff120505));
+            g.fillAll (T (0xff120505));
             g.setColour (gold.withAlpha (0.45f)); g.drawRect (0, 0, w, h, 1);
         }
     };
@@ -236,7 +276,7 @@ namespace stu
                     hk::icon::power (g, r.reduced (r.getWidth() * 0.2f), 1.8f); return;
                 }
                 redButton (g, r, o, h, d);
-                g.setColour (o ? juce::Colours::white : cream.withAlpha (0.8f)); g.setFont (serif (13.5f, true)); g.drawText (text, r, juce::Justification::centred);
+                g.setColour (o ? onText : cream.withAlpha (0.8f)); g.setFont (serif (13.5f, true)); g.drawText (text, r, juce::Justification::centred);
             };
         }
         ~ParamBtn() override { st.removeParameterListener (id, this); cancelPendingUpdate(); }
@@ -251,7 +291,7 @@ namespace stu
         {
             const bool on = active && active();
             redButton (g, r, on, h, d);
-            g.setColour (on ? juce::Colours::white : cream); g.setFont (serif (fs, false, 0.14f)); g.drawText (t, r, juce::Justification::centred);
+            g.setColour (on ? onText : cream); g.setFont (serif (fs, false, 0.14f)); g.drawText (t, r, juce::Justification::centred);
         };
     }
 
@@ -273,7 +313,7 @@ namespace stu
                 if (x2 < ga.getX() || x > ga.getRight()) continue;
                 const auto nm = c.name (flats);
                 R box (x + 2, ga.getY() + 2, juce::jmin (x2 - x - 4, 12.0f + nm.length() * 7.5f), 17);
-                g.setColour (juce::Colour (0xcc120404)); g.fillRoundedRectangle (box, 3);
+                g.setColour (T (0xcc120404)); g.fillRoundedRectangle (box, 3);
                 g.setColour (goldHi.withAlpha (0.95f)); g.drawText (nm, box.reduced (4, 0), juce::Justification::centredLeft, true);
             }
             if (showSections)
@@ -310,12 +350,12 @@ namespace stu
             {
                 const int i = page * perPage + k;
                 R c (area.getX() + k * (w + gap), area.getY(), w, area.getHeight());
-                if (i >= (int) comp->chords.size()) { g.setColour (juce::Colour (0xff120505)); g.fillRoundedRectangle (c, 5); g.setColour (gold.withAlpha (0.12f)); g.drawRoundedRectangle (c, 5, 1); continue; }
+                if (i >= (int) comp->chords.size()) { g.setColour (T (0xff120505)); g.fillRoundedRectangle (c, 5); g.setColour (gold.withAlpha (0.12f)); g.drawRoundedRectangle (c, 5, 1); continue; }
                 const auto& ch = comp->chords[(size_t) i];
                 const bool sel = i == selected, pl = i == playing;
                 redButton (g, c, sel, false, false);
                 if (pl && ! sel) { g.setColour (goldHi.withAlpha (0.6f)); g.drawRoundedRectangle (c.reduced (1), 5, 1.6f); }
-                g.setColour (sel ? juce::Colours::white : cream);
+                g.setColour (sel ? onText : cream);
                 g.setFont (serif (25.0f)); g.drawText (ch.roman, c.withTrimmedBottom (c.getHeight() * 0.42f), juce::Justification::centredBottom);
                 g.setFont (serif (17.0f)); g.drawText (ch.name (flats), c.withTrimmedTop (c.getHeight() * 0.56f).withTrimmedBottom (6), juce::Justification::centred);
                 g.setColour (dim); g.setFont (serif (11.0f)); g.drawText (juce::String (i + 1), c.reduced (7, 4), juce::Justification::topLeft);
@@ -343,6 +383,66 @@ namespace stu
         }
     };
 
+    // ------------------------------------------------------------------ perillas para elegir y cambiar cada acorde
+    class ChordEdit : public juce::Component
+    {
+    public:
+        juce::Slider sel, root, type;
+        std::function<void (int)> onSelect;
+        std::function<void (int, int, bool)> onChange;   // fundamental, tipo, deshacer
+        ChordEdit()
+        {
+            for (auto* k : { &sel, &root, &type })
+            {
+                k->setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag); k->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+                k->setRotaryParameters (juce::MathConstants<float>::pi * 1.22f, juce::MathConstants<float>::pi * 2.78f, true);
+                k->setMouseDragSensitivity (140);
+                addAndMakeVisible (k);
+            }
+            sel.setRange (1, 4, 1); root.setRange (0, 11, 1); type.setRange (0, (double) st::chordTypes().size() - 1, 1);
+            sel.setTooltip ("Select chord (also click a card)"); root.setTooltip ("Root of the selected chord"); type.setTooltip ("Chord type of the selected chord");
+            sel.onValueChange = [this] { if (! syncing && onSelect) onSelect ((int) sel.getValue() - 1); repaint(); };
+            for (auto* k : { &root, &type })
+            {
+                k->onDragStart = [this] { dragging = true; firstStep = true; };
+                k->onDragEnd = [this] { dragging = false; };
+                k->onValueChange = [this] { if (syncing) return; custom = false; const bool u = ! dragging || firstStep; firstStep = false; if (onChange) onChange ((int) root.getValue(), (int) type.getValue(), u); repaint(); };
+            }
+        }
+        void sync (int index, int count, const st::Chord* c, bool fl)
+        {
+            syncing = true; flats = fl;
+            sel.setRange (1, juce::jmax (2, count), 1); sel.setValue (index + 1, juce::dontSendNotification);
+            if (c != nullptr)
+            {
+                root.setValue (c->root, juce::dontSendNotification);
+                const int t = st::chordTypeOf (*c); custom = t < 0; customName = c->name (fl);
+                if (t >= 0) type.setValue (t, juce::dontSendNotification);
+            }
+            syncing = false; repaint();
+        }
+        void resized() override
+        {
+            const int w = getWidth() / 3;
+            for (int i = 0; i < 3; ++i) { auto* k = i == 0 ? &sel : i == 1 ? &root : &type; k->setBounds (i * w + (w - 46) / 2, 0, 46, 46); }
+        }
+        void paint (juce::Graphics& g) override
+        {
+            const int w = getWidth() / 3;
+            const char* lab[3] = { "CHORD", "ROOT", "TYPE" };
+            const auto t = (int) type.getValue();
+            juce::String val[3] = { juce::String ((int) sel.getValue()), hk::noteName ((int) root.getValue(), flats),
+                                    custom ? customName : hk::noteName ((int) root.getValue(), flats) + st::chordTypes()[(size_t) juce::jlimit (0, (int) st::chordTypes().size() - 1, t)].label };
+            for (int i = 0; i < 3; ++i)
+            {
+                g.setColour (cream); g.setFont (serif (12.5f, false, 0.2f)); g.drawText (lab[i], i * w, 47, w, 15, juce::Justification::centred);
+                g.setColour (goldHi); g.setFont (serif (14.0f)); g.drawFittedText (val[i], i * w, 62, w, 18, juce::Justification::centred, 1, 0.7f);
+            }
+        }
+    private:
+        bool syncing = false, dragging = false, firstStep = false, custom = false, flats = true; juce::String customName;
+    };
+
     // ------------------------------------------------------------------ teclado inferior
     class Keys : public juce::MidiKeyboardComponent
     {
@@ -350,17 +450,18 @@ namespace stu
         Keys (SoulTheoryProcessor& p) : juce::MidiKeyboardComponent (p.keyboard, juce::MidiKeyboardComponent::horizontalKeyboard), proc (p)
         {
             setAvailableRange (24, 108); setScrollButtonsVisible (false); setOctaveForMiddleC (4);
-            setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colour (0xffe9dcc6));
-            setColour (juce::MidiKeyboardComponent::blackNoteColourId, juce::Colour (0xff111010));
-            setColour (juce::MidiKeyboardComponent::keySeparatorLineColourId, juce::Colour (0xff3a2a24));
+            setColour (juce::MidiKeyboardComponent::whiteNoteColourId, T (0xffe9dcc6));
+            setColour (juce::MidiKeyboardComponent::blackNoteColourId, T (0xff111010));
+            setColour (juce::MidiKeyboardComponent::keySeparatorLineColourId, T (0xff3a2a24));
             setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, red.withAlpha (0.75f));
             setColour (juce::MidiKeyboardComponent::mouseOverKeyOverlayColourId, gold.withAlpha (0.25f));
             setColour (juce::MidiKeyboardComponent::shadowColourId, juce::Colours::black.withAlpha (0.5f));
         }
         SoulTheoryProcessor& proc;
+        void resized() override { setKeyWidth (getWidth() / 50.0f); juce::MidiKeyboardComponent::resized(); }
         void drawWhiteNote (int n, juce::Graphics& g, juce::Rectangle<float> a, bool down, bool over, juce::Colour lc, juce::Colour tc) override
         {
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xfff1e6d2), a.getX(), a.getY(), juce::Colour (0xffc9b79c), a.getX(), a.getBottom(), false));
+            g.setGradientFill (juce::ColourGradient (T (0xfff1e6d2), a.getX(), a.getY(), T (0xffc9b79c), a.getX(), a.getBottom(), false));
             g.fillRect (a);
             if (down || proc.noteSounding (n)) { g.setGradientFill (juce::ColourGradient (red.withAlpha (0.25f), a.getX(), a.getY(), red.withAlpha (0.85f), a.getX(), a.getBottom(), false)); g.fillRect (a); }
             else if (over) { g.setColour (gold.withAlpha (0.18f)); g.fillRect (a); }
@@ -369,7 +470,7 @@ namespace stu
         }
         void drawBlackNote (int n, juce::Graphics& g, juce::Rectangle<float> a, bool down, bool over, juce::Colour) override
         {
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff2a2626), a.getX(), a.getY(), juce::Colour (0xff050404), a.getX(), a.getBottom(), false));
+            g.setGradientFill (juce::ColourGradient (T (0xff2a2626), a.getX(), a.getY(), T (0xff050404), a.getX(), a.getBottom(), false));
             g.fillRect (a);
             g.setColour (juce::Colours::white.withAlpha (0.12f)); g.fillRect (a.reduced (a.getWidth() * 0.2f, 0).withTrimmedBottom (a.getHeight() * 0.15f).withWidth (2.0f));
             if (down || proc.noteSounding (n)) { g.setColour (red.withAlpha (0.9f)); g.fillRect (a.reduced (1, 0)); }
@@ -384,10 +485,10 @@ namespace stu
         void paint (juce::Graphics& g) override
         {
             auto r = getLocalBounds().toFloat(); auto w = r.withTrimmedBottom (22).reduced (6, 4);
-            g.setColour (juce::Colour (0xff070303)); g.fillRoundedRectangle (w, 4);
+            g.setColour (T (0xff070303)); g.fillRoundedRectangle (w, 4);
             g.setColour (gold.withAlpha (0.35f)); g.drawRoundedRectangle (w, 4, 1);
             auto in = w.reduced (5);
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff3a0808), in.getX(), in.getY(), juce::Colour (0xff120303), in.getRight(), in.getY(), false)); g.fillRoundedRectangle (in, 3);
+            g.setGradientFill (juce::ColourGradient (T (0xff3a0808), in.getX(), in.getY(), T (0xff120303), in.getRight(), in.getY(), false)); g.fillRoundedRectangle (in, 3);
             const float pos = spring ? 0.5f - v * 0.5f : 1.0f - v;
             for (int i = 0; i < 9; ++i) { const float y = in.getY() + in.getHeight() * (i + 0.5f) / 9.0f; g.setColour (juce::Colours::black.withAlpha (0.35f)); g.drawHorizontalLine ((int) y, in.getX(), in.getRight()); }
             const float y = in.getY() + pos * in.getHeight();
@@ -414,6 +515,7 @@ public:
     explicit SoulTheoryEditor (SoulTheoryProcessor& p) : hk::ScaledEditor (p, 1680, 1040), proc (p)
     {
         using namespace stu;
+        applySkin (proc.idx ("skin")); look.refresh();
         setLookAndFeel (&look);
         content.setLookAndFeel (&look);
         auto& st = proc.apvts;
@@ -421,7 +523,7 @@ public:
         // ---------------- encabezado
         presetBtn.draw = [this] (juce::Graphics& g, R r, bool h, bool)
         {
-            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff1e0909), 0, r.getY(), juce::Colour (0xff0b0404), 0, r.getBottom(), false)); g.fillRoundedRectangle (r, 4);
+            g.setGradientFill (juce::ColourGradient (stu::T (0xff1e0909), 0, r.getY(), stu::T (0xff0b0404), 0, r.getBottom(), false)); g.fillRoundedRectangle (r, 4);
             g.setColour (gold.withAlpha (h ? 0.7f : 0.4f)); g.drawRoundedRectangle (r.reduced (0.5f), 4, 1);
             g.setColour (cream); g.setFont (serif (16.0f)); g.drawText (proc.currentName, r.reduced (10, 0).withTrimmedRight (16), juce::Justification::centredLeft);
             juce::Path t; const float cx = r.getRight() - 13, cy = r.getCentreY(); t.addTriangle (cx - 4.5f, cy - 2.5f, cx + 4.5f, cy - 2.5f, cx, cy + 3); g.fillPath (t);
@@ -454,7 +556,7 @@ public:
                 const bool on = tab == i;
                 if (on) redButton (g, r.reduced (2, 3), true, h, d);
                 else if (h) { g.setColour (crimson.withAlpha (0.12f)); g.fillRoundedRectangle (r.reduced (2, 3), 5); }
-                g.setColour (on ? juce::Colours::white : cream.withAlpha (0.9f)); g.setFont (serif (19.0f, false, 0.12f)); g.drawText (nm, r, juce::Justification::centred);
+                g.setColour (on ? onText : cream.withAlpha (0.9f)); g.setFont (serif (19.0f, false, 0.12f)); g.drawText (nm, r, juce::Justification::centred);
             };
             b->onClick = [this, i] { setTab (i); };
             content.addAndMakeVisible (b);
@@ -480,12 +582,12 @@ public:
             b->draw = [this, i, nm] (juce::Graphics& g, R r, bool h, bool)
             {
                 const bool on = proc.idx ("genre") == i;
-                if (on) { g.setGradientFill (juce::ColourGradient (juce::Colour (0xff8c0f14), r.getX(), 0, juce::Colour (0xff3a0507), r.getRight(), 0, false)); g.fillRoundedRectangle (r, 3); g.setColour (red.withAlpha (0.6f)); g.drawRoundedRectangle (r.reduced (0.5f), 3, 1); }
+                if (on) { g.setGradientFill (juce::ColourGradient (onTop, r.getX(), 0, onBot, r.getRight(), 0, false)); g.fillRoundedRectangle (r, 3); g.setColour (red.withAlpha (0.6f)); g.drawRoundedRectangle (r.reduced (0.5f), 3, 1); }
                 else if (h) { g.setColour (crimson.withAlpha (0.12f)); g.fillRoundedRectangle (r, 3); }
                 auto dot = R (r.getX() + 8, r.getCentreY() - 5, 10, 10);
                 g.setColour (gold.withAlpha (0.5f)); g.drawEllipse (dot, 1.0f);
-                if (on) { g.setColour (red.brighter (0.3f)); g.fillEllipse (dot.reduced (2.5f)); }
-                g.setColour (on ? juce::Colours::white : cream.withAlpha (0.85f)); g.setFont (serif (15.0f)); g.drawText (nm, r.withTrimmedLeft (26), juce::Justification::centredLeft);
+                if (on) { g.setColour (onText); g.fillEllipse (dot.reduced (2.5f)); }
+                g.setColour (on ? onText : cream.withAlpha (0.85f)); g.setFont (serif (15.0f)); g.drawText (nm, r.withTrimmedLeft (26), juce::Justification::centredLeft);
             };
             b->onClick = [this, i] { proc.setParam ("genre", (float) i); };
             content.addAndMakeVisible (b);
@@ -509,7 +611,19 @@ public:
         content.addAndMakeVisible (shuffleBtn); content.addAndMakeVisible (diceBtn);
 
         cards.comp = &proc.comp;
-        cards.onSelect = [this] (int i) { proc.auditionReq = i; const auto& c = proc.comp.chords[(size_t) i]; roll.viewStart = juce::jmax (0.0, c.start - 0.0); roll.viewStart = juce::jmin (roll.viewStart, juce::jmax (0.0, proc.comp.length - roll.viewBeats)); roll.repaint(); };
+        cards.onSelect = [this] (int i) { selectChord (i); };
+        chordEdit.onSelect = [this] (int i) { selectChord (i); };
+        chordEdit.onChange = [this] (int root, int type, bool undoable) { const int i = cards.selected; proc.setChordType (i, root, type, undoable); proc.auditionReq = i; };
+        content.addAndMakeVisible (chordEdit);
+        soloBtn.draw = [this] (juce::Graphics& g, R r, bool h, bool d) { const bool on = proc.soloTab.load(); redButton (g, r, on, h, d); g.setColour (on ? onText : cream); g.setFont (serif (14.5f, false, 0.12f)); g.drawText ("SOLO TAB", r, juce::Justification::centred); };
+        soloBtn.setTooltip ("Listen only to the layer of this tab (Harmony, Chords, Bass, Melody...). Also filters the MIDI out.");
+        soloBtn.onClick = [this] { proc.soloTab = ! proc.soloTab.load(); updateMask(); };
+        content.addAndMakeVisible (soloBtn);
+        soundBtn = std::make_unique<ParamBtn> (st, "sound", "INT. SOUND");
+        soundBtn->setTooltip ("Internal sound ON/OFF. OFF = SOUL THEORY only sends MIDI to your own VSTs.");
+        powerBtn = std::make_unique<ParamBtn> (st, "power", "", 2);
+        powerBtn->setTooltip ("Power: OFF cuts every note, the preview and the internal sound");
+        content.addAndMakeVisible (*soundBtn); content.addAndMakeVisible (*powerBtn);
         cards.onMenu = [this] (int i) { chordMenu (i); };
         content.addAndMakeVisible (cards);
 
@@ -520,7 +634,7 @@ public:
             b->draw = [this, i] (juce::Graphics& g, R r, bool h, bool d)
             {
                 const bool on = (int) roll.tool == (i == 0 ? (int) hk::PianoRoll::select : i == 1 ? (int) hk::PianoRoll::draw : (int) hk::PianoRoll::erase);
-                redButton (g, r, on, h, d); g.setColour (on ? juce::Colours::white : cream);
+                redButton (g, r, on, h, d); g.setColour (on ? onText : cream);
                 auto c = r.reduced (r.getWidth() * 0.3f);
                 if (i == 0) { juce::Path p; p.startNewSubPath (c.getX(), c.getY()); p.lineTo (c.getX(), c.getBottom()); p.lineTo (c.getX() + c.getWidth() * 0.32f, c.getBottom() - c.getHeight() * 0.3f); p.lineTo (c.getRight(), c.getBottom() - c.getHeight() * 0.3f); p.closeSubPath(); g.fillPath (p); }
                 if (i == 1) { juce::Path p; p.startNewSubPath (c.getX(), c.getBottom()); p.lineTo (c.getX() + 2, c.getBottom() - 6); p.lineTo (c.getRight() - 3, c.getY()); p.lineTo (c.getRight(), c.getY() + 3); p.lineTo (c.getX() + 6, c.getBottom() - 2); p.closeSubPath(); g.strokePath (p, juce::PathStrokeType (1.5f)); }
@@ -540,7 +654,7 @@ public:
             b->draw = [this, i] (juce::Graphics& g, R r, bool h, bool d)
             {
                 const bool on = (i == 0 && proc.previewPlaying.load());
-                redButton (g, r, on, h, d); g.setColour (on ? juce::Colours::white : cream);
+                redButton (g, r, on, h, d); g.setColour (on ? onText : cream);
                 auto c = r.reduced (r.getWidth() * 0.3f);
                 if (i == 0) { if (on) hk::icon::stop (g, c); else hk::icon::play (g, c); }
                 if (i == 1) hk::icon::undo (g, c.expanded (2), false, 1.6f);
@@ -561,9 +675,8 @@ public:
             };
             content.addAndMakeVisible (b);
         }
-        hk::RollColours rc; rc.bg = juce::Colour (0xff110404); rc.rowDark = juce::Colour (0xff140505); rc.rowLight = juce::Colour (0xff1b0707); rc.note = red; rc.noteEdge = juce::Colour (0xffffc0b0);
-        rc.keyW = juce::Colour (0xffe6d8bf); rc.keyB = juce::Colour (0xff141010); rc.text = cream; rc.velBg = juce::Colour (0xff0e0303); rc.playhead = goldHi; rc.bar = gold.withAlpha (0.45f); rc.beat = juce::Colour (0x30ffffff);
-        roll.col = rc; roll.comp = &proc.comp; roll.notes = &view; roll.keyW = 52; roll.velH = 52;
+        applyRollColours();
+        roll.comp = &proc.comp; roll.notes = &view; roll.keyW = 52; roll.velH = 52;
         roll.noteColour = [] (const hk::Note& n) { return partColour (n.part); };
         roll.beforeEdit = [this] { proc.pushUndo(); };
         roll.afterEdit = [this] { mergeView(); };
@@ -582,7 +695,7 @@ public:
             l->setTooltip (juce::String ("Lock ") + genTxt[i] + " (it will not change when you generate)");
             content.addAndMakeVisible (l);
         }
-        generateBtn.draw = [] (juce::Graphics& g, R r, bool h, bool d) { redButton (g, r, true, h, d); g.setColour (juce::Colours::white); g.setFont (serif (21.0f, false, 0.2f)); g.drawText ("GENERATE", r, juce::Justification::centred); };
+        generateBtn.draw = [] (juce::Graphics& g, R r, bool h, bool d) { redButton (g, r, true, h, d); g.setColour (onText); g.setFont (serif (21.0f, false, 0.2f)); g.drawText ("GENERATE", r, juce::Justification::centred); };
         generateBtn.onClick = [this] { proc.generate (true); };
         variationBtn.draw = textBtn ("VARIATION", 16.0f);
         variationBtn.setTooltip ("Keeps the ideas and creates a variation of melody and details");
@@ -620,6 +733,7 @@ public:
     ~SoulTheoryEditor() override
     {
         stopTimer();
+        proc.previewPlaying = false; proc.soloTab = false; proc.listenMask = 0x7f;   // al cerrar la ventana no queda nada sonando
         for (auto* id : watched()) proc.apvts.removeParameterListener (id, this);
         for (int v = 1; v <= 10; ++v) for (auto suf : { "oct", "vel", "len", "off", "hum", "role", "mute", "solo" }) proc.apvts.removeParameterListener ("v" + juce::String (v) + "_" + suf, this);
         tooltip.setLookAndFeel (nullptr);
@@ -633,9 +747,9 @@ public:
         using namespace stu;
         g.fillAll (bg);
         // fondo: cuero rojo oscuro con vineta
-        g.setGradientFill (juce::ColourGradient (juce::Colour (0xff240707), 840, 300, juce::Colour (0xff050202), 0, 1040, true)); g.fillRect (0, 0, 1680, 1040);
+        g.setGradientFill (juce::ColourGradient (stu::T (0xff240707), 840, 300, stu::T (0xff050202), 0, 1040, true)); g.fillRect (0, 0, 1680, 1040);
         juce::Random rr (77);
-        for (int i = 0; i < 2600; ++i) { g.setColour (juce::Colour (0xff7a0d0d).withAlpha (0.03f + rr.nextFloat() * 0.04f)); g.fillEllipse (rr.nextFloat() * 1680, rr.nextFloat() * 1040, 3 + rr.nextFloat() * 14, 2 + rr.nextFloat() * 6); }
+        for (int i = 0; i < 2600; ++i) { g.setColour (stu::T (0xff7a0d0d).withAlpha (0.03f + rr.nextFloat() * 0.04f)); g.fillEllipse (rr.nextFloat() * 1680, rr.nextFloat() * 1040, 3 + rr.nextFloat() * 14, 2 + rr.nextFloat() * 6); }
         ornament (g, R (8, 8, 1664, 1024), 0.8f);
 
         // encabezado
@@ -653,7 +767,7 @@ public:
         // titulo
         {
             g.setColour (crimson.withAlpha (0.25f)); g.setFont (serif (64.0f, false, 0.06f)); g.drawText ("SOUL THEORY", R (540, 10, 600, 70).translated (0, 2), juce::Justification::centred);
-            g.setGradientFill (juce::ColourGradient (goldHi, 840, 18, juce::Colour (0xffa4783c), 840, 76, false));
+            g.setGradientFill (juce::ColourGradient (goldHi, 840, 18, stu::T (0xffa4783c), 840, 76, false));
             g.drawText ("SOUL THEORY", R (540, 10, 600, 70), juce::Justification::centred);
             juce::Path sw; sw.startNewSubPath (560, 66); sw.cubicTo (600, 82, 640, 60, 700, 70); sw.startNewSubPath (1120, 66); sw.cubicTo (1080, 82, 1040, 60, 980, 70);
             g.setColour (gold.withAlpha (0.7f)); g.strokePath (sw, juce::PathStrokeType (1.4f));
@@ -707,7 +821,10 @@ public:
         emotionBox->setBounds (34, 706, 206, 26); rateBox->setBounds (34, 750, 206, 26);
         complexK->setBounds (34, 782, 210, 32); swingK->setBounds (34, 814, 210, 32); humanK->setBounds (34, 846, 210, 32);
         shuffleBtn.setBounds (1290, 180, 44, 30); diceBtn.setBounds (1340, 180, 44, 30);
-        cards.setBounds (290, 214, 1088, 70);
+        cards.setBounds (290, 214, 846, 70);
+        chordEdit.setBounds (1146, 208, 232, 82);
+        soloBtn.setBounds (744, 297, 116, 26);
+        soundBtn->setBounds (1100, 40, 96, 30); powerBtn->setBounds (1200, 38, 34, 34);
         for (int i = 0; i < tools.size(); ++i) tools[i]->setBounds (294 + i * 40, 297, 36, 26);
         gridBox.setBounds (424, 297, 90, 26);
         for (int i = 0; i < rollBtns.size(); ++i) rollBtns[i]->setBounds (530 + i * 40, 297, 36, 26);
@@ -735,6 +852,8 @@ private:
     std::unique_ptr<stu::Combo> keyBox, scaleBox, barsBox, timeBox, emotionBox, rateBox;
     std::unique_ptr<stu::Knob> complexK, swingK, humanK;
     stu::Cards cards; stu::Roll roll; juce::ComboBox gridBox;
+    stu::ChordEdit chordEdit; hk::Btn soloBtn; std::unique_ptr<stu::ParamBtn> soundBtn, powerBtn;
+    std::atomic<bool> skinDirty { false };
     juce::OwnedArray<stu::Check> genChecks; juce::OwnedArray<stu::ParamBtn> genLocks;
     std::unique_ptr<stu::Keys> keys; stu::Wheel pitchW, modW;
 
@@ -742,17 +861,51 @@ private:
     struct Page { juce::OwnedArray<juce::Component> items; std::vector<std::pair<juce::Rectangle<int>, juce::String>> panels; std::function<void (juce::Graphics&)> extra; };
     std::array<Page, 7> pages;
 
+    void applyRollColours()
+    {
+        using namespace stu;
+        hk::RollColours rc; rc.bg = T (0xff110404); rc.rowDark = T (0xff140505); rc.rowLight = T (0xff1b0707); rc.note = red; rc.noteEdge = T (0xffffc0b0);
+        rc.keyW = T (0xffe6d8bf); rc.keyB = T (0xff141010); rc.text = cream; rc.velBg = T (0xff0e0303); rc.playhead = goldHi; rc.bar = gold.withAlpha (0.45f); rc.beat = T (0x30ffffff);
+        roll.col = rc;
+    }
+    void selectChord (int i)
+    {
+        if (! juce::isPositiveAndBelow (i, (int) proc.comp.chords.size())) return;
+        cards.selected = i; cards.page = i / cards.perPage; cards.repaint();
+        proc.auditionReq = i;
+        const auto& c = proc.comp.chords[(size_t) i];
+        roll.viewStart = juce::jmin (juce::jmax (0.0, c.start), juce::jmax (0.0, proc.comp.length - roll.viewBeats)); roll.repaint();
+        chordEdit.sync (i, (int) proc.comp.chords.size(), &c, proc.flats());
+    }
+    void updateMask()
+    {
+        int m = 0x7f;
+        if (proc.soloTab.load())
+            switch (tab) { case 0: case 2: m = 1; break; case 1: m = 2 | 4 | 8; break; case 3: m = 32; break; case 4: m = 64; break; case 5: m = 16; break; default: m = 0x7f; }
+        proc.listenMask = m;
+        soloBtn.repaint();
+    }
+
     static juce::Colour partColour (int part)
     {
-        if (st::isVoice (part)) { const float t = (part - st::pVoice0) / 9.0f; return stu::red.interpolatedWith (juce::Colour (0xffe9b06a), t * 0.85f); }
+        if (stu::skin != 2)
+        {
+            float v = 0.7f;
+            if (st::isVoice (part)) v = 0.5f + 0.3f * (part - st::pVoice0) / 9.0f;
+            else switch (part) { case st::pMelody: v = 1.0f; break; case st::pSecond: v = 0.74f; break; case st::pCounter: v = 0.56f; break;
+                                 case st::pBass: v = 0.92f; break; case st::pStrum: v = 0.8f; break; case st::pArp: v = 0.86f; break; default: break; }
+            const auto g = (juce::uint8) juce::jlimit (0, 255, (int) (v * 245));
+            return stu::skin == 0 ? juce::Colour (g, g, (juce::uint8) juce::jmin (255, g + 8)) : juce::Colour ((juce::uint8) juce::jmin (255, g + 6), g, (juce::uint8) juce::jmax (0, g - 14));
+        }
+        if (st::isVoice (part)) { const float t = (part - st::pVoice0) / 9.0f; return (stu::skin == 2 ? stu::red : stu::T (0xffff6060, 0.0f)).interpolatedWith (stu::T (0xffe9b06a, 0.0f), t * 0.85f); }
         switch (part)
         {
-            case st::pMelody: return juce::Colour (0xffeacb7a);
-            case st::pSecond: return juce::Colour (0xffd9853a);
-            case st::pCounter: return juce::Colour (0xffe56f93);
-            case st::pBass: return juce::Colour (0xffff7a3c);
-            case st::pStrum: return juce::Colour (0xfff2a5a0);
-            case st::pArp: return juce::Colour (0xffb98cff);
+            case st::pMelody: return stu::T (0xffeacb7a);
+            case st::pSecond: return stu::T (0xffd9853a);
+            case st::pCounter: return stu::T (0xffe56f93);
+            case st::pBass: return stu::T (0xffff7a3c);
+            case st::pStrum: return stu::T (0xfff2a5a0);
+            case st::pArp: return stu::T (0xffb98cff);
             default: return stu::red;
         }
     }
@@ -765,14 +918,15 @@ private:
                  "tech_approach", "tech_enclosure", "tech_blue", "tech_bebop", "tech_runs", "tech_callresp",
                  "strum_mode", "strum_pattern", "strum_rate", "strum_speed", "strum_mute", "strum_ghost",
                  "arp_pattern", "arp_rate", "arp_octaves", "arp_gate", "arp_vel", "arp_complexity",
-                 "bass_style", "bass_octave", "bass_approach", "bass_sync", "bass_density" };
+                 "bass_style", "bass_octave", "bass_approach", "bass_sync", "bass_density", "range_lo", "range_hi", "skin" };
     }
 
     void parameterChanged (const juce::String& id, float) override
     {
+        if (id == "skin") { skinDirty = true; return; }
         int group = 0;
         if (id.startsWith ("v") && id.contains ("_") && id.substring (1, 2).containsOnly ("0123456789")) group = 1;
-        else if (id == "voicing" || id == "voicelead" || id == "numvoices" || id == "register" || id == "chordrhythm") group = 1;
+        else if (id == "range_lo" || id == "range_hi" || id == "voicing" || id == "voicelead" || id == "numvoices" || id == "register" || id == "chordrhythm") group = 1;
         else if (id.startsWith ("mel_") || id.startsWith ("tech_")) group = 2;
         else if (id.startsWith ("bass_")) group = 3;
         else if (id.startsWith ("strum_")) group = 4;
@@ -798,6 +952,11 @@ private:
                     else for (int k : { 2, 3, 4, 5 }) if (d.count (k)) proc.refresh (k);
                 }
             }
+        }
+        if (skinDirty.exchange (false))
+        {
+            stu::applySkin (proc.idx ("skin")); look.refresh(); applyRollColours();
+            content.repaint(); for (auto* c : content.getChildren()) c->repaint();
         }
         if (proc.compSerial.load() != lastSerial) { lastSerial = proc.compSerial.load(); rebuildView(); }
         const double pb = proc.playBeat.load();
@@ -845,6 +1004,8 @@ private:
         if (roll.viewStart > proc.comp.length) roll.viewStart = 0;
         cards.selected = juce::jmin (cards.selected, (int) proc.comp.chords.size() - 1);
         cards.page = juce::jmin (cards.page, cards.numPages() - 1);
+        if (cards.selected < 0) cards.selected = 0;
+        chordEdit.sync (cards.selected, (int) proc.comp.chords.size(), proc.comp.chords.empty() ? nullptr : &proc.comp.chords[(size_t) cards.selected], proc.flats());
         roll.repaint(); cards.repaint();
         for (auto* b : genreBtns) b->repaint();
         content.repaint (270, 176, 1128, 140);
@@ -874,6 +1035,7 @@ private:
     void setTab (int t)
     {
         tab = t;
+        updateMask();
         for (int i = 0; i < 7; ++i) for (auto* c : pages[(size_t) i].items) c->setVisible (i == t);
         for (auto* b : tabs) b->repaint();
         rebuildView();
@@ -933,6 +1095,12 @@ private:
         m.addSubMenu ("MIDI Out (to the DAW)", mo);
         m.addItem (200, "Keyboard: Play Thru", true, proc.idx ("kbmode") == 0);
         m.addItem (201, "Keyboard: Chord Trigger (white keys from C3 play the progression)", true, proc.idx ("kbmode") == 1);
+        juce::PopupMenu mc; mc.addItem (110, "All layers on channel 1", true, proc.idx ("midichan") == 0); mc.addItem (111, "One channel per layer (1-7)", true, proc.idx ("midichan") == 1);
+        m.addSubMenu ("MIDI Channel", mc);
+        m.addItem (120, "Internal sound", true, proc.on ("sound"));
+        juce::PopupMenu sk; const char* skins[3] = { "Graphite (monochrome)", "Ivory (monochrome)", "Crimson" };
+        for (int i = 0; i < 3; ++i) sk.addItem (130 + i, skins[i], true, proc.idx ("skin") == i);
+        m.addSubMenu ("Skin", sk);
         m.addSeparator();
         m.addItem (300, "Open MIDI export folder");
         m.addItem (301, "Open user presets folder");
@@ -941,6 +1109,9 @@ private:
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&gearBtn), [this] (int r)
         {
             if (r >= 100 && r < 107) proc.setParam ("midiout", (float) (r - 100));
+            if (r == 110 || r == 111) proc.setParam ("midichan", (float) (r - 110));
+            if (r == 120) proc.setParam ("sound", proc.on ("sound") ? 0.0f : 1.0f);
+            if (r >= 130 && r < 133) proc.setParam ("skin", (float) (r - 130));
             if (r == 200 || r == 201) proc.setParam ("kbmode", (float) (r - 200));
             if (r == 300) hk::midiFolder ("SOUL THEORY").revealToUser();
             if (r == 301) proc.userDir().revealToUser();
@@ -1019,9 +1190,9 @@ private:
                 const bool on = proc.idx (pid) == k;
                 redButton (g, r.withTrimmedBottom (26), on, h, d);
                 auto ic = r.withTrimmedBottom (48).reduced (10, 8);
-                g.setColour (on ? goldHi : cream.withAlpha (0.8f));
+                g.setColour (on ? onText : cream.withAlpha (0.8f));
                 drawInstIcon (g, ic, k);
-                g.setColour (on ? juce::Colours::white : cream); g.setFont (serif (13.5f)); g.drawText (st::instNames()[k], r.withTrimmedBottom (26).removeFromBottom (22), juce::Justification::centred);
+                g.setColour (on ? onText : cream); g.setFont (serif (13.5f)); g.drawText (st::instNames()[k], r.withTrimmedBottom (26).removeFromBottom (22), juce::Justification::centred);
                 auto pw = R (r.getCentreX() - 9, r.getBottom() - 21, 18, 18);
                 g.setColour (on ? red : dim.withAlpha (0.6f)); hk::icon::power (g, pw, 1.6f);
             };
@@ -1074,9 +1245,10 @@ private:
         {
             pages[0].panels = { { { 270, Y, 560, 208 }, "Instrument Layer" }, { { 840, Y, 500, 208 }, "Harmony Engine" }, { { 1350, Y, 314, 208 }, "Texture" } };
             instTiles (0, "inst_chords", 286, Y + 40);
-            const char* kn[4][2] = { { "harmonic", "Harmonic" }, { "numvoices", "Voices" }, { "register", "Register" }, { "random", "Random" } };
+            const char* kn[6][2] = { { "harmonic", "Harmonic" }, { "numvoices", "Voices" }, { "register", "Register" }, { "random", "Random" }, { "range_lo", "Range Low" }, { "range_hi", "Range High" } };
             const char* cb[4] = { "voicing", "extensions", "tensions", "voicelead" };
-            for (int i = 0; i < 4; ++i) { place (knob (0, kn[i][0], kn[i][1]), 858 + i * 120, Y + 34, 100, 112); place (combo (0, cb[i]), 862 + i * 120, Y + 152, 96, 26); }
+            for (int i = 0; i < 6; ++i) place (knob (0, kn[i][0], kn[i][1]), 850 + i * 80, Y + 36, 80, 108);
+            for (int i = 0; i < 4; ++i) place (combo (0, cb[i]), 862 + i * 120, Y + 152, 112, 26);
             auto* cr = combo (0, "chordrhythm"); cr->setTooltip ("Chord rhythm (how the chords are played)"); place (cr, 862, Y + 182, 456, 20);
             const char* tx[4][2] = { { "sat", "Saturation" }, { "tape", "Tape" }, { "vinyl", "Vinyl" }, { "room", "Room" } };
             for (int i = 0; i < 4; ++i) place (knob (0, tx[i][0], tx[i][1]), 1362 + i * 74, Y + 48, 70, 104);
@@ -1158,9 +1330,9 @@ private:
                 for (int i = 0; i < 16; ++i)
                 {
                     auto r = juce::Rectangle<float> (1058.0f + i * 19.0f, (float) Y + 62, 16, 90);
-                    g.setColour (i % 4 == 0 ? juce::Colour (0xff2a0b0b) : juce::Colour (0xff180606)); g.fillRoundedRectangle (r, 2);
+                    g.setColour (i % 4 == 0 ? stu::T (0xff2a0b0b) : stu::T (0xff180606)); g.fillRoundedRectangle (r, 2);
                     const juce::juce_wchar c = s[i];
-                    juce::Colour col = c == 'D' ? stu::red : c == 'U' ? stu::goldHi : c == 'x' ? stu::dim : c == 'g' ? stu::dim.withAlpha (0.5f) : (c == 'F' || c == 'B') ? juce::Colour (0xfff2a5a0) : juce::Colours::transparentBlack;
+                    juce::Colour col = c == 'D' ? stu::red : c == 'U' ? stu::goldHi : c == 'x' ? stu::dim : c == 'g' ? stu::dim.withAlpha (0.5f) : (c == 'F' || c == 'B') ? stu::T (0xfff2a5a0) : juce::Colours::transparentBlack;
                     g.setColour (col);
                     if (c == 'D') { juce::Path a; a.addArrow ({ r.getCentreX(), r.getY() + 12, r.getCentreX(), r.getBottom() - 12 }, 2.5f, 9, 8); g.fillPath (a); }
                     else if (c == 'U') { juce::Path a; a.addArrow ({ r.getCentreX(), r.getBottom() - 12, r.getCentreX(), r.getY() + 30 }, 2.5f, 9, 8); g.fillPath (a); }

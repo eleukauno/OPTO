@@ -14,16 +14,18 @@ class SoulTheoryProcessor : public zf::SynthBase
 public:
     SoulTheoryProcessor();
     void prepareToPlay (double fs, int block) override;
-    void releaseResources() override {}
+    void releaseResources() override { engine.kill(); }
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     juce::AudioProcessorEditor* createEditor() override;
     bool producesMidi() const override { return true; }
     double getTailLengthSeconds() const override { return 3.0; }
     bool isBusesLayoutSupported (const BusesLayout& l) const override
     {
-        const auto o = l.getMainOutputChannelSet();
-        return o == juce::AudioChannelSet::stereo() || o == juce::AudioChannelSet::mono();
+        const auto o = l.getMainOutputChannelSet(), i = l.getMainInputChannelSet();
+        if (o != juce::AudioChannelSet::stereo() && o != juce::AudioChannelSet::mono()) return false;
+        return i.isDisabled() || i == o;
     }
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer& midi) override { shutDown (midi); }
     void getStateInformation (juce::MemoryBlock&) override;
     void setStateInformation (const void*, int) override;
     void setCurrentProgram (int i) override { loadPreset (i); }
@@ -35,7 +37,8 @@ public:
     void generate (bool all);                 // GENERATE: capas marcadas y no bloqueadas
     void regenerateLayer (int which, bool variation);   // 0 acordes 1 melodia 2 contra 3 bajo 4 strum 5 arpegio
     void revoiceOnly();                       // cambios del motor de armonia: reacomoda las voces
-    void setChord (int index, const st::Chord& c);
+    void setChord (int index, const st::Chord& c, bool undoable = true);
+    void setChordType (int index, int rootPc, int type, bool undoable);   // perillas ROOT / TYPE
     void notesEdited();                       // despues de editar en el piano roll
     void loadPreset (int i);
     void publish();                           // manda las notas al hilo de audio
@@ -60,7 +63,9 @@ public:
     bool noteSounding (int n) const { return (activeBits[(size_t) (n >> 5)].load() >> (n & 31)) & 1u; }
     double barBeats() const;
     std::atomic<int> triggeredChord { -1 };
-    std::atomic<int> auditionReq { -1 };          // escuchar un acorde (clic en la tarjeta)
+    std::atomic<int> auditionReq { -1 };
+    std::atomic<int> listenMask { 0x7f };         // capas que se escuchan / salen por MIDI (boton SOLO TAB)
+    std::atomic<bool> soloTab { false };          // escuchar un acorde (clic en la tarjeta)
     void refresh (int group);                     // 0 todo (misma semilla) 1 voicing 2 melodia 3 bajo 4 strum 5 arpegio 6 capas (sin acordes)
 
     static const juce::StringArray keyNames;
@@ -73,6 +78,10 @@ private:
     static zf::Layout layout();
     std::atomic<float>* pVol[7] {}; std::atomic<float>* pMute[7] {}; std::atomic<float>* pSolo[7] {}; std::atomic<float>* pInst[7] {};
     std::atomic<float>* pSat = nullptr; std::atomic<float>* pTape = nullptr; std::atomic<float>* pVinyl = nullptr; std::atomic<float>* pRoom = nullptr;
+    std::atomic<float>* pPower = nullptr; std::atomic<float>* pSound = nullptr; std::atomic<float>* pMidiCh = nullptr;
+    bool poweredDown = false, soundWasOn = false, hostWasPlaying = false;
+    std::vector<float> scratchL, scratchR;
+    void shutDown (juce::MidiBuffer& midi);
     std::atomic<float>* pMaster = nullptr; std::atomic<float>* pMidiOut = nullptr; std::atomic<float>* pKb = nullptr; std::atomic<float>* pBpm = nullptr;
     void buildPresets();
     st::Engine engine;
