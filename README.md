@@ -46,6 +46,12 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
 
+## Novedades v1.18.3: ZF SCREEN RECORDER
+
+- El motor de captura se lanza igual que la vista previa, que en Windows ya funcionaba. Esto corrige el error "Error opening input files", por el que antes no grababa video.
+- El video se graba en vivo en un formato que soporta cortes bruscos, y al parar se repara solo.
+- Si algo falla, el mensaje muestra la línea exacta del error.
+
 ## Novedades v1.18.2: ZF SCREEN RECORDER más robusto
 
 - Si el área elegida no entra en tu pantalla (por ejemplo una de 1366x768), se ajusta sola.

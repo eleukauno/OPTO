@@ -432,7 +432,7 @@ namespace zfr
         {
             const int fps = Settings::fpsValue (s.fps);
             const auto sz = s.outSize();
-            juce::StringArray a { ff.getFullPathName(), "-hide_banner", "-loglevel", "info", "-y", "-thread_queue_size", "1024" };
+            juce::StringArray a { ff.getFullPathName(), "-hide_banner", "-loglevel", "info", "-y" };
             juce::String pre;
             const bool useDDA = s.capture == 0 && s.api == 0;
            #if ! JUCE_WINDOWS
@@ -470,10 +470,10 @@ namespace zfr
                 case 3: a.addArray ({ "-c:v", hevc ? "hevc_qsv" : "h264_qsv", "-preset", "veryfast", "-b:v", B, "-maxrate", MX }); break;
                 default:
                     if (hevc) a.addArray ({ "-c:v", "libx265", "-preset", "ultrafast", "-b:v", B, "-maxrate", MX, "-bufsize", BS, "-x265-params", "log-level=error" });
-                    else a.addArray ({ "-c:v", "libx264", "-preset", "veryfast", "-b:v", B, "-maxrate", MX, "-bufsize", BS });
+                    else a.addArray ({ "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-b:v", B, "-maxrate", MX, "-bufsize", BS });
                     break;
             }
-            a.addArray ({ "-an", out.getFullPathName() });
+            a.addArray ({ "-an", "-flush_packets", "1", "-f", "mpegts", out.getFullPathName() });
             return a;
         }
 
@@ -508,6 +508,13 @@ namespace zfr
         static juce::String lastError (const juce::File& log)
         {
             auto lines = juce::StringArray::fromLines (log.loadFileAsString());
+            // primero la linea especifica del dispositivo de captura ([gdigrab ...], [lavfi ...], [in#0 ...])
+            for (auto& l : lines)
+            {
+                const auto t = l.trim();
+                if (t.startsWith ("[") && ! t.startsWith ("[libx26") && (t.containsIgnoreCase ("error") || t.containsIgnoreCase ("fail") || t.containsIgnoreCase ("invalid") || t.containsIgnoreCase ("cannot") || t.containsIgnoreCase ("could not") || t.containsIgnoreCase ("not")))
+                    return t.substring (0, 200);
+            }
             for (int i = lines.size(); --i >= 0;)
             {
                 const auto l = lines[i].trim();
@@ -521,7 +528,7 @@ namespace zfr
         {
             Segment sg;
             const int idx = (int) segs.size();
-            sg.video = takeDir.getChildFile ("seg" + juce::String (idx) + "_video.mkv");
+            sg.video = takeDir.getChildFile ("seg" + juce::String (idx) + "_video.ts");   // MPEG-TS: aguanta un corte en seco
             sg.log = takeDir.getChildFile ("seg" + juce::String (idx) + "_engine.log");
             // audio: un archivo por rol, desde el tap activo
             const auto act = activeTaps();
@@ -579,6 +586,9 @@ namespace zfr
             auto& sg = segs.back();
             sg.stopWall = wallNow();
             procWrite (sg.proc, "q\n");                       // ffmpeg cierra el archivo ordenadamente
+           #if JUCE_WINDOWS || ZFR_CHILDPROC
+            procKill (sg.proc);                                // en Windows se corta en el momento (el MKV queda valido y se repara despues)
+           #endif
             for (auto* t : writingTaps) { const juce::SpinLock::ScopedLockType l (t->lock); t->writer = nullptr; }
             // tiempos reales del primer bloque de cada tap
             for (size_t i = 0; i < writingTaps.size() && i < sg.stems.size(); ++i) { sg.stems[i].t0 = writingTaps[i]->t0; sg.stems[i].hasAudio = writingTaps[i]->started; }
@@ -635,6 +645,13 @@ namespace zfr
             for (auto& sg : segs)
             {
                 if (sg.proc) { if (! procWait (sg.proc, 15000)) procKill (sg.proc); procWait (sg.proc, 3000); procFree (sg.proc); sg.proc = nullptr; }
+                if (sg.video.existsAsFile())
+                {
+                    // repara el contenedor (cortado en seco) antes de medirlo
+                    auto fixed = sg.video.withFileExtension ("mkv");
+                    if (runFfmpeg ({ "-hide_banner", "-y", "-fflags", "+genpts+discardcorrupt", "-i", sg.video.getFullPathName(), "-c", "copy", fixed.getFullPathName() }, log) && fixed.getSize() > 1024)
+                    { sg.video.deleteFile(); sg.video = fixed; }
+                }
                 vdur.push_back (sg.video.existsAsFile() ? probeDuration (sg.video, sg.log) : -1.0);
             }
             progress = 0.15f;
