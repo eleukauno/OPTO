@@ -624,6 +624,9 @@ public:
         powerBtn = std::make_unique<ParamBtn> (st, "power", "", 2);
         powerBtn->setTooltip ("Power: OFF cuts every note, the preview and the internal sound");
         content.addAndMakeVisible (*soundBtn); content.addAndMakeVisible (*powerBtn);
+        lockBtn = std::make_unique<ParamBtn> (st, "scalelock", "SCALE LOCK");
+        lockBtn->setTooltip ("Everything in the selected key: diatonic chords, bass on the root of each chord, melodies and arps without notes outside the scale. Change a chord and the rest follows it at once.");
+        content.addAndMakeVisible (*lockBtn);
         cards.onMenu = [this] (int i) { chordMenu (i); };
         content.addAndMakeVisible (cards);
 
@@ -816,6 +819,7 @@ public:
         favBtn.setBounds (1532, 38, 34, 34); saveBtn.setBounds (1576, 38, 34, 34); gearBtn.setBounds (1620, 38, 34, 34);
         for (int i = 0; i < tabs.size(); ++i) tabs[i]->setBounds (270 + i * 163, 112, 160, 46);
         keyBox->setBounds (34, 208, 170, 30); relBtn.setBounds (210, 208, 30, 30); scaleBox->setBounds (34, 268, 206, 30);
+        lockBtn->setBounds (138, 244, 102, 22);
         barsBox->setBounds (34, 326, 116, 28); timeBox->setBounds (156, 326, 84, 28);
         for (int i = 0; i < genreBtns.size(); ++i) genreBtns[i]->setBounds (28, 392 + i * 19, 222, 19);
         emotionBox->setBounds (34, 706, 206, 26); rateBox->setBounds (34, 750, 206, 26);
@@ -852,7 +856,7 @@ private:
     std::unique_ptr<stu::Combo> keyBox, scaleBox, barsBox, timeBox, emotionBox, rateBox;
     std::unique_ptr<stu::Knob> complexK, swingK, humanK;
     stu::Cards cards; stu::Roll roll; juce::ComboBox gridBox;
-    stu::ChordEdit chordEdit; hk::Btn soloBtn; std::unique_ptr<stu::ParamBtn> soundBtn, powerBtn;
+    stu::ChordEdit chordEdit; hk::Btn soloBtn; std::unique_ptr<stu::ParamBtn> soundBtn, powerBtn, lockBtn;
     std::atomic<bool> skinDirty { false };
     juce::OwnedArray<stu::Check> genChecks; juce::OwnedArray<stu::ParamBtn> genLocks;
     std::unique_ptr<stu::Keys> keys; stu::Wheel pitchW, modW;
@@ -918,7 +922,7 @@ private:
                  "tech_approach", "tech_enclosure", "tech_blue", "tech_bebop", "tech_runs", "tech_callresp",
                  "strum_mode", "strum_pattern", "strum_rate", "strum_speed", "strum_mute", "strum_ghost",
                  "arp_pattern", "arp_rate", "arp_octaves", "arp_gate", "arp_vel", "arp_complexity",
-                 "bass_style", "bass_octave", "bass_approach", "bass_sync", "bass_density", "range_lo", "range_hi", "skin" };
+                 "bass_style", "bass_octave", "bass_approach", "bass_sync", "bass_density", "range_lo", "range_hi", "skin", "scalelock" };
     }
 
     void parameterChanged (const juce::String& id, float) override

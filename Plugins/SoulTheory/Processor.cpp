@@ -94,6 +94,7 @@ zf::Layout SoulTheoryProcessor::layout()
     l.add (pFloat ("seed", "Seed", { 1.0f, 99999.0f, 1.0f }, 1234.0f, "", 0));
     l.add (pBool ("power", "Power", true));
     l.add (pBool ("sound", "Internal Sound", false));
+    l.add (pBool ("scalelock", "Scale Lock", true));
     l.add (pChoice ("midichan", "MIDI Channel", { "All on Ch 1", "Ch per Layer (1-7)" }, 0));
     l.add (pChoice ("skin", "Skin", { "Graphite", "Ivory", "Crimson" }, 0));
     {
@@ -107,7 +108,7 @@ zf::Layout SoulTheoryProcessor::layout()
 SoulTheoryProcessor::SoulTheoryProcessor()
     : zf::SynthBase (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true).withOutput ("Output", juce::AudioChannelSet::stereo(), true), layout(), "SoulTheory")
 {
-    keepOnPreset.addArray ({ "midiout", "kbmode", "master", "bpm", "power", "sound", "midichan", "skin", "range_lo", "range_hi" });
+    keepOnPreset.addArray ({ "midiout", "kbmode", "master", "bpm", "power", "sound", "midichan", "skin", "range_lo", "range_hi", "scalelock" });
     pPower = apvts.getRawParameterValue ("power"); pSound = apvts.getRawParameterValue ("sound"); pMidiCh = apvts.getRawParameterValue ("midichan");
     for (int l = 0; l < 7; ++l)
     {
@@ -145,6 +146,12 @@ st::Settings SoulTheoryProcessor::settings() const
     s.arpPattern = idx ("arp_pattern") - 1; s.arpRate = idx ("arp_rate"); s.arpOctaves = (int) val ("arp_octaves"); s.arpGate = val ("arp_gate"); s.arpVel = val ("arp_vel"); s.arpComplexity = val ("arp_complexity");
     s.bassStyle = idx ("bass_style"); s.bassOctave = idx ("bass_octave") - 1; s.bassApproach = val ("bass_approach"); s.bassSync = val ("bass_sync"); s.bassDensity = val ("bass_density");
     s.seed = (juce::uint32) val ("seed"); s.melSeed = melSeed; s.detailSeed = detailSeed;
+    s.scaleLock = on ("scalelock");
+    if (s.scaleLock)
+    {
+        // todo en la escala: sin cromatismos, tensiones naturales y el bajo sin aproximaciones cromaticas
+        s.approach = false; s.blue = false; s.bebop = false; s.tensions = 1; s.bassApproach = 0.0f;
+    }
     return s;
 }
 
@@ -235,6 +242,7 @@ void SoulTheoryProcessor::setChord (int index, const st::Chord& c, bool undoable
     if (undoable) pushUndo();
     auto old = comp.chords[(size_t) index];
     comp.chords[(size_t) index] = c;
+    if (on ("scalelock")) st::diatonize (comp.chords[(size_t) index], settings());
     comp.chords[(size_t) index].start = old.start; comp.chords[(size_t) index].len = old.len; comp.chords[(size_t) index].locked = old.locked;
     auto s = settings();
     st::revoice (comp, s);
@@ -245,7 +253,11 @@ void SoulTheoryProcessor::setChord (int index, const st::Chord& c, bool undoable
     publish();
 }
 
-void SoulTheoryProcessor::notesEdited() { publish(); }
+void SoulTheoryProcessor::notesEdited()
+{
+    if (on ("scalelock")) { auto s = settings(); for (auto& n : comp.notes) if (! st::isVoice (n.part) && ! st::pcInScale (st::pcOf (n.pitch), s)) n.pitch = st::nearestInScale (n.pitch, s, {}); }
+    publish();
+}
 
 void SoulTheoryProcessor::refresh (int group)
 {

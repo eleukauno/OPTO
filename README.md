@@ -46,6 +46,16 @@ Veinticinco plugins VST3 / AU para FL Studio, Ableton y cualquier DAW, con esté
 | **ZF - LOUDMETER** *(analizador)* | Medidor de loudness EBU R128 / BS.1770-4: LUFS, LRA, true peak, historia, tabla de plataformas, estéreo y reporte |
 | **HUSTLE AUDIO TO MIDI** *(efecto + app standalone)* | Convierte voz, tarareo, bajo, guitarra o piano en MIDI editable. Modo una nota y modo acordes, detección de tonalidad, corrección de escala opcional, piano roll, cuantizar, swing, humanize, exportar, arrastrar y copiar |
 
+## Novedades v1.17.0: SOUL THEORY con SCALE LOCK
+
+- **SCALE LOCK** (botón al lado de SCALE, prendido por defecto): todo queda en la escala elegida.
+  - Los acordes son diatónicos y conservan sus extensiones (maj9, m11, 13…), siempre que estén dentro de la escala.
+  - El bajo cae en la fundamental de cada acorde.
+  - Melodía, secundaria, contramelodía, strum y arpegio no tocan notas fuera de la escala, y en los tiempos fuertes caen en notas del acorde.
+- **Todo sigue al acorde al instante:** cuando cambiás un acorde (perillas ROOT/TYPE o clic derecho), se rehacen el bajo, el strum y el arpegio, y la melodía se acomoda a las notas del nuevo acorde.
+- Con SCALE LOCK prendido, las notas que dibujás en el piano roll se ajustan a la escala.
+- Apagalo si querés el modo jazz libre (dominantes secundarias, sustitutos de tritono, cromatismos).
+
 ## Novedades v1.16.0: SOUL THEORY pasa a ser un efecto
 
 - **Ahora es un plugin de efecto (FX) con salida MIDI.** Manda el MIDI a tus propios VSTs para escucharlo con el sonido que elijas. El sonido interno viene apagado; lo prendés con **INT. SOUND**. Como cambió de tipo, borrá la versión anterior y volvé a escanear los plugins.

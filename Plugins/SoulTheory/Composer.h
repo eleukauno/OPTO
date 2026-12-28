@@ -62,6 +62,99 @@ namespace st
         return -1;
     }
 
+    // ------------------------------------------------------------------ SCALE LOCK
+    inline bool pcInScale (int pc, const Settings& s) { for (int st : scaleSteps (s.scale)) if (pcOf (pc - s.key) == st) return true; return false; }
+    inline bool chordInScale (const Chord& c, const Settings& s) { for (int p : c.pcs()) if (! pcInScale (p, s)) return false; return c.bass < 0 || pcInScale (c.bass, s); }
+
+    // convierte un acorde en el acorde diatonico mas parecido (misma cantidad de notas, apilando terceras de la escala)
+    inline void diatonize (Chord& c, const Settings& s, int forceDeg = -1)
+    {
+        if (forceDeg < 0 && chordInScale (c, s)) return;
+        const auto& sc = scaleSteps (s.scale);
+        int rel = pcOf (c.root - s.key), deg = 0, best = 99;
+        for (int i = 0; i < 7; ++i) { const int d = std::abs (sc[(size_t) i] - rel); const int dd = juce::jmin (d, 12 - d); if (dd < best || (dd == best && sc[(size_t) i] < rel)) { best = dd; deg = i; } }
+        if (forceDeg >= 0) deg = forceDeg % 7;
+        // terceras apiladas desde ese grado: 1 3 5 7 9 11 13
+        std::vector<int> stack;
+        for (int k = 0; k < 7; ++k) { const int di = deg + k * 2; int semi = sc[(size_t) (di % 7)] + 12 * (di / 7) - sc[(size_t) deg]; stack.push_back (semi); }
+        const int want = juce::jlimit (3, 6, (int) c.iv.size());
+        const auto& types = chordTypes();
+        Chord r = c; r.root = pcOf (s.key + sc[(size_t) deg]); r.deg = deg + 1;
+        for (int n = want; n >= 3; --n)
+        {
+            std::vector<int> iv (stack.begin(), stack.begin() + n);
+            // en acordes mayores / dominantes la 11 choca con la 3: se usa la 13
+            if (n >= 6 && iv.size() >= 6 && pcOf (iv[5] - iv[1]) == 1) iv[5] = stack[6];
+            if (n == 6 && iv[1] == 4) iv[5] = stack[6];
+            for (auto& t : types)
+                if (t.iv == iv) { r.fam = t.fam; r.iv = t.iv; r.suffix = t.label; goto done; }
+            if (n == 6) { std::vector<int> iv2 { iv[0], iv[1], iv[2], iv[3], iv[4], stack[6] }; for (auto& t : types) if (t.iv == iv2) { r.fam = t.fam; r.iv = t.iv; r.suffix = t.label; goto done; } }
+        }
+        r.fam = fMaj; r.iv = { 0, 4, 7 }; r.suffix = "";
+    done:
+        if (r.bass >= 0 && ! pcInScale (r.bass, s)) r.bass = -1;
+        r.roman = romanFor (pcOf (r.root - s.key), r.fam);
+        c = r;
+    }
+
+    inline int nearestInScale (int pitch, const Settings& s, const std::vector<int>& prefer)
+    {
+        auto ok = [&] (int p) { return pcInScale (pcOf (p), s); };
+        auto pref = [&] (int p) { for (int q : prefer) if (pcOf (p) == q) return true; return false; };
+        for (int d = 0; d <= 2; ++d) { if (pref (pitch - d) && ok (pitch - d)) return pitch - d; if (pref (pitch + d) && ok (pitch + d)) return pitch + d; }
+        if (ok (pitch)) return pitch;
+        for (int d = 1; d <= 6; ++d) { if (ok (pitch - d)) return pitch - d; if (ok (pitch + d)) return pitch + d; }
+        return pitch;
+    }
+
+    inline const Chord* chordAt (const std::vector<Chord>& ch, double t)
+    {
+        const Chord* r = ch.empty() ? nullptr : &ch.front();
+        for (auto& c : ch) if (c.start <= t + 1e-6) r = &c;
+        return r;
+    }
+
+    // todas las capas en la escala; el bajo cae en la fundamental de cada acorde y la melodia en notas del acorde en los tiempos fuertes
+    inline void applyScaleLock (Composition& comp, const Settings& s)
+    {
+        if (! s.scaleLock) return;
+        for (auto& n : comp.notes)
+        {
+            if (isVoice (n.part)) continue;
+            const Chord* c = chordAt (comp.chords, n.start);
+            if (c == nullptr) continue;
+            const auto tones = c->pcs();
+            if (n.part == pBass)
+            {
+                const int target = c->bass >= 0 ? c->bass : c->root;
+                const bool onChange = std::abs (n.start - c->start) < 0.12;
+                if (onChange) { int p = n.pitch; int bestP = p, bd = 99; for (int d = -6; d <= 6; ++d) if (pcOf (p + d) == target && std::abs (d) < bd) { bd = std::abs (d); bestP = p + d; } n.pitch = bestP; }
+                else n.pitch = nearestInScale (n.pitch, s, tones);
+                continue;
+            }
+            const double beatPos = n.start - std::floor (n.start + 1e-6);
+            const bool strong = beatPos < 0.06 && (std::abs (n.start - c->start) < 0.06 || std::fmod (n.start + 1e-6, s.barBeats) < 0.06 || n.len >= 0.75);
+            bool isTone = false; for (int t : tones) if (pcOf (n.pitch) == t) isTone = true;
+            if (strong && ! isTone)
+            {
+                int bestP = n.pitch, bd = 99;
+                for (int d = -2; d <= 2; ++d) for (int t : tones) if (pcOf (n.pitch + d) == t && std::abs (d) < bd) { bd = std::abs (d); bestP = n.pitch + d; }
+                n.pitch = bestP;
+            }
+            if (! pcInScale (pcOf (n.pitch), s)) n.pitch = nearestInScale (n.pitch, s, tones);
+        }
+        // notas repetidas que quedaron encimadas en la misma capa
+        std::stable_sort (comp.notes.begin(), comp.notes.end(), [] (const Note& a, const Note& b) { return a.start < b.start; });
+        Notes out;
+        for (auto& n : comp.notes)
+        {
+            bool dup = false;
+            for (auto it = out.rbegin(); it != out.rend() && n.start - it->start < 0.01; ++it) if (it->part == n.part && it->pitch == n.pitch) { dup = true; break; }
+            if (! dup) out.push_back (n);
+        }
+        comp.notes.swap (out);
+    }
+
     inline void revoice (Composition& comp, const Settings& s)
     {
         const auto& g = genres()[(size_t) juce::jlimit (0, (int) genres().size() - 1, s.genre)];
@@ -153,6 +246,21 @@ namespace st
                 for (auto c : themeA) { const double rel = c.start - themeA.front().start; if (rel < introEnd - 1e-6) { c.start = rel; c.len = juce::jmin (c.len, introEnd - rel); c.locked = false; intro.push_back (c); } }
                 all = intro; for (auto& c : fixed) all.push_back (c);
             }
+            if (s.scaleLock)
+            {
+                // acordes diatonicos; si al ajustarlo queda igual al anterior, pasa al grado de subdominante (i -> iv, ii -> V...)
+                const auto& sc = scaleSteps (s.scale);
+                std::vector<bool> changed (all.size(), false);
+                for (size_t k = 0; k < all.size(); ++k) { if (all[k].locked) continue; changed[k] = ! chordInScale (all[k], s); diatonize (all[k], s); }
+                auto degOf = [&] (int root) { int d = 0; for (int i = 0; i < 7; ++i) if (pcOf (s.key + sc[(size_t) i]) == root) d = i; return d; };
+                for (size_t k = 1; k < all.size(); ++k)
+                    if (all[k - 1].root == all[k].root && (changed[k] || changed[k - 1]))
+                    {
+                        auto& c = changed[k] && ! all[k].locked ? all[k] : all[k - 1];
+                        if (c.locked) continue;
+                        diatonize (c, s, (degOf (c.root) + 3) % 7);
+                    }
+            }
             comp.chords = all; comp.sections = secs; comp.length = total;
         }
         revoice (comp, s);
@@ -242,6 +350,7 @@ namespace st
             const auto& o = comp.sections.back();
             for (auto& n : comp.notes) if (n.start >= o.start) { const double k = 1.0 - 0.35 * (n.start - o.start) / juce::jmax (1.0, o.len); n.vel = juce::jlimit (1, 127, (int) std::round (n.vel * k)); }
         }
+        applyScaleLock (comp, s);
         for (auto& n : comp.notes) n.sel = false;
         std::sort (comp.notes.begin(), comp.notes.end(), [] (const Note& a, const Note& b) { return a.start < b.start; });
     }
